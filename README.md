@@ -15,6 +15,8 @@ necessari alla navigazione). Non contiene il programma Python usato per
 scaricare e tradurre l'edizione originale.
 
 L'ingresso del libro è `pages/index.html`; la pagina iniziale è `index.html`.
+Il sito include un selettore del tema automatico, chiaro o scuro, accessibile
+dal pulsante flottante in basso a sinistra su ogni pagina.
 
 ## Licenza
 
