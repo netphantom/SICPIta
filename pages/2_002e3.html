@@ -1,0 +1,1393 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it" xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<!-- Created by GNU Texinfo 5.1, http://www.gnu.org/software/texinfo/ -->
+<head>
+<title>Structure and Interpretation of Computer Programs, 2e: 2.3</title>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 2.3" name="description"/>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 2.3" name="keywords"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="texi2any" name="Generator"/>
+<meta charset="utf-8"/>
+<link href="index.html#Top" rel="start" title="In alto"/>
+<link href="Term-Index.html#Term-Index" rel="index" title="Indice dei termini"/>
+<link href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti"/>
+<link href="Chapter-2.html#Chapter-2" rel="prev" title="Capitolo 2"/>
+<link href="2_002e4.html#g_t2_002e4" rel="next" title="2.4"/>
+<link href="2_002e2.html#g_t2_002e2_002e4" rel="prev" title="2.2.4"/>
+<link href="../assets/style.css" rel="stylesheet" type="text/css"/>
+<link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
+<script src="../assets/jquery.min.js" type="text/javascript"></script>
+<script src="../assets/footnotes.js" type="text/javascript"></script>
+<script src="../assets/browsertest.js" type="text/javascript"></script>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<body>
+<section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t2_002e3"></a>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="2_002e4.html#g_t2_002e4" rel="next">2.4</a>, Precedente: <a accesskey="p" href="2_002e2.html#g_t2_002e2" rel="prev">2.2</a>, In alto: <a accesskey="u" href="Chapter-2.html#Chapter-2" rel="prev">Capitolo 2</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+<a id="Symbolic-Data"></a>
+<h3 class="section"><span class="secnum">2.3</span><span class="sectitle">Dati simbolici</span></h3>
+<p>Tutti gli oggetti di dati composti che abbiamo utilizzato finora erano stati costruiti a partire da numeri. In questa sezione estendiamo la capacità di rappresentazione del nostro linguaggio introducendo la possibilità di lavorare con simboli arbitrari come dati.
+</p>
+<a id="g_t2_002e3_002e1"></a>
+<a id="Quotation"></a>
+<h4 class="subsection"><span class="secnum">2.3.1</span><span class="sectitle">Citazione</span></h4>
+<p>Se possiamo formare dati composti utilizzando simboli, possiamo avere liste come
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">a b c d</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="lit">23</span><span class="pln"> </span><span class="lit">45</span><span class="pln"> </span><span class="lit">17</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">((</span><span class="pln">Norah </span><span class="lit">12</span><span class="clo">)</span><span class="pln"> 
+ </span><span class="opn">(</span><span class="pln">Molly </span><span class="lit">9</span><span class="clo">)</span><span class="pln"> 
+ </span><span class="opn">(</span><span class="pln">Anna </span><span class="lit">7</span><span class="clo">)</span><span class="pln"> 
+ </span><span class="opn">(</span><span class="pln">Lauren </span><span class="lit">6</span><span class="clo">)</span><span class="pln"> 
+ </span><span class="opn">(</span><span class="pln">Charlotte </span><span class="lit">4</span><span class="clo">))</span></pre></div>
+<p>Le liste che contengono simboli possono apparire esattamente come le espressioni del nostro linguaggio:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">23</span><span class="pln"> </span><span class="lit">45</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">9</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">fact n</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> 
+      </span><span class="lit">1</span><span class="pln"> 
+      </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> n </span><span class="opn">(</span><span class="pln">fact </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">)))))</span></pre></div>
+<p>Per manipolare i simboli abbiamo bisogno di un nuovo elemento nel nostro linguaggio: la capacità di <em><a id="index-quote"></a>quotare</em> un oggetto di dati. Supponiamo di voler costruire la lista <code>(a b)</code>. Non possiamo farlo con <code>(list a b)</code>, perché questa espressione costruisce una lista dei <em><a id="index-values"></a>valori</em> di <code>a</code> e <code>b</code> piuttosto che i simboli stessi. Questo problema è ben noto nel contesto delle lingue naturali, in cui parole e frasi possono essere considerate sia come entità semantiche che come sequenze di caratteri (entità sintattiche). La pratica comune nelle lingue naturali è quella di utilizzare le virgolette per indicare che una parola o una frase deve essere trattata letteralmente come una sequenza di caratteri. Ad esempio, la prima lettera di “John” è chiaramente “J”. Se diciamo a qualcuno “dì il tuo nome ad alta voce”, ci aspettiamo di sentire il nome di quella persona. Tuttavia, se diciamo a qualcuno “dì ‘il tuo nome’ ad alta voce”, ci aspettiamo di sentire le parole “il tuo nome”. Osserva che siamo costretti ad annidare le virgolette per descrivere ciò che qualcuno potrebbe dire.<a class="footnote_link" href="#FOOT98" id="DOCF98"><sup>98</sup></a>
+</p>
+<p>Possiamo seguire la stessa pratica per identificare liste e simboli che devono essere trattati come oggetti dati piuttosto che come espressioni da valutare. Tuttavia, il nostro formato per la citazione differisce da quello dei linguaggi naturali in quanto posizioniamo un apice (tradizionalmente, il simbolo di apice <code>'</code>)<!-- /@w --> solo all'inizio dell'oggetto da citare. Ci possiamo permettere questo nella sintassi di Scheme perché ci affidiamo agli spazi e alle parentesi per delimitare gli oggetti. Pertanto, il significato del carattere di apice è quello di citare l'oggetto successivo.<a class="footnote_link" href="#FOOT99" id="DOCF99"><sup>99</sup></a>
+</p>
+<p>Ora possiamo distinguere tra i simboli e i loro valori:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> a </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> b </span><span class="lit">2</span><span class="clo">)</span><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">list a b</span><span class="clo">)</span><span class="pln">
+</span><i><span class="opn">(</span><span class="lit">1</span><span class="pln"> </span><span class="lit">2</span><span class="clo">)</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">list </span><span class="lit">'a</span><span class="pln"> </span><span class="lit">'b</span><span class="clo">)</span><span class="pln">
+</span><i><span class="opn">(</span><span class="pln">a b</span><span class="clo">)</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">list </span><span class="lit">'a</span><span class="pln"> b</span><span class="clo">)</span><span class="pln">
+</span><i><span class="opn">(</span><span class="pln">a </span><span class="lit">2</span><span class="clo">)</span></i>
+</pre></div>
+<p>La quotazione ci permette anche di digitare oggetti composti, utilizzando la rappresentazione stampata convenzionale per le liste:<a class="footnote_link" href="#FOOT100" id="DOCF100"><sup>100</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">car</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">a b c</span><span class="clo">))</span><span class="pln">
+</span><i><span class="pln">a</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">a b c</span><span class="clo">))</span><span class="pln">
+</span><i><span class="opn">(</span><span class="pln">b c</span><span class="clo">)</span></i>
+</pre></div>
+<p>In linea con questo, possiamo ottenere la lista vuota valutando <code>'()</code>, e quindi fare a meno della variabile <code>nil</code>.
+</p>
+<p>Un'altra primitiva utilizzata per manipolare i simboli è <code>eq?</code>, che prende due simboli come argomenti e verifica se sono uguali.<a class="footnote_link" href="#FOOT101" id="DOCF101"><sup>101</sup></a> Utilizzando <code>eq?</code>, possiamo implementare una procedura utile chiamata <code>memq</code>. Questa prende due argomenti, un simbolo e una lista. Se il simbolo non è contenuto nella lista (cioè, non è <code>eq?</code> a nessun elemento della lista), <code>memq</code> restituisce false. Altrimenti, restituisce la sottolista della lista che inizia con la prima occorrenza del simbolo:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">memq item x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">null? x</span><span class="clo">)</span><span class="pln"> false</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> item </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> x</span><span class="clo">))</span><span class="pln"> x</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="pln">memq item </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> x</span><span class="clo">)))))</span></pre></div>
+<p>Ad esempio, il valore di
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">memq </span><span class="lit">'apple</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">pear banana prune</span><span class="clo">))</span></pre></div>
+<p>è falsa, mentre il valore di
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">memq </span><span class="lit">'apple</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">x </span><span class="opn">(</span><span class="pln">apple sauce</span><span class="clo">)</span><span class="pln"> y apple pear</span><span class="clo">))</span></pre></div>
+<p>è <code>(apple pear)</code>.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-2_002e53"></a>Esercizio 2.53:</strong> Che cosa stamperebbe l'interprete in risposta alla valutazione di ciascuna delle seguenti espressioni?
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">list </span><span class="lit">'a</span><span class="pln"> </span><span class="lit">'b</span><span class="pln"> </span><span class="lit">'c</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">list </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'george</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> </span><span class="lit">'</span><span class="opn">((</span><span class="pln">x1 x2</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">y1 y2</span><span class="clo">)))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> </span><span class="lit">'</span><span class="opn">((</span><span class="pln">x1 x2</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">y1 y2</span><span class="clo">)))</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">pair? </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">a short list</span><span class="clo">)))</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">memq </span><span class="lit">'red</span><span class="pln"> </span><span class="lit">'</span><span class="opn">((</span><span class="pln">red shoes</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">blue socks</span><span class="clo">)))</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">memq </span><span class="lit">'red</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">red shoes blue socks</span><span class="clo">))</span></pre></div>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e54"></a>Esercizio 2.54:</strong> Due liste sono <code>equal?</code> se contengono elementi uguali disposti nello stesso ordine. Ad esempio,
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">equal</span><span class="pun">?</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">this is a list</span><span class="clo">)</span><span class="pln"> 
+        </span><span class="lit">'</span><span class="opn">(</span><span class="pln">this is a list</span><span class="clo">))</span></pre></div>
+<p>è vero, ma
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">equal</span><span class="pun">?</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">this is a list</span><span class="clo">)</span><span class="pln"> 
+        </span><span class="lit">'</span><span class="opn">(</span><span class="pln">this </span><span class="opn">(</span><span class="pln">is a</span><span class="clo">)</span><span class="pln"> list</span><span class="clo">))</span></pre></div>
+<p>è falso. Per essere più precisi, possiamo definire <code>equal?</code> ricorsivamente in termini dell'uguaglianza di base <code>eq?</code> dei simboli dicendo che <code>a</code> e <code>b</code> sono <code>equal?</code> se sono entrambi simboli e i simboli sono <code>eq?</code>, o se sono entrambi liste tali che <code>(car a)</code> è <code>equal?</code> a <code>(car b)</code> e <code>(cdr a)</code> è <code>equal?</code> a <code>(cdr b)</code>. Utilizzando questa idea, implementa <code>equal?</code> come procedura.<a class="footnote_link" href="#FOOT102" id="DOCF102"><sup>102</sup></a>
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e55"></a>Esercizio 2.55:</strong> Eva Lu Ator digita all'interprete l'espressione
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">car</span><span class="pln"> </span><span class="lit">''abracadabra</span><span class="clo">)</span></pre></div>
+<p>A sua sorpresa, l'interprete stampa <code>quote</code>. Spiegare.
+</p></blockquote>
+<a id="g_t2_002e3_002e2"></a>
+<a id="Example_003a-Symbolic-Differentiation"></a>
+<h4 class="subsection"><span class="secnum">2.3.2</span><span class="sectitle">Esempio: Differenziazione simbolica</span></h4>
+<p>Come illustrazione della manipolazione di simboli e come ulteriore illustrazione dell'astrazione dei dati, consideriamo il design di una procedura che effettua la differenziazione simbolica di espressioni algebriche. Vorremmo che la procedura prendesse come argomenti un'espressione algebrica e una variabile e restituisse la derivata dell'espressione rispetto alla variabile. Ad esempio, se gli argomenti della procedura sono <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+<mo>+</mo>
+<mi>b</mi>
+<mi>x</mi>
+<mo>+</mo>
+<mi>c</mi>
+</mrow>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math>, la procedura dovrebbe restituire <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>2</mn>
+<mi>a</mi>
+<mi>x</mi>
+<mo>+</mo>
+<mi>b</mi>
+</mrow>
+</math>. La differenziazione simbolica ha un particolare significato storico nel Lisp. Era uno degli esempi motivazionali alla base dello sviluppo di un linguaggio per computer per la manipolazione di simboli. Inoltre, segnò l'inizio della linea di ricerca che ha portato allo sviluppo di sistemi potenti per il lavoro matematico simbolico, che sono attualmente utilizzati da un crescente numero di matematici applicati e fisici.
+</p>
+<p>Nello sviluppare il programma di differenziazione simbolica, seguiremo la stessa strategia di astrazione dei dati che abbiamo seguito nello sviluppare il sistema di numeri razionali di <a href="2_002e1.html#g_t2_002e1_002e1">2.1.1</a>. Ciò significa che definiremo prima un algoritmo di differenziazione che opera su oggetti astratti come "somme", "prodotti" e "variabili", senza preoccuparci di come questi siano rappresentati. Solo dopo affronteremo il problema della rappresentazione.
+</p>
+<a id="The-differentiation-program-with-abstract-data"></a>
+<h5 class="subsubheading">Il programma di differenziazione con dati astratti</h5>
+<p>Per semplificare le cose, considereremo un programma di differenziazione simbolica molto semplice che gestisce espressioni costruite utilizzando solo le operazioni di somma e moltiplicazione con due argomenti. La differenziazione di qualsiasi espressione di questo tipo può essere effettuata applicando le seguenti regole di riduzione: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<mi>d</mi>
+<mi>c</mi>
+</mrow>
+<mrow>
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+</mfrac>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mn>0</mn>
+<mo>,</mo>
+</mrow>
+<mspace width="1em"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>for </mtext>
+<mi>c</mi>
+<mtext> a constant </mtext>
+</mrow>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>or a variable </mtext>
+</mrow>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>different from </mtext>
+<mi>x</mi>
+<mo>,</mo>
+</mrow>
+</math> <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mtable columnalign="right center left" columnspacing="thickmathspace" rowspacing="3pt">
+<mtr>
+<mtd>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+<mrow>
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+</mfrac>
+</mrow>
+</mtd>
+<mtd>
+<mo>=</mo>
+</mtd>
+<mtd>
+<mn>1</mn>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<mi>d</mi>
+<mo stretchy="false">(</mo>
+<mi>u</mi>
+<mo>+</mo>
+<mi>v</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+<mrow>
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+</mfrac>
+</mrow>
+</mtd>
+<mtd>
+<mo>=</mo>
+</mtd>
+<mtd>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<mi>d</mi>
+<mi>u</mi>
+</mrow>
+<mrow>
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+</mfrac>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<mi>d</mi>
+<mi>v</mi>
+</mrow>
+<mrow>
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+</mfrac>
+</mrow>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<mi>d</mi>
+<mo stretchy="false">(</mo>
+<mi>u</mi>
+<mi>v</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+<mrow>
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+</mfrac>
+</mrow>
+</mtd>
+<mtd>
+<mo>=</mo>
+</mtd>
+<mtd>
+<mi>u</mi>
+<mspace width="0.1em"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<mi>d</mi>
+<mi>v</mi>
+</mrow>
+<mrow>
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+</mfrac>
+</mrow>
+<mo>+</mo>
+<mi>v</mi>
+<mspace width="0.1em"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<mi>d</mi>
+<mi>u</mi>
+</mrow>
+<mrow>
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+</mfrac>
+</mrow>
+<mo>.</mo>
+</mtd>
+</mtr>
+</mtable>
+</math> Osserva che le ultime due regole sono di natura ricorsiva. Ciò significa che, per ottenere la derivata di una somma, dobbiamo innanzitutto trovare le derivate dei termini e sommarle. Ogni termine può a sua volta essere un'espressione che deve essere decomposta. La decomposizione in pezzi sempre più piccoli porterà infine a pezzi che sono costanti o variabili, le cui derivate saranno 0 o 1.
+</p>
+<p>Per rendere queste regole operative, ci dedichiamo un po' di wishful thinking, come abbiamo fatto nella progettazione dell'implementazione dei numeri razionali. Se avessimo un modo per rappresentare espressioni algebriche, saremmo in grado di dire se un'espressione è una somma, un prodotto, una costante o una variabile. Saremmo in grado di estrarre le parti di un'espressione. Per una somma, ad esempio, vogliamo essere in grado di estrarre l'addendo (il primo termine) e l'augendo (il secondo termine). Dev'essere anche possibile costruire espressioni a partire dalle parti. Supponiamo di avere già procedure per implementare i seguenti selezionatori, costruttori e predicati:
+</p>
+<div class="example">
+<pre class="example">(variable? e)          <span class="roman">Is <code>e</code> a variable?</span>
+(same-variable? v1 v2) <span class="roman">Are <code>v1</code> and <code>v2</code> the same variable?</span>
+(sum? e)               <span class="roman">Is <code>e</code> a sum?</span>
+(addend e)             <span class="roman">Addend of the sum <code>e</code>.</span>
+(augend e)             <span class="roman">Augend of the sum <code>e</code>.</span>
+(make-sum a1 a2)       <span class="roman">Construct the sum of <code>a1</code> and <code>a2</code>.</span>
+(product? e)           <span class="roman">Is <code>e</code> a product?</span>
+(multiplier e)         <span class="roman">Multiplier of the product <code>e</code>.</span>
+(multiplicand e)       <span class="roman">Multiplicand of the product <code>e</code>.</span>
+(make-product m1 m2)   <span class="roman">Construct the product of <code>m1</code> and <code>m2</code>.</span>
+</pre></div>
+<p>Utilizzando questi e il predicato primitivo <code>number?</code>, che identifica i numeri, possiamo esprimere le regole di differenziazione come la seguente procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">deriv exp var</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">number? exp</span><span class="clo">)</span><span class="pln"> </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">variable? exp</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">same-variable? exp var</span><span class="clo">)</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">0</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">sum? exp</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">make-sum </span><span class="opn">(</span><span class="pln">deriv </span><span class="opn">(</span><span class="pln">addend exp</span><span class="clo">)</span><span class="pln"> var</span><span class="clo">)</span><span class="pln">
+                   </span><span class="opn">(</span><span class="pln">deriv </span><span class="opn">(</span><span class="pln">augend exp</span><span class="clo">)</span><span class="pln"> var</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">product? exp</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">make-sum
+          </span><span class="opn">(</span><span class="pln">make-product 
+           </span><span class="opn">(</span><span class="pln">multiplier exp</span><span class="clo">)</span><span class="pln">
+           </span><span class="opn">(</span><span class="pln">deriv </span><span class="opn">(</span><span class="pln">multiplicand exp</span><span class="clo">)</span><span class="pln"> var</span><span class="clo">))</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">make-product 
+           </span><span class="opn">(</span><span class="pln">deriv </span><span class="opn">(</span><span class="pln">multiplier exp</span><span class="clo">)</span><span class="pln"> var</span><span class="clo">)</span><span class="pln">
+           </span><span class="opn">(</span><span class="pln">multiplicand exp</span><span class="clo">))))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"unknown expression 
+                      type: DERIV"</span><span class="pln"> exp</span><span class="clo">))))</span></pre></div>
+<p>Questa procedura <code>deriv</code> incorpora l'algoritmo completo di differenziazione. Poiché è espressa in termini di dati astratti, funzionerà indipendentemente dal modo in cui scegliamo di rappresentare le espressioni algebriche, a condizione che progettiamo un adeguato insieme di selezionatori e costruttori. Questo è il problema che dobbiamo affrontare ora.
+</p>
+<a id="Representing-algebraic-expressions"></a>
+<h5 class="subsubheading">Rappresentare espressioni algebriche</h5>
+<p>Possiamo immaginare molti modi per utilizzare la struttura di liste per rappresentare espressioni algebriche. Ad esempio, potremmo utilizzare liste di simboli che riflettono la notazione algebrica tradizionale, rappresentando <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mi>x</mi>
+<mo>+</mo>
+<mi>b</mi>
+</mrow>
+</math> come la lista <code>(a * x + b)</code>. Tuttavia, una scelta particolarmente semplice è utilizzare la stessa notazione prefissa con parentesi che Lisp utilizza per le combinazioni; cioè, rappresentare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mi>x</mi>
+<mo>+</mo>
+<mi>b</mi>
+</mrow>
+</math> come <code>(+ (* a x) b)</code>. In questo caso, la nostra rappresentazione dei dati per il problema della differenziazione è la seguente:
+</p>
+<ul>
+<li> Le variabili sono simboli. Sono identificate dal predicato primitivo <code>symbol?</code>:
+
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">variable? x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">symbol? x</span><span class="clo">))</span></pre></div>
+</li><li> Due variabili sono uguali se i simboli che le rappresentano sono <code>eq?</code>:
+
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">same-variable? v1 v2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">and</span><span class="pln"> </span><span class="opn">(</span><span class="pln">variable? v1</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="pln">variable? v2</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> v1 v2</span><span class="clo">)))</span></pre></div>
+</li><li> Somme e prodotti sono costruiti come liste:
+
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-sum a1 a2</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'</span><span class="pun">+</span><span class="pln"> a1 a2</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-product m1 m2</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'</span><span class="pun">*</span><span class="pln"> m1 m2</span><span class="clo">))</span></pre></div>
+</li><li> Una somma è una lista il cui primo elemento è il simbolo <code>+</code>:
+
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sum? x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">and</span><span class="pln"> </span><span class="opn">(</span><span class="pln">pair? x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> x</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'</span><span class="pun">+</span><span class="clo">)))</span></pre></div>
+</li><li> L'addendo è il secondo elemento della lista della somma:
+
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">addend s</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> s</span><span class="clo">))</span></pre></div>
+</li><li> L'augend è il terzo elemento della lista di somma:
+
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">augend s</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">caddr</span><span class="pln"> s</span><span class="clo">))</span></pre></div>
+</li><li> Un prodotto è una lista il cui primo elemento è il simbolo <code>*</code>:
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">product? x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">and</span><span class="pln"> </span><span class="opn">(</span><span class="pln">pair? x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> x</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'</span><span class="pun">*</span><span class="clo">)))</span></pre></div>
+</li><li> Il moltiplicatore è il secondo elemento della lista del prodotto:
+
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">multiplier p</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> p</span><span class="clo">))</span></pre></div>
+</li><li> Il moltiplicando è il terzo elemento della lista del prodotto:
+
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">multiplicand p</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">caddr</span><span class="pln"> p</span><span class="clo">))</span></pre></div>
+</li></ul>
+<p>Quindi, dobbiamo solo combinare queste con l'algoritmo come incarnato da <code>deriv</code> per avere un programma di differenziazione simbolica funzionante. Esaminiamo alcuni esempi del suo comportamento:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">deriv </span><span class="lit">'</span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">3</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'x</span><span class="clo">)</span><span class="pln">
+</span><i><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">0</span><span class="clo">)</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">deriv </span><span class="lit">'</span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x y</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'x</span><span class="clo">)</span><span class="pln">
+</span><i><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> y</span><span class="clo">))</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">deriv </span><span class="lit">'</span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">3</span><span class="clo">))</span><span class="pln"> </span><span class="lit">'x</span><span class="clo">)</span><span class="pln">
+</span><i><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">0</span><span class="clo">))</span></i><span class="pln">
+   </span><i><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> y</span><span class="clo">))</span></i><span class="pln">
+      </span><i><span class="opn">(</span><span class="pun">+</span><span class="pln">  x </span><span class="lit">3</span><span class="clo">)))</span></i>
+</pre></div>
+<p>Il programma produce risposte corrette, ma non semplificate. È vero che <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<mi>d</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mi>y</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+<mrow>
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+</mfrac>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mo>⋅<!-- ⋅ --></mo>
+<mn>0</mn>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>1</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mi>y</mi>
+<mo>,</mo>
+</mrow>
+</math>, ma vorremmo che il programma sapesse che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mo>⋅<!-- ⋅ --></mo>
+<mn>0</mn>
+<mo>=</mo>
+<mn>0</mn>
+</mrow>
+</math>, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>1</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mi>y</mi>
+<mo>=</mo>
+<mi>y</mi>
+</mrow>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>0</mn>
+<mo>+</mo>
+<mi>y</mi>
+<mo>=</mo>
+<mi>y</mi>
+</mrow>
+</math>. La risposta per il secondo esempio dovrebbe essere semplicemente <code>y</code>. Come mostra il terzo esempio, questo diventa un problema serio quando le espressioni sono complesse.
+</p>
+<p>La nostra difficoltà è molto simile a quella che abbiamo incontrato con l'implementazione dei numeri razionali: non abbiamo ridotto le risposte alla forma più semplice. Per realizzare la riduzione dei numeri razionali, abbiamo dovuto modificare solo i costruttori e i selezionatori dell'implementazione. Possiamo adottare una strategia simile anche in questo caso. Non cambieremo affatto <code>deriv</code>. Invece, cambieremo <code>make-sum</code> in modo che, se entrambi i termini della somma sono numeri, <code>make-sum</code> li sommi e restituisca la somma. Inoltre, se uno dei termini è 0, <code>make-sum</code> restituirà l'altro termine:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-sum a1 a2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">=</span><span class="pln">number? a1 </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> a2</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">=</span><span class="pln">number? a2 </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> a1</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="kwd">and</span><span class="pln"> </span><span class="opn">(</span><span class="pln">number? a1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">number? a2</span><span class="clo">))</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a1 a2</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'</span><span class="pun">+</span><span class="pln"> a1 a2</span><span class="clo">))))</span></pre></div>
+<p>Questo utilizza la procedura <code>=number?</code>, che verifica se un'espressione è uguale a un numero dato:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln">number? exp num</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">and</span><span class="pln"> </span><span class="opn">(</span><span class="pln">number? exp</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> exp num</span><span class="clo">)))</span></pre></div>
+<p>Analogamente, cambieremo <code>make-product</code> per includere le regole che 0 volte qualsiasi cosa è 0 e 1 volte qualsiasi cosa è la cosa stessa:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-product m1 m2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="kwd">or</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln">number? m1 </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> 
+             </span><span class="opn">(</span><span class="pun">=</span><span class="pln">number? m2 </span><span class="lit">0</span><span class="clo">))</span><span class="pln"> 
+         </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">=</span><span class="pln">number? m1 </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> m2</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">=</span><span class="pln">number? m2 </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> m1</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="kwd">and</span><span class="pln"> </span><span class="opn">(</span><span class="pln">number? m1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">number? m2</span><span class="clo">))</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> m1 m2</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'</span><span class="pun">*</span><span class="pln"> m1 m2</span><span class="clo">))))</span></pre></div>
+<p>Ecco come questa versione funziona sui nostri tre esempi:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">deriv </span><span class="lit">'</span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">3</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'x</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">1</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">deriv </span><span class="lit">'</span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x y</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'x</span><span class="clo">)</span><span class="pln">
+</span><i><span class="pln">y</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">deriv </span><span class="lit">'</span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">3</span><span class="clo">))</span><span class="pln"> </span><span class="lit">'x</span><span class="clo">)</span><span class="pln">
+</span><i><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> y </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">3</span><span class="clo">)))</span></i>
+</pre></div>
+<p>Anche se questo è un miglioramento significativo, il terzo esempio mostra che c'è ancora un lungo cammino da fare prima di ottenere un programma che mette le espressioni in una forma che possiamo considerare "più semplice". Il problema della semplificazione algebrica è complesso perché, tra le altre ragioni, una forma che può essere la più semplice per uno scopo può non esserlo per un altro.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-2_002e56"></a>Esercizio 2.56:</strong> Mostra come estendere il differenziatore di base per gestire più tipi di espressioni. Ad esempio, implementa la regola di differenziazione <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<mi>d</mi>
+<mo stretchy="false">(</mo>
+<msup>
+<mi>u</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mspace width="0.1ex"></mspace>
+<mi>n</mi>
+</mrow>
+</msup>
+<mo stretchy="false">)</mo>
+</mrow>
+<mrow>
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+</mfrac>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<msup>
+<mi>u</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mspace width="0.1ex"></mspace>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msup>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<mi>d</mi>
+<mi>u</mi>
+</mrow>
+<mrow>
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+</mfrac>
+</mrow>
+</mrow>
+</math> aggiungendo una nuova clausola al programma <code>deriv</code> e definendo le procedure appropriate <code>exponentiation?</code>, <code>base</code>, <code>exponent</code> e <code>make-exponentiation</code>. (Puoi usare il simbolo <code>**</code> per indicare l'elevamento a potenza.) Includi le regole per cui qualsiasi cosa elevata alla potenza 0 è 1 e qualsiasi cosa elevata alla potenza 1 è la cosa stessa.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e57"></a>Esercizio 2.57:</strong> Estendere il programma di differenziazione per gestire somme e prodotti di un numero arbitrario di termini (due o più). In questo caso, l'ultimo esempio sopra citato potrebbe essere espresso come
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">deriv </span><span class="lit">'</span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x y </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">3</span><span class="clo">))</span><span class="pln"> </span><span class="lit">'x</span><span class="clo">)</span></pre></div>
+<p>Prova a farlo modificando solo la rappresentazione per somme e prodotti, senza modificare in alcun modo la procedura <code>deriv</code>. Ad esempio, il <code>addend</code> di una somma sarebbe il primo termine, e il <code>augend</code> sarebbe la somma dei restanti termini.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e58"></a>Esercizio 2.58:</strong> Supponiamo di voler modificare il programma di differenziazione in modo che funzioni con la notazione matematica ordinaria, in cui <code>+</code> e <code>*</code> sono operatori infissi invece che prefissi. Poiché il programma di differenziazione è definito in termini di dati astratti, possiamo modificarlo per funzionare con diverse rappresentazioni di espressioni, cambiando esclusivamente i predicati, i selezionatori e i costruttori che definiscono la rappresentazione delle espressioni algebriche su cui il differenziatore deve operare.
+</p>
+<ol>
+<li> Mostra come fare questo per differenziare espressioni algebriche presentate in forma infissa, come <code>(x + (3 * (x + (y + 2))))</code>. Per semplificare il compito, supponiamo che <code>+</code> e <code>*</code> prendano sempre due argomenti e che le espressioni siano completamente parentesi.
+
+</li><li> Il problema diventa notevolmente più difficile se permettiamo la notazione algebraica standard, come <code>(x + 3 * (x + y + 2))</code>, che elimina le parentesi superflue e presuppone che la moltiplicazione venga eseguita prima dell'addizione. Puoi progettare predicati, selezionatori e costruttori appropriati per questa notazione in modo che il nostro programma di derivazione continui a funzionare?
+
+</li></ol>
+</blockquote>
+<a id="g_t2_002e3_002e3"></a>
+<a id="Example_003a-Representing-Sets"></a>
+<h4 class="subsection"><span class="secnum">2.3.3</span><span class="sectitle">Esempio: rappresentazione di insiemi</span></h4>
+<p>Nei precedenti esempi abbiamo costruito rappresentazioni per due tipi di oggetti di dati composti: numeri razionali ed espressioni algebriche. In uno di questi esempi avevamo la possibilità di semplificare (ridurre) le espressioni sia al momento della costruzione che al momento della selezione, ma a parte questo la scelta di una rappresentazione per queste strutture in termini di liste era semplice. Quando passiamo alla rappresentazione degli insiemi, la scelta di una rappresentazione non è così ovvia. Infatti, esistono diverse rappresentazioni possibili, e si differenziano significativamente l'una dall'altra in più modi.
+</p>
+<p>Informalmente, un insieme è semplicemente una collezione di oggetti distinti. Per fornire una definizione più precisa possiamo utilizzare il metodo dell'astrazione dei dati. Ciò significa definire “insieme” specificando le operazioni che devono essere utilizzate sugli insiemi. Queste sono <code>union-set</code>, <code>intersection-set</code>, <code>element-of-set?</code> e <code>adjoin-set</code>. <code>Element-of-set?</code> è un predicato che determina se un dato elemento è membro di un insieme. <code>Adjoin-set</code> prende un oggetto e un insieme come argomenti e restituisce un insieme che contiene gli elementi dell'insieme originale e anche l'elemento aggiunto. <code>Union-set</code> calcola l'unione di due insiemi, che è l'insieme che contiene ogni elemento che compare in uno dei due argomenti. <code>Intersection-set</code> calcola l'intersezione di due insiemi, che è l'insieme che contiene solo gli elementi che appaiono in entrambi gli argomenti. Dal punto di vista dell'astrazione dei dati, siamo liberi di progettare qualsiasi rappresentazione che implementi queste operazioni in modo coerente con le interpretazioni date sopra.<a class="footnote_link" href="#FOOT103" id="DOCF103"><sup>103</sup></a>
+</p>
+<a id="Sets-as-unordered-lists"></a>
+<h5 class="subsubheading">Insiemi come liste non ordinate</h5>
+<p>Un modo per rappresentare un insieme è come una lista dei suoi elementi in cui nessun elemento appare più di una volta. L'insieme vuoto è rappresentato dalla lista vuota. In questa rappresentazione, <code>element-of-set?</code> è simile alla procedura <code>memq</code> di <a href="#g_t2_002e3_002e1">2.3.1</a>. Utilizza <code>equal?</code> invece di <code>eq?</code> in modo che gli elementi dell'insieme non debbano essere simboli:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">element-of-set? x </span><span class="kwd">set</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">null? </span><span class="kwd">set</span><span class="clo">)</span><span class="pln"> false</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="kwd">equal</span><span class="pun">?</span><span class="pln"> x </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> </span><span class="kwd">set</span><span class="clo">))</span><span class="pln"> true</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="pln">element-of-set? x </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> </span><span class="kwd">set</span><span class="clo">)))))</span></pre></div>
+<p>Utilizzando questo, possiamo scrivere <code>adjoin-set</code>. Se l'oggetto da aggiungere è già presente nell'insieme, basta restituire l'insieme. Altrimenti, utilizziamo <code>cons</code> per aggiungere l'oggetto alla lista che rappresenta l'insieme:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">adjoin-set x </span><span class="kwd">set</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">element-of-set? x </span><span class="kwd">set</span><span class="clo">)</span><span class="pln">
+      </span><span class="kwd">set</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> x </span><span class="kwd">set</span><span class="clo">)))</span></pre></div>
+<p>Per <code>intersection-set</code> possiamo utilizzare una strategia ricorsiva. Se sappiamo come formare l'intersezione di <code>set2</code> e <code>cdr</code> di <code>set1</code>, dobbiamo solo decidere se includere <code>car</code> di <code>set1</code> in questa. Ma ciò dipende dal fatto che <code>(car set1)</code> sia anche in <code>set2</code>. Ecco la procedura risultante:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">intersection-set set1 set2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="kwd">or</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? set1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? set2</span><span class="clo">))</span><span class="pln"> 
+         </span><span class="lit">'</span><span class="opn">(</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">element-of-set? </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> set1</span><span class="clo">)</span><span class="pln"> set2</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> set1</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">intersection-set </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> set1</span><span class="clo">)</span><span class="pln"> 
+                                 set2</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="pln">intersection-set </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> set1</span><span class="clo">)</span><span class="pln"> 
+                                set2</span><span class="clo">))))</span></pre></div>
+<p>Durante la progettazione di una rappresentazione, una delle questioni di cui dovremmo preoccuparci è l'efficienza. Consideriamo il numero di passi richiesti dalle nostre operazioni su set. Poiché tutte utilizzano <code>element-of-set?</code>, la velocità di questa operazione ha un impatto significativo sull'efficienza dell'implementazione dei set nel suo complesso. Ora, per verificare se un oggetto è membro di un set, <code>element-of-set?</code> potrebbe dover scansionare tutto il set. (Nel peggiore dei casi, l'oggetto non si trova nel set.) Pertanto, se il set contiene <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> elementi, <code>element-of-set?</code> potrebbe richiedere fino a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> passi. Quindi, il numero di passi richiesti cresce come <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. Il numero di passi richiesti da <code>adjoin-set</code>, che utilizza questa operazione, cresce anche come <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. Per <code>intersection-set</code>, che effettua una verifica <code>element-of-set?</code> per ogni elemento di <code>set1</code>, il numero di passi richiesti cresce come prodotto delle dimensioni dei set coinvolti, o <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<msup>
+<mi>n</mi>
+<mn>2</mn>
+</msup>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> per due set di dimensione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. Lo stesso vale per <code>union-set</code>.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-2_002e59"></a>Esercizio 2.59:</strong> Implementa l'operazione <code>union-set</code> per la rappresentazione di insiemi mediante liste non ordinate.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e60"></a>Esercizio 2.60:</strong> Abbiamo specificato che un insieme sarebbe rappresentato come una lista senza duplicati. Ora supponiamo di consentire i duplicati. Ad esempio, l'insieme <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo fence="false" stretchy="false">{</mo>
+<mn>1</mn>
+<mo>,</mo>
+<mn>2</mn>
+<mo>,</mo>
+<mn>3</mn>
+<mo fence="false" stretchy="false">}</mo>
+</mrow>
+</math> potrebbe essere rappresentato come la lista <code>(2 3 2 1
+3 2 2)</code>. Progettate le procedure <code>element-of-set?</code>, <code>adjoin-set</code>, <code>union-set</code> e <code>intersection-set</code> che operano su questa rappresentazione. Come si confronta l'efficienza di ciascuna con la procedura corrispondente per la rappresentazione senza duplicati? Ci sono applicazioni per le quali usereste questa rappresentazione in preferenza a quella senza duplicati?
+</p></blockquote>
+<a id="Sets-as-ordered-lists"></a>
+<h5 class="subsubheading">Impostare come liste ordinate</h5>
+<p>Un modo per velocizzare le nostre operazioni su set è quello di modificare la rappresentazione in modo che gli elementi del set siano elencati in ordine crescente. Per farlo, abbiamo bisogno di un modo per confrontare due oggetti in modo da poter dire quale è più grande. Ad esempio, potremmo confrontare i simboli in modo lessicografico, o potremmo concordare su un metodo per assegnare un numero unico a un oggetto e poi confrontare gli elementi confrontando i numeri corrispondenti. Per mantenere la nostra discussione semplice, considereremo solo il caso in cui gli elementi del set siano numeri, in modo da poter confrontare gli elementi utilizzando <code>&gt;</code> e <code>&lt;</code>. Rappresenteremo un set di numeri elencando i suoi elementi in ordine crescente. Mentre la nostra prima rappresentazione sopra ci permetteva di rappresentare il set <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo fence="false" stretchy="false">{</mo>
+<mn>1</mn>
+<mo>,</mo>
+<mn>3</mn>
+<mo>,</mo>
+<mn>6</mn>
+<mo>,</mo>
+<mn>10</mn>
+<mo fence="false" stretchy="false">}</mo>
+</mrow>
+</math> elencando gli elementi in qualsiasi ordine, la nostra nuova rappresentazione permette solo la lista <code>(1
+3 6 10)</code>.
+</p>
+<p>Un vantaggio dell'ordine si manifesta in <code>element-of-set?</code>: nel verificare la presenza di un elemento, non dobbiamo più scansionare l'intera collezione. Se raggiungiamo un elemento della collezione che è più grande dell'elemento che stiamo cercando, allora sappiamo che l'elemento non è nella collezione:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">element-of-set? x </span><span class="kwd">set</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">null? </span><span class="kwd">set</span><span class="clo">)</span><span class="pln"> false</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> x </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> </span><span class="kwd">set</span><span class="clo">))</span><span class="pln"> true</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">&lt;</span><span class="pln"> x </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> </span><span class="kwd">set</span><span class="clo">))</span><span class="pln"> false</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="pln">element-of-set? x </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> </span><span class="kwd">set</span><span class="clo">)))))</span></pre></div>
+<p>Quanti passi risparmia questo? Nel peggiore dei casi, l'oggetto che stiamo cercando potrebbe essere il più grande del set, quindi il numero di passi è lo stesso di quello per la rappresentazione non ordinata. D'altra parte, se cerchiamo oggetti di dimensioni molto diverse, possiamo aspettarci che a volte saremo in grado di interrompere la ricerca in un punto vicino all'inizio della lista e che altre volte dovremo ancora esaminare la maggior parte della lista. In media, dovremmo aspettarci di dover esaminare circa la metà degli oggetti del set. Pertanto, il numero medio di passi richiesti sarà circa <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mn>2</mn>
+</mrow>
+</math>. Questo è ancora una crescita <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>, ma in media ci risparmia un fattore 2 nel numero di passi rispetto all'implementazione precedente.
+</p>
+<p>Ottieniamo un'accelerazione più impressionante con <code>intersection-set</code>. Nella rappresentazione non ordinata questa operazione richiede <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<msup>
+<mi>n</mi>
+<mn>2</mn>
+</msup>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> passi, perché abbiamo eseguito un'analisi completa di <code>set2</code> per ogni elemento di <code>set1</code>. Ma con la rappresentazione ordinata, possiamo utilizzare un metodo più intelligente. Cominciamo confrontando gli elementi iniziali, <code>x1</code> e <code>x2</code>, dei due set. Se <code>x1</code> è uguale a <code>x2</code>, allora ciò dà un elemento dell'intersezione, e il resto dell'intersezione è l'intersezione dei <code>cdr</code> dei due set. Supponiamo, però, che <code>x1</code> sia minore di <code>x2</code>. Poiché <code>x2</code> è l'elemento più piccolo in <code>set2</code>, possiamo immediatamente concludere che <code>x1</code> non può apparire in alcun punto di <code>set2</code> e quindi non è nell'intersezione. Pertanto, l'intersezione è uguale all'intersezione di <code>set2</code> con i <code>cdr</code> di <code>set1</code>. Analogamente, se <code>x2</code> è minore di <code>x1</code>, allora l'intersezione è data dall'intersezione di <code>set1</code> con i <code>cdr</code> di <code>set2</code>. Ecco la procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">intersection-set set1 set2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">or</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? set1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? set2</span><span class="clo">))</span><span class="pln">
+      </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">x1 </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> set1</span><span class="clo">))</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x2 </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> set2</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> x1 x2</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> x1 </span><span class="opn">(</span><span class="pln">intersection-set 
+                         </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> set1</span><span class="clo">)</span><span class="pln">
+                         </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> set2</span><span class="clo">))))</span><span class="pln">
+              </span><span class="opn">((</span><span class="pun">&lt;</span><span class="pln"> x1 x2</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">intersection-set 
+                          </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> set1</span><span class="clo">)</span><span class="pln"> 
+                          set2</span><span class="clo">))</span><span class="pln">
+              </span><span class="opn">((</span><span class="pun">&lt;</span><span class="pln"> x2 x1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">intersection-set 
+                          set1 
+                          </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> set2</span><span class="clo">)))))))</span></pre></div>
+<p>Per stimare il numero di passi richiesti da questo processo, osserviamo che in ogni passo riduciamo il problema dell'intersezione al calcolo delle intersezioni di insiemi più piccoli, eliminando il primo elemento da <code>set1</code> o <code>set2</code> o entrambi. Pertanto, il numero di passi richiesti è al massimo la somma delle dimensioni di <code>set1</code> e <code>set2</code>, e non il prodotto delle dimensioni come nella rappresentazione non ordinata. Ciò è una crescita di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> piuttosto che di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<msup>
+<mi>n</mi>
+<mn>2</mn>
+</msup>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>—un notevole miglioramento, anche per insiemi di dimensione moderata.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-2_002e61"></a>Esercizio 2.61:</strong> Fornire un'implementazione di <code>adjoin-set</code> utilizzando la rappresentazione ordinata. Analogamente a <code>element-of-set?</code>, mostrare come sfruttare l'ordine per produrre una procedura che richiede in media circa la metà dei passi rispetto alla rappresentazione non ordinata.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e62"></a>Esercizio 2.62:</strong> Fornire una <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> implementazione di <code>union-set</code> per i set rappresentati come liste ordinate.
+</p></blockquote>
+<a id="Sets-as-binary-trees"></a>
+<h5 class="subsubheading">Insiemi come alberi binari</h5>
+<p>Possiamo fare meglio della rappresentazione a lista ordinata organizzando gli elementi dell'insieme sotto forma di albero. Ogni nodo dell'albero contiene un elemento dell'insieme, chiamato "entry" in quel nodo, e un collegamento a ciascuno degli altri due nodi (eventualmente vuoti). Il collegamento "sinistro" punta a elementi minori di quello nel nodo, e il collegamento "destro" a elementi maggiori di quello nel nodo. <a href="#Figure-2_002e16">Figura 2.16</a> mostra alcuni alberi che rappresentano l'insieme <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo fence="false" stretchy="false">{</mo>
+<mn>1</mn>
+<mo>,</mo>
+<mn>3</mn>
+<mo>,</mo>
+<mn>5</mn>
+<mo>,</mo>
+<mn>7</mn>
+<mo>,</mo>
+<mn>9</mn>
+<mo>,</mo>
+<mn>11</mn>
+<mo fence="false" stretchy="false">}</mo>
+</mrow>
+</math>. Lo stesso insieme può essere rappresentato da un albero in diversi modi. L'unica cosa che richiediamo per una rappresentazione valida è che tutti gli elementi nel sottoalbero sinistro siano minori dell'entry del nodo e che tutti gli elementi nel sottoalbero destro siano maggiori.
+</p>
+<figure class="float">
+<a id="Figure-2_002e16"></a>
+<object data="../assets/Fig2.16c.std.svg" style="width: 45.93ex; height: 21.50ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 2.16:</strong> Diversi alberi binari che rappresentano l'insieme <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo fence="false" stretchy="false">{</mo>
+<mn>1</mn>
+<mo>,</mo>
+<mn>3</mn>
+<mo>,</mo>
+<mn>5</mn>
+<mo>,</mo>
+<mn>7</mn>
+<mo>,</mo>
+<mn>9</mn>
+<mo>,</mo>
+<mn>11</mn>
+<mo fence="false" stretchy="false">}</mo>
+</mrow>
+</math>.</p>
+</figcaption>
+</figure>
+<p>Il vantaggio della rappresentazione ad albero è il seguente: supponiamo di voler verificare se un numero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> è contenuto in un insieme. Cominciamo confrontando <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> con l'elemento presente nel nodo superiore. Se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> è inferiore a questo, sappiamo che dobbiamo cercare solo il sottoalbero sinistro; se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> è maggiore, dobbiamo cercare solo il sottoalbero destro. Ora, se l'albero è "bilanciato", ciascuno di questi sottoalberi avrà circa la metà della dimensione dell'albero originale. Pertanto, in un solo passo abbiamo ridotto il problema della ricerca in un albero di dimensione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> a quello di un albero di dimensione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mn>2</mn>
+</mrow>
+</math>. Poiché la dimensione dell'albero è dimezzata a ogni passo, possiamo aspettarci che il numero di passi necessari per cercare un albero di dimensione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> cresca come <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>log</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. <a class="footnote_link" href="#FOOT104" id="DOCF104"><sup>104</sup></a> Per insiemi di grandi dimensioni, questo rappresenterà un notevole aumento della velocità rispetto alle rappresentazioni precedenti.
+</p>
+<p>Possiamo rappresentare gli alberi utilizzando liste. Ogni nodo sarà una lista di tre elementi: l'elemento al nodo, il sottoalbero sinistro e il sottoalbero destro. Un sottoalbero sinistro o destro costituito dalla lista vuota indicherà che non c'è alcun sottoalbero collegato. Questa rappresentazione può essere descritta dalle seguenti procedure:<a class="footnote_link" href="#FOOT105" id="DOCF105"><sup>105</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">entry tree</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> tree</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">left-branch tree</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> tree</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">right-branch tree</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">caddr</span><span class="pln"> tree</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-tree entry left right</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">list entry left right</span><span class="clo">))</span></pre></div>
+<p>Ora possiamo scrivere la procedura <code>element-of-set?</code> utilizzando la strategia descritta sopra:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">element-of-set? x </span><span class="kwd">set</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">null? </span><span class="kwd">set</span><span class="clo">)</span><span class="pln"> false</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> x </span><span class="opn">(</span><span class="pln">entry </span><span class="kwd">set</span><span class="clo">))</span><span class="pln"> true</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">&lt;</span><span class="pln"> x </span><span class="opn">(</span><span class="pln">entry </span><span class="kwd">set</span><span class="clo">))</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">element-of-set? 
+          x 
+          </span><span class="opn">(</span><span class="pln">left-branch </span><span class="kwd">set</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">&gt;</span><span class="pln"> x </span><span class="opn">(</span><span class="pln">entry </span><span class="kwd">set</span><span class="clo">))</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">element-of-set? 
+          x 
+          </span><span class="opn">(</span><span class="pln">right-branch </span><span class="kwd">set</span><span class="clo">)))))</span></pre></div>
+<p>L'aggiunta di un elemento a un insieme viene implementata in modo simile e richiede anche <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>log</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> passaggi. Per aggiungere un elemento <code>x</code>, confrontiamo <code>x</code> con l'entrata del nodo per determinare se <code>x</code> deve essere aggiunto alla ramificazione destra o sinistra, e una volta aggiunto <code>x</code> alla ramificazione appropriata, colleghiamo questa ramificazione appena costruita con l'entrata originale e l'altra ramificazione. Se <code>x</code> è uguale all'entrata, restituiamo semplicemente il nodo. Se ci viene chiesto di aggiungere <code>x</code> a un albero vuoto, generiamo un albero che ha <code>x</code> come entrata e ramificazioni destra e sinistra vuote. Ecco la procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">adjoin-set x </span><span class="kwd">set</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">null? </span><span class="kwd">set</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-tree x </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> x </span><span class="opn">(</span><span class="pln">entry </span><span class="kwd">set</span><span class="clo">))</span><span class="pln"> </span><span class="kwd">set</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">&lt;</span><span class="pln"> x </span><span class="opn">(</span><span class="pln">entry </span><span class="kwd">set</span><span class="clo">))</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">make-tree 
+          </span><span class="opn">(</span><span class="pln">entry </span><span class="kwd">set</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">adjoin-set x </span><span class="opn">(</span><span class="pln">left-branch </span><span class="kwd">set</span><span class="clo">))</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">right-branch </span><span class="kwd">set</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">&gt;</span><span class="pln"> x </span><span class="opn">(</span><span class="pln">entry </span><span class="kwd">set</span><span class="clo">))</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">make-tree
+          </span><span class="opn">(</span><span class="pln">entry </span><span class="kwd">set</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">left-branch </span><span class="kwd">set</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">adjoin-set x </span><span class="opn">(</span><span class="pln">right-branch </span><span class="kwd">set</span><span class="clo">))))))</span></pre></div>
+<p>La premessa che la ricerca nell'albero possa essere eseguita in un numero logaritmico di passi si basa sull'assunto che l'albero sia "bilanciato", ossia che il sottoalbero sinistro e il sottoalbero destro di ogni albero abbiano circa lo stesso numero di elementi, in modo che ciascun sottoalbero contenga circa la metà degli elementi del suo padre. Ma come possiamo essere certi che gli alberi che costruiamo saranno bilanciati? Anche se partiamo da un albero bilanciato, l'aggiunta di elementi con <code>adjoin-set</code> può produrre un risultato non bilanciato. Poiché la posizione di un elemento appena aggiunto dipende da come l'elemento si confronta con gli elementi già presenti nell'insieme, possiamo aspettarci che, se aggiungiamo elementi "casualmente", l'albero tenderà a essere bilanciato in media. Ma questo non è una garanzia. Ad esempio, se partiamo da un insieme vuoto e aggiungiamo i numeri da 1 a 7 in sequenza, finiamo con l'albero altamente non bilanciato mostrato in <a href="#Figure-2_002e17">Figura 2.17</a>. In questo albero tutti i sottoalberi sinistri sono vuoti, quindi non ha alcun vantaggio su una semplice lista ordinata. Un modo per risolvere questo problema è definire un'operazione che trasforma un albero arbitrario in un albero bilanciato con gli stessi elementi. Poi possiamo eseguire questa trasformazione dopo ogni pochi <code>adjoin-set</code> operazioni per mantenere il nostro insieme in equilibrio. Ci sono anche altri modi per risolvere questo problema, la maggior parte dei quali prevede la progettazione di nuove strutture di dati per le quali sia possibile eseguire sia la ricerca che l'inserimento in <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>log</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> passi.<a class="footnote_link" href="#FOOT106" id="DOCF106"><sup>106</sup></a>
+</p>
+<figure class="float">
+<a id="Figure-2_002e17"></a>
+<object data="../assets/Fig2.17a.std.svg" style="width: 26.68ex; height: 26.51ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 2.17:</strong> Albero sbilanciato prodotto collegando 1, 2, 3, 4, 5, 6 e 7 in sequenza.</p>
+</figcaption>
+</figure>
+<blockquote>
+<p><strong><a id="Exercise-2_002e63"></a>Esercizio 2.63:</strong> Ciascuna delle due procedure seguenti converte un albero binario in una lista.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tree-</span><span class="pun">&gt;</span><span class="pln">list-1 tree</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? tree</span><span class="clo">)</span><span class="pln">
+      </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">append 
+       </span><span class="opn">(</span><span class="pln">tree-</span><span class="pun">&gt;</span><span class="pln">list-1 
+        </span><span class="opn">(</span><span class="pln">left-branch tree</span><span class="clo">))</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="opn">(</span><span class="pln">entry tree</span><span class="clo">)</span><span class="pln">
+             </span><span class="opn">(</span><span class="pln">tree-</span><span class="pun">&gt;</span><span class="pln">list-1 
+              </span><span class="opn">(</span><span class="pln">right-branch tree</span><span class="clo">))))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tree-</span><span class="pun">&gt;</span><span class="pln">list-2 tree</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">copy-to-list tree result-list</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? tree</span><span class="clo">)</span><span class="pln">
+        result-list
+        </span><span class="opn">(</span><span class="pln">copy-to-list 
+         </span><span class="opn">(</span><span class="pln">left-branch tree</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="opn">(</span><span class="pln">entry tree</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">copy-to-list 
+                </span><span class="opn">(</span><span class="pln">right-branch tree</span><span class="clo">)</span><span class="pln">
+                result-list</span><span class="clo">)))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">copy-to-list tree </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)))</span></pre></div>
+<ol>
+<li> I due procedimenti producono lo stesso risultato per ogni albero? Se no, in che modo si differenziano i risultati? Quali liste producono i due procedimenti per gli alberi nella <a href="#Figure-2_002e16">Figura 2.16</a>?
+
+</li><li> I due procedimenti hanno lo stesso ordine di crescita nel numero di passi necessari per convertire un albero bilanciato con <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> elementi in una lista? Se no, quale cresce più lentamente?
+
+</li></ol>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e64"></a>Esercizio 2.64:</strong> La seguente procedura <code>list-&gt;tree</code> converte una lista ordinata in un albero binario bilanciato. La procedura ausiliaria <code>partial-tree</code> prende come argomenti un intero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> e una lista di almeno <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> elementi e costruisce un albero bilanciato contenente i primi <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> elementi della lista. Il risultato restituito da <code>partial-tree</code> è un paio (formato con <code>cons</code>) il cui <code>car</code> è l'albero costruito e il cui <code>cdr</code> è la lista degli elementi non inclusi nell'albero.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">list-</span><span class="pun">&gt;</span><span class="pln">tree elements</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> </span><span class="opn">(</span><span class="pln">partial-tree 
+        elements </span><span class="opn">(</span><span class="pln">length elements</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">partial-tree elts n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> n </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)</span><span class="pln"> elts</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">left-size 
+             </span><span class="opn">(</span><span class="pln">quotient </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="lit">2</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">left-result 
+               </span><span class="opn">(</span><span class="pln">partial-tree 
+                elts left-size</span><span class="clo">)))</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">left-tree 
+                 </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> left-result</span><span class="clo">))</span><span class="pln">
+                </span><span class="opn">(</span><span class="pln">non-left-elts 
+                 </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> left-result</span><span class="clo">))</span><span class="pln">
+                </span><span class="opn">(</span><span class="pln">right-size 
+                 </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> n </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> left-size </span><span class="lit">1</span><span class="clo">))))</span><span class="pln">
+            </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">this-entry 
+                   </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> non-left-elts</span><span class="clo">))</span><span class="pln">
+                  </span><span class="opn">(</span><span class="pln">right-result 
+                   </span><span class="opn">(</span><span class="pln">partial-tree 
+                    </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> non-left-elts</span><span class="clo">)</span><span class="pln">
+                    right-size</span><span class="clo">)))</span><span class="pln">
+              </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">right-tree 
+                     </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> right-result</span><span class="clo">))</span><span class="pln">
+                    </span><span class="opn">(</span><span class="pln">remaining-elts 
+                     </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> right-result</span><span class="clo">)))</span><span class="pln">
+                </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-tree this-entry 
+                                 left-tree 
+                                 right-tree</span><span class="clo">)</span><span class="pln">
+                      remaining-elts</span><span class="clo">))))))))</span></pre></div>
+<ol>
+<li> Scrivi un breve paragrafo in cui spieghi quanto più chiaramente possibile come funziona <code>partial-tree</code>. Disegna l'albero prodotto da <code>list-&gt;tree</code> per la lista <code>(1 3 5 7 9 11)</code>.
+
+</li><li> Qual è l'ordine di crescita del numero di passi necessari a <code>list-&gt;tree</code> per convertire una lista di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> elementi?
+
+</li></ol>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e65"></a>Esercizio 2.65:</strong> Utilizzando i risultati di <a href="#Exercise-2_002e63">Esercizio 2.63</a> e <a href="#Exercise-2_002e64">Esercizio 2.64</a>, fornire <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> implementazioni di <code>union-set</code> e <code>intersection-set</code> per set implementati come alberi binari (bilanciati).<a class="footnote_link" href="#FOOT107" id="DOCF107"><sup>107</sup></a>
+</p></blockquote>
+<a id="Sets-and-information-retrieval"></a>
+<h5 class="subsubheading">Insiemi e recupero di informazioni</h5>
+<p>Abbiamo esaminato le opzioni per l'uso di liste per rappresentare gli insiemi e abbiamo visto come la scelta della rappresentazione per un oggetto di dati possa avere un grande impatto sulle prestazioni dei programmi che utilizzano i dati. Un'altra ragione per concentrarsi sugli insiemi è che le tecniche discusse qui ricorrono continuamente in applicazioni che coinvolgono il recupero delle informazioni.
+</p>
+<p>Supponiamo una base di dati che contiene un gran numero di registri singoli, come i file del personale di una società o le transazioni in un sistema contabile. Un sistema tipico di gestione dei dati spende una grande quantità di tempo per accedere ai dati dei registri o modificarli e, pertanto, richiede un metodo efficiente per accedere ai registri. Questo viene fatto identificando una parte di ciascun registro che serva da <em><a id="index-key"></a>key</em> identificatore. Una chiave può essere qualsiasi cosa che identifichi univocamente il registro. Per un file di personale, potrebbe essere il numero di identificazione di un dipendente. Per un sistema di contabilità, potrebbe essere un numero di transazione. Qualunque sia la chiave, quando definiamo il registro come struttura dati dovremmo includere una <code>key</code> procedura di selezione che recupera la chiave associata a un dato registro.
+</p>
+<p>Ora rappresentiamo la base di dati come un insieme di record. Per localizzare il record con una determinata chiave utilizziamo una procedura <code>lookup</code>, che prende come argomenti una chiave e una base di dati e che restituisce il record che ha quella chiave, o falso se non esiste tale record. <code>Lookup</code> è implementata in modo quasi identico a <code>element-of-set?</code>. Ad esempio, se l'insieme di record è implementato come una lista non ordinata, potremmo utilizzare
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">lookup given-key set-of-records</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">null? set-of-records</span><span class="clo">)</span><span class="pln"> false</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="kwd">equal</span><span class="pun">?</span><span class="pln"> given-key 
+                 </span><span class="opn">(</span><span class="pln">key </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> set-of-records</span><span class="clo">)))</span><span class="pln">
+         </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> set-of-records</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">lookup given-key 
+                 </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> set-of-records</span><span class="clo">)))))</span></pre></div>
+<p>Certo, ci sono modi migliori per rappresentare grandi insiemi rispetto alle liste non ordinate. I sistemi di recupero delle informazioni in cui i record devono essere “accessibili in modo casuale” sono solitamente implementati mediante un metodo basato su alberi, come la rappresentazione dell’albero binario discussa precedentemente. Nella progettazione di un tale sistema, la metodologia dell’astrazione dei dati può essere di grande aiuto. Il progettista può creare una prima implementazione utilizzando una rappresentazione semplice e diretta, come le liste non ordinate. Questa sarà inadatta per il sistema finale, ma può essere utile per fornire una base di dati “rapida e sporca” con cui testare il resto del sistema. Più tardi, la rappresentazione dei dati può essere modificata per renderla più sofisticata. Se la base di dati viene acceduta in termini di selezionatori e costruttori astratti, questo cambiamento nella rappresentazione non richiederà alcuna modifica al resto del sistema.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-2_002e66"></a>Esercizio 2.66:</strong> Implementa la procedura <code>lookup</code> per il caso in cui l'insieme di registri è strutturato come un albero binario, ordinato per i valori numerici delle chiavi.
+</p></blockquote>
+<a id="g_t2_002e3_002e4"></a>
+<a id="Example_003a-Huffman-Encoding-Trees"></a>
+<h4 class="subsection"><span class="secnum">2.3.4</span><span class="sectitle">Esempio: alberi di codifica Huffman</span></h4>
+<p>Questa sezione offre esercizi sulla struttura delle liste e sull'astrazione dei dati per manipolare insiemi e alberi. L'applicazione riguarda i metodi per rappresentare i dati come sequenze di uno e zero (bit). Ad esempio, il codice standard ASCII utilizzato per rappresentare il testo sui computer codifica ogni carattere come una sequenza di sette bit. L'uso di sette bit ci permette di distinguere <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mn>2</mn>
+<mn>7</mn>
+</msup>
+</math>, ovvero 128, possibili caratteri diversi. In generale, se vogliamo distinguere <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> simboli diversi, dovremo utilizzare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msub>
+<mi>log</mi>
+<mn>2</mn>
+</msub>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>n</mi>
+</mrow>
+</math> bit per simbolo. Se tutti i nostri messaggi sono composti dagli otto simboli A, B, C, D, E, F, G e H, possiamo scegliere un codice con tre bit per carattere, ad esempio
+</p>
+<div class="example">
+<pre class="example">A 000  C 010  E 100  G 110
+B 001  D 011  F 101  H 111
+</pre></div>
+<p>Con questo codice, il messaggio
+</p>
+<div class="example">
+<pre class="example">BACADAEAFABBAAAGAH
+</pre></div>
+<p>è codificato come la stringa di 54 bit
+</p>
+<div class="example">
+<pre class="example">001000010000011000100000101
+000001001000000000110000111
+</pre></div>
+<p>Codici come ASCII e il codice A-H sopra sono noti come <em><a id="index-fixed_002dlength"></a>codici di lunghezza fissa</em>, perché rappresentano ogni simbolo del messaggio con lo stesso numero di bit. A volte è vantaggioso utilizzare <em><a id="index-variable_002dlength"></a>codici di lunghezza variabile</em>, in cui i diversi simboli possono essere rappresentati da un numero diverso di bit. Ad esempio, il codice Morse non utilizza lo stesso numero di punti e tiri per ogni lettera dell'alfabeto. In particolare, E, la lettera più frequente, è rappresentata da un singolo punto. In generale, se i nostri messaggi sono tali che alcuni simboli appaiono molto frequentemente e altri molto raramente, possiamo codificare i dati in modo più efficiente (cioè utilizzando meno bit per messaggio) se assegniamo codici più brevi ai simboli frequenti. Consideriamo il seguente codice alternativo per le lettere A a H:
+</p>
+<div class="example">
+<pre class="example">A 0    C 1010  E 1100  G 1110
+B 100  D 1011  F 1101  H 1111
+</pre></div>
+<p>Con questo codice, lo stesso messaggio di sopra viene codificato come la stringa
+</p>
+<div class="example">
+<pre class="example">100010100101101100011
+010100100000111001111
+</pre></div>
+<p>Questa stringa contiene 42 bit, quindi risparmia più del 20% di spazio rispetto al codice di lunghezza fissa mostrato sopra.
+</p>
+<p>Una delle difficoltà nell'utilizzo di un codice di lunghezza variabile è sapere quando si è giunti alla fine di un simbolo durante la lettura di una sequenza di zero e uno. Il codice Morse risolve questo problema utilizzando un simbolo speciale <em><a id="index-separator-code"></a>codice di separazione</em> (in questo caso, una pausa) dopo la sequenza di punti e tiri per ogni lettera. Un'altra soluzione è progettare il codice in modo che nessun codice completo per alcun simbolo sia l'inizio (o <em><a id="index-prefix"></a>prefisso</em>) del codice per un altro simbolo. Un tale codice viene chiamato <em><a id="index-prefix-code"></a>codice prefisso</em>. Nel precedente esempio, A è codificato da 0 e B da 100, quindi nessun altro simbolo può avere un codice che inizia con 0 o con 100.
+</p>
+<p>In generale, possiamo ottenere significativi risparmi se utilizziamo codici a prefisso di lunghezza variabile che sfruttano le frequenze relative dei simboli nei messaggi da codificare. Un particolare scheme per fare questo è chiamato metodo di codifica di Huffman, in onore del suo scopritore, David Huffman. Un codice di Huffman può essere rappresentato come un albero binario, le cui foglie sono i simboli che vengono codificati. A ogni nodo non foglia dell'albero c'è un insieme che contiene tutti i simboli nelle foglie che si trovano sotto il nodo. Inoltre, a ogni simbolo in una foglia è assegnato un peso (che è la sua frequenza relativa), e ogni nodo non foglia contiene un peso che è la somma di tutti i pesi delle foglie che si trovano sotto di esso. I pesi non vengono utilizzati nel processo di codifica o di decodifica. Vedremo più avanti come vengono utilizzati per aiutare a costruire l'albero.
+</p>
+<p><a href="#Figure-2_002e18">Figura 2.18</a> mostra l'albero di Huffman per il codice A-H fornito sopra. I pesi alle foglie indicano che l'albero è stato progettato per messaggi in cui A appare con una frequenza relativa di 8, B con una frequenza relativa di 3 e le altre lettere ciascuna con una frequenza relativa di 1.
+</p>
+<figure class="float">
+<a id="Figure-2_002e18"></a>
+<object data="../assets/Fig2.18a.std.svg" style="width: 53.01ex; height: 35.23ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 2.18:</strong> Un albero di codifica Huffman.</p>
+</figcaption>
+</figure>
+<p>Dato un albero di Huffman, possiamo trovare la codifica di qualsiasi simbolo partendo dalla radice e scendendo fino a raggiungere la foglia che contiene il simbolo. Ogni volta che scendiamo lungo una ramificazione a sinistra, aggiungiamo uno 0 al codice, e ogni volta che scendiamo lungo una ramificazione a destra, aggiungiamo un 1. (Decidiamo quale ramificazione seguire verificando se quella ramificazione è il nodo foglia per il simbolo o contiene il simbolo nel suo insieme.) Ad esempio, partendo dalla radice dell'albero in <a href="#Figure-2_002e18">Figura 2.18</a>, arriviamo alla foglia per D seguendo una ramificazione a destra, poi una a sinistra, poi una a destra, poi una a destra; quindi, il codice per D è 1011.
+</p>
+<p>Per decodificare una sequenza di bit utilizzando un albero di Huffman, partiamo dalla radice e utilizziamo i successivi zero e uno della sequenza di bit per determinare se spostarci verso il ramo sinistro o il ramo destro. Ogni volta che arriviamo a una foglia, abbiamo generato un nuovo simbolo nel messaggio, a quel punto ripartiamo dalla radice dell'albero per trovare il simbolo successivo. Ad esempio, supponiamo di avere l'albero sopra e la sequenza 10001010. Partendo dalla radice, ci spostiamo verso il ramo destro (poiché il primo bit della stringa è 1), poi verso il ramo sinistro (poiché il secondo bit è 0), poi ancora verso il ramo sinistro (poiché il terzo bit è anche 0). Questo ci porta alla foglia per B, quindi il primo simbolo del messaggio decodificato è B. Ora ripartiamo dalla radice e facciamo un movimento a sinistra poiché il bit successivo nella stringa è 0. Questo ci porta alla foglia per A. Poi ripartiamo dalla radice con il resto della stringa 1010, quindi ci spostiamo a destra, a sinistra, a destra, a sinistra e raggiungiamo C. Pertanto, l'intero messaggio è BAC.
+</p>
+<a id="Generating-Huffman-trees"></a>
+<h5 class="subsubheading">Generazione degli alberi di Huffman</h5>
+<p>Data un “alfabeto” di simboli e le loro frequenze relative, come si può costruire il “migliore” codice? (In altre parole, quale albero codifica i messaggi con il minor numero di bit?) Huffman ha dato un algoritmo per fare questo e ha dimostrato che il codice ottenuto è effettivamente il migliore codice di lunghezza variabile per i messaggi in cui la frequenza relativa dei simboli corrisponde alle frequenze con cui è stato costruito il codice. Non dimostreremo qui l’ottimità dei codici di Huffman, ma mostreremo come vengono costruiti gli alberi di Huffman.<a class="footnote_link" href="#FOOT108" id="DOCF108"><sup>108</sup></a>
+</p>
+<p>L'algoritmo per generare un albero di Huffman è molto semplice. L'idea è quella di disporre l'albero in modo che i simboli con la frequenza più bassa appaiano più lontani dalla radice. Iniziare con l'insieme di nodi foglia, contenenti i simboli e le loro frequenze, come determinato dai dati iniziali da cui è necessario costruire il codice. Ora trova due foglie con i pesi più bassi e uniscili per ottenere un nodo che abbia questi due nodi come rami sinistro e destro. Il peso del nuovo nodo è la somma dei due pesi. Rimuovi le due foglie dall'insieme originale e sostituiscile con questo nuovo nodo. Continua ora questo processo. A ogni passo, unisci due nodi con i pesi più bassi, rimuovili dall'insieme e sostituiscili con un nodo che abbia questi due come rami sinistro e destro. Il processo si ferma quando rimane solo un nodo, che è la radice di tutto l'albero. Ecco come è stato generato l'albero di Huffman della <a href="#Figure-2_002e18">Figura 2.18</a>:
+</p>
+<div class="example">
+<pre class="example">Initial {(A 8) (B 3) (C 1) (D 1) 
+leaves   (E 1) (F 1) (G 1) (H 1)}
+
+Merge   {(A 8) (B 3) ({C D} 2) 
+         (E 1) (F 1) (G 1) (H 1)}
+
+Merge   {(A 8) (B 3) ({C D} 2) 
+         ({E F} 2) (G 1) (H 1)}
+
+Merge   {(A 8) (B 3) ({C D} 2) 
+         ({E F} 2) ({G H} 2)}
+
+Merge   {(A 8) (B 3) ({C D} 2) 
+         ({E F G H} 4)}
+
+Merge   {(A 8) ({B C D} 5) 
+         ({E F G H} 4)}
+
+Merge   {(A 8) ({B C D E F G H} 9)}
+
+Final   {({A B C D E F G H} 17)}
+merge    
+</pre></div>
+<p>L'algoritmo non specifica sempre un albero unico, perché potrebbe non esistere un nodo di peso minimo unico a ogni passo. Inoltre, la scelta dell'ordine in cui i due nodi vengono combinati (cioè, quale sarà la ramificazione destra e quale sarà la ramificazione sinistra) è arbitraria.
+</p>
+<a id="Representing-Huffman-trees"></a>
+<h5 class="subsubheading">Rappresentazione degli alberi di Huffman</h5>
+<p>Nei seguenti esercizi lavoreremo con un sistema che utilizza alberi di Huffman per codificare e decodificare messaggi e genera alberi di Huffman secondo l'algoritmo descritto sopra. Cominceremo discutendo come sono rappresentati gli alberi.
+</p>
+<p>Le foglie dell'albero sono rappresentate da una lista composta dal simbolo <code>leaf</code>, dal simbolo presente alla foglia e dal peso:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-leaf symbol weight</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'leaf</span><span class="pln"> symbol weight</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">leaf? object</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> object</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'leaf</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">symbol-leaf x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> x</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">weight-leaf x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">caddr</span><span class="pln"> x</span><span class="clo">))</span></pre></div>
+<p>Un albero generale sarà una lista di una ramificazione a sinistra, una ramificazione a destra, un insieme di simboli e un peso. L'insieme di simboli sarà semplicemente una lista dei simboli, anziché una rappresentazione più sofisticata. Quando creiamo un albero unendo due nodi, otteniamo il peso dell'albero come somma dei pesi dei nodi e l'insieme di simboli come l'unione degli insiemi di simboli per i nodi. Poiché i nostri insiemi di simboli sono rappresentati come liste, possiamo formare l'unione utilizzando la procedura <code>append</code> definita in <a href="2_002e2.html#g_t2_002e2_002e1">2.2.1</a>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-code-tree left right</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">list left
+        right
+        </span><span class="opn">(</span><span class="pln">append </span><span class="opn">(</span><span class="pln">symbols left</span><span class="clo">)</span><span class="pln"> 
+                </span><span class="opn">(</span><span class="pln">symbols right</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">weight left</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">weight right</span><span class="clo">))))</span></pre></div>
+<p>Se creiamo un albero in questo modo, abbiamo i seguenti selezionatori:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">left-branch tree</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> tree</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">right-branch tree</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> tree</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">symbols tree</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">leaf? tree</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">list </span><span class="opn">(</span><span class="pln">symbol-leaf tree</span><span class="clo">))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">caddr</span><span class="pln"> tree</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">weight tree</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">leaf? tree</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">weight-leaf tree</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">cadddr</span><span class="pln"> tree</span><span class="clo">)))</span></pre></div>
+<p>Le procedure <code>symbols</code> e <code>weight</code> devono fare qualcosa di leggermente diverso a seconda che siano chiamate con un foglio o con un albero generale. Questi sono semplici esempi di <em><a id="index-generic-procedures"></a>procedure generiche</em> (procedure che possono gestire più di un tipo di dati), sulle quali avremo molto da dire in <a href="2_002e4.html#g_t2_002e4">2.4</a> e <a href="2_002e5.html#g_t2_002e5">2.5</a>.
+</p>
+<a id="The-decoding-procedure"></a>
+<h5 class="subsubheading">La procedura di decodifica</h5>
+<p>La seguente procedura implementa l'algoritmo di decodifica. Accetta come argomenti una lista di zeri e uni, insieme a un albero di Huffman.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">decode bits tree</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">decode-1 bits current-branch</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? bits</span><span class="clo">)</span><span class="pln">
+        </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">next-branch
+               </span><span class="opn">(</span><span class="pln">choose-branch 
+                </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> bits</span><span class="clo">)</span><span class="pln"> 
+                current-branch</span><span class="clo">)))</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">leaf? next-branch</span><span class="clo">)</span><span class="pln">
+              </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> 
+               </span><span class="opn">(</span><span class="pln">symbol-leaf next-branch</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">decode-1 </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> bits</span><span class="clo">)</span><span class="pln"> tree</span><span class="clo">))</span><span class="pln">
+              </span><span class="opn">(</span><span class="pln">decode-1 </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> bits</span><span class="clo">)</span><span class="pln"> 
+                        next-branch</span><span class="clo">)))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">decode-1 bits tree</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">choose-branch bit branch</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> bit </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">left-branch branch</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> bit </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">right-branch branch</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"bad bit: 
+               CHOOSE-BRANCH"</span><span class="pln"> bit</span><span class="clo">))))</span></pre></div>
+<p>Il procedimento <code>decode-1</code> accetta due argomenti: la lista dei bit rimanenti e la posizione corrente nell'albero. Continua a muoversi "in basso" nell'albero, scegliendo una ramificazione a sinistra o a destra a seconda che il bit successivo nella lista sia uno zero o un uno (questo viene fatto con la procedura <code>choose-branch</code>). Quando raggiunge un foglio, restituisce il simbolo presente in quel foglio come il prossimo simbolo nel messaggio <code>cons</code>ndolo al risultato della decodifica del resto del messaggio, partendo dalla radice dell'albero. Si noti il controllo di errore nella clausola finale di <code>choose-branch</code>, che segnala un errore se il procedimento trova qualcosa di diverso da zero o da uno nei dati di input.
+</p>
+<a id="Sets-of-weighted-elements"></a>
+<h5 class="subsubheading">Insiemi di elementi ponderati</h5>
+<p>Nella nostra rappresentazione degli alberi, ogni nodo non foglia contiene un insieme di simboli, che abbiamo rappresentato come una semplice lista. Tuttavia, l'algoritmo di generazione degli alberi discusso sopra richiede che lavoriamo anche con insiemi di foglie e alberi, unendo progressivamente i due elementi più piccoli. Poiché saremo costretti a trovare ripetutamente l'elemento più piccolo in un insieme, è conveniente utilizzare una rappresentazione ordinata per questo tipo di insieme.
+</p>
+<p>Rappresenteremo un insieme di foglie e alberi come una lista di elementi, disposti in ordine crescente di peso. La seguente procedura <code>adjoin-set</code> per la costruzione di insiemi è simile a quella descritta in <a href="#Exercise-2_002e61">Esercizio 2.61</a>; tuttavia, gli elementi vengono confrontati per il loro peso, e l'elemento che viene aggiunto all'insieme non è mai già presente in esso.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">adjoin-set x </span><span class="kwd">set</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">null? </span><span class="kwd">set</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">list x</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">&lt;</span><span class="pln"> </span><span class="opn">(</span><span class="pln">weight x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">weight </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> </span><span class="kwd">set</span><span class="clo">)))</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> x </span><span class="kwd">set</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> </span><span class="kwd">set</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">adjoin-set x </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> </span><span class="kwd">set</span><span class="clo">))))))</span></pre></div>
+<p>La seguente procedura prende una lista di coppie simbolo-frequenza, come <code>((A 4) (B 2) (C 1) (D 1))</code>, e costruisce un insieme iniziale ordinato di foglie, pronte per essere combinate secondo l'algoritmo di Huffman:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-leaf-set pairs</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? pairs</span><span class="clo">)</span><span class="pln">
+      </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">pair </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> pairs</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">adjoin-set 
+         </span><span class="opn">(</span><span class="pln">make-leaf </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> pair</span><span class="clo">)</span><span class="pln">    </span><span class="roman"><span class="com">; symbol</span></span><span class="pln">
+                    </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> pair</span><span class="clo">))</span><span class="pln">  </span><span class="roman"><span class="com">; frequency</span></span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">make-leaf-set </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> pairs</span><span class="clo">))))))</span></pre></div>
+<blockquote>
+<p><strong><a id="Exercise-2_002e67"></a>Esercizio 2.67:</strong> Definire un albero di codifica e un messaggio di esempio:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> sample-tree
+  </span><span class="opn">(</span><span class="pln">make-code-tree 
+   </span><span class="opn">(</span><span class="pln">make-leaf </span><span class="lit">'A</span><span class="pln"> </span><span class="lit">4</span><span class="clo">)</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">make-code-tree
+    </span><span class="opn">(</span><span class="pln">make-leaf </span><span class="lit">'B</span><span class="pln"> </span><span class="lit">2</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">make-code-tree 
+     </span><span class="opn">(</span><span class="pln">make-leaf </span><span class="lit">'D</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+     </span><span class="opn">(</span><span class="pln">make-leaf </span><span class="lit">'C</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> sample-message 
+  </span><span class="lit">'</span><span class="opn">(</span><span class="lit">0</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">0</span><span class="pln"> </span><span class="lit">0</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">0</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">0</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">0</span><span class="clo">))</span></pre></div>
+<p>Usa la procedura <code>decode</code> per decodificare il messaggio e fornire il risultato.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e68"></a>Esercizio 2.68:</strong> La procedura <code>encode</code> prende come argomenti un messaggio e un albero e produce la lista di bit che dà il messaggio codificato.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">encode message tree</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? message</span><span class="clo">)</span><span class="pln">
+      </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">append 
+       </span><span class="opn">(</span><span class="pln">encode-symbol </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> message</span><span class="clo">)</span><span class="pln"> 
+                      tree</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="pln">encode </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> message</span><span class="clo">)</span><span class="pln"> tree</span><span class="clo">))))</span></pre></div>
+<p><code>Encode-symbol</code> è una procedura, che devi scrivere, che restituisce la lista di bit che codifica un simbolo dato secondo un albero specifico. Devi progettare <code>encode-symbol</code> in modo che segnali un errore se il simbolo non è presente nell'albero. Testa la tua procedura codificando il risultato ottenuto in <a href="#Exercise-2_002e67">Esercizio 2.67</a> con l'albero di esempio e verificando se è lo stesso del messaggio di esempio originale.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e69"></a>Esercizio 2.69:</strong> La seguente procedura prende come argomento una lista di coppie simbolo-frequenza (in cui nessun simbolo appare in più di una coppia) e genera un albero di codifica Huffman secondo l'algoritmo di Huffman.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">generate-huffman-tree pairs</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">successive-merge 
+   </span><span class="opn">(</span><span class="pln">make-leaf-set pairs</span><span class="clo">)))</span></pre></div>
+<p><code>Make-leaf-set</code> La procedura data sopra trasforma la lista di coppie in un insieme ordinato di foglie. <code>Successive-merge</code> è la procedura che devi scrivere, utilizzando <code>make-code-tree</code> per unire successivamente gli elementi di peso minore dell'insieme fino a quando non rimane un solo elemento, che è l'albero di Huffman desiderato. (Questa procedura è leggermente complicata, ma non davvero complessa. Se ti trovi a progettare una procedura complessa, allora quasi certamente stai facendo qualcosa di sbagliato. Puoi trarre un vantaggio significativo dal fatto che stiamo usando una rappresentazione di insieme ordinato.)
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e70"></a>Esercizio 2.70:</strong> L'alfabeto seguente, composto da otto simboli con le relative frequenze associate, è stato progettato per codificare in modo efficiente i testi delle canzoni rock degli anni '50. (Nota che i "simboli" di un "alfabeto" non devono essere lettere singole.)
+</p>
+<div class="example">
+<pre class="example">
+A    2    NA  16
+BOOM 1    SHA  3
+GET  2    YIP  9
+JOB  2    WAH  1
+</pre></div>
+<p>Usa <code>generate-huffman-tree</code> (<a href="#Exercise-2_002e69">Esercizio 2.69</a>) per generare un albero di Huffman corrispondente, e usa <code>encode</code> (<a href="#Exercise-2_002e68">Esercizio 2.68</a>) per codificare il seguente messaggio:
+</p>
+<div class="example">
+<pre class="example">Get a job
+Sha na na na na na na na na
+
+Get a job
+Sha na na na na na na na na
+
+Wah yip yip yip yip 
+yip yip yip yip yip
+Sha boom
+</pre></div>
+<p>Quanti bit sono necessari per la codifica? Qual è il numero minimo di bit che sarebbe necessario per codificare questa canzone se utilizzassimo un codice di lunghezza fissa per l'alfabeto di otto simboli?
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e71"></a>Esercizio 2.71:</strong> Supponiamo di avere un albero di Huffman per un alfabeto di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> simboli, e che le frequenze relative dei simboli siano <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>1</mn>
+<mo>,</mo>
+<mn>2</mn>
+<mo>,</mo>
+<mn>4</mn>
+<mo>,</mo>
+<mo>…<!-- … --></mo>
+<mo>,</mo>
+<msup>
+<mn>2</mn>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msup>
+</mrow>
+</math>. Riproduci l'albero per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>=</mo>
+<mn>5</mn>
+</mrow>
+</math>; per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>=</mo>
+<mn>10</mn>
+</mrow>
+</math>. In un tale albero (per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>) quanti bit sono necessari per codificare il simbolo più frequente? Il simbolo meno frequente?
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e72"></a>Esercizio 2.72:</strong> Considera la procedura di codifica che hai progettato nell'<a href="#Exercise-2_002e68">Esercizio 2.68</a>. Qual è l'ordine di crescita del numero di passi necessari per codificare un simbolo? Assicurati di includere il numero di passi necessari per cercare la lista dei simboli a ogni nodo incontrato. Rispondere a questa domanda in generale è difficile. Considera il caso particolare in cui le frequenze relative dei <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> simboli sono quelle descritte nell'<a href="#Exercise-2_002e71">Esercizio 2.71</a>, e fornisci l'ordine di crescita (come funzione del <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>) del numero di passi necessari per codificare i simboli più frequenti e meno frequenti nell'alfabeto.
+</p></blockquote>
+<div class="footnote">
+<h4 class="footnotes-heading">Note a piè di pagina</h4>
+<div id="FOOT98"><p><a class="footnote_backlink" href="#DOCF98"><sup>98</sup></a> Permettere la citazione in un linguaggio compromette la capacità di ragionare su di esso in termini semplici, perché distrugge la nozione che gli uguali possono essere sostituiti agli uguali. Ad esempio, tre è uno più due, ma la parola “tre” non è la frase “uno più due”. La citazione è potente perché ci dà un modo per costruire espressioni che manipolano altre espressioni (come vedremo quando scriveremo un interprete nel <a href="Chapter-4.html#Chapter-4">Capitolo 4</a>). Ma consentire in un linguaggio affermazioni che parlano di altre affermazioni dello stesso linguaggio rende molto difficile mantenere un principio coerente di cosa “gli uguali possono essere sostituiti agli uguali” debba significare. Ad esempio, se sappiamo che la stella della sera è la stella del mattino, allora dall'affermazione “la stella della sera è Venere” possiamo dedurre “la stella del mattino è Venere”. Tuttavia, dato che “John sa che la stella della sera è Venere”, non possiamo dedurre che “John sa che la stella del mattino è Venere”.</p>
+</div>
+<div id="FOOT99"><p><a class="footnote_backlink" href="#DOCF99"><sup>99</sup></a> L'apice singolo è diverso dall'apice doppio che abbiamo utilizzato per racchiudere le stringhe di caratteri da stampare. Mentre l'apice singolo può essere utilizzato per denotare liste o simboli, l'apice doppio viene utilizzato solo con le stringhe di caratteri. In questo libro, l'unico uso delle stringhe di caratteri è come elementi da stampare.</p>
+</div>
+<div id="FOOT100"><p><a class="footnote_backlink" href="#DOCF100"><sup>100</sup></a> In realtà, il nostro uso del segno di virgoletta viola la regola generale secondo cui tutte le espressioni composte nel nostro linguaggio dovrebbero essere delimitate da parentesi e apparire come liste. Possiamo recuperare questa coerenza introducendo una forma speciale <code>quote</code>, che serve allo stesso scopo del segno di virgoletta. Pertanto, scriveremmo <code>(quote a)</code> invece di <code>'a</code>, e scriveremmo <code>(quote (a b c))</code> invece di <code>'(a b c)</code>. Questo è esattamente come funziona l'interprete. Il segno di virgoletta è solo un'abbreviazione di un carattere per avvolgere l'espressione successiva completa con <code>quote</code> per formare <code>(quote ⟨<var>expression</var>⟩)</code>. Questo è importante perché mantiene il principio che qualsiasi espressione vista dall'interprete può essere manipolata come un oggetto di dati. Ad esempio, potremmo costruire l'espressione <code>(car '(a b c))</code>, che è la stessa di <code>(car
+(quote (a b c)))</code>, valutando <code>(list 'car (list 'quote '(a b c)))</code>.</p>
+</div>
+<div id="FOOT101"><p><a class="footnote_backlink" href="#DOCF101"><sup>101</sup></a> Possiamo considerare due simboli “uguali” se consistono degli stessi caratteri nello stesso ordine. Tale definizione aggira un problema profondo che non siamo ancora pronti ad affrontare: il significato di “uguaglianza” in un linguaggio di programmazione. Torneremo su questo in <a href="Chapter-3.html#Chapter-3">Capitolo 3</a> (<a href="3_002e1.html#g_t3_002e1_002e3">3.1.3</a>).</p>
+</div>
+<div id="FOOT102"><p><a class="footnote_backlink" href="#DOCF102"><sup>102</sup></a> In pratica, i programmatori usano <code>equal?</code> per confrontare liste che contengono numeri e simboli. I numeri non sono considerati simboli. La questione se due numeri numericamente uguali (come verificato da <code>=</code>) siano anche <code>eq?</code> è altamente dipendente dall'implementazione. Una definizione migliore di <code>equal?</code> (come quella fornita come primitiva in Scheme) stabilirebbe anche che, se <code>a</code> e <code>b</code> sono entrambi numeri, allora <code>a</code> e <code>b</code> sono <code>equal?</code> se sono numericamente uguali.</p>
+</div>
+<div id="FOOT103"><p><a class="footnote_backlink" href="#DOCF103"><sup>103</sup></a> Se vogliamo essere più formali, possiamo specificare "consistenti con le interpretazioni date sopra" per indicare che le operazioni soddisfano una collezione di regole come queste:
+</p>
+<ul>
+<li> Per qualsiasi insieme <code>S</code> e per qualsiasi oggetto <code>x</code>, <code>(element-of-set? x (adjoin-set x S))</code> è vero (informalmente: “L'aggiunta di un oggetto a un insieme produce un insieme che contiene l'oggetto”).
+
+</li><li> Per qualsiasi insieme <code>S</code> e <code>T</code> e per qualsiasi oggetto <code>x</code>, <code>(element-of-set? x (union-set S T))</code> è uguale a <code>(or (element-of-set? x S) (element-of-set? x T))</code> (informalmente: “Gli elementi di <code>(union S T)</code> sono gli elementi che sono in <code>S</code> o in <code>T</code>”).
+
+</li><li> Per qualsiasi oggetto <code>x</code>, <code>(element-of-set? x '())</code> è falso (informalmente: "Nessun oggetto è un elemento dell'insieme vuoto").
+
+</li></ul>
+</div>
+<div id="FOOT104"><p><a class="footnote_backlink" href="#DOCF104"><sup>104</sup></a> Dimezzare la dimensione del problema a ogni passo è la caratteristica distintiva della crescita logaritmica, come abbiamo visto con l'algoritmo di esponentiazione rapida di <a href="1_002e2.html#g_t1_002e2_002e4">1.2.4</a> e il metodo di ricerca a intervalli dimezzati di <a href="1_002e3.html#g_t1_002e3_002e3">1.3.3</a>.</p>
+</div>
+<div id="FOOT105"><p><a class="footnote_backlink" href="#DOCF105"><sup>105</sup></a> Stiamo rappresentando gli insiemi in termini di alberi, e gli alberi in termini di liste – in sostanza, un'astrazione dei dati costruita su un'astrazione dei dati. Possiamo considerare le procedure <code>entry</code>, <code>left-branch</code>, <code>right-branch</code>, e <code>make-tree</code> come un modo per isolare l'astrazione di un "albero binario" dalla particolare modalità con cui potremmo desiderare di rappresentare tale albero in termini di struttura di lista.</p>
+</div>
+<div id="FOOT106"><p><a class="footnote_backlink" href="#DOCF106"><sup>106</sup></a> Esempi di tali strutture includono <em><a id="index-B_002dtrees"></a>B-trees</em> e <em><a id="index-red_002dblack-trees"></a>red-black trees</em>. Esiste un'ampia letteratura sulle strutture di dati dedicata a questo problema. Vedi <a href="References.html#Cormen-et-al_002e-1990">Cormen et al. 1990</a>.</p>
+</div>
+<div id="FOOT107"><p><a class="footnote_backlink" href="#DOCF107"><sup>107</sup></a> <a href="#Exercise-2_002e63">Esercizio 2.63</a> fino a <a href="#Exercise-2_002e65">Esercizio 2.65</a> sono dovuti a Paul Hilfinger.</p>
+</div>
+<div id="FOOT108"><p><a class="footnote_backlink" href="#DOCF108"><sup>108</sup></a> Per una discussione sulle proprietà matematiche dei codici di Huffman, vedere <a href="References.html#Hamming-1980">Hamming 1980</a>.</p>
+</div>
+</div>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="2_002e4.html#g_t2_002e4" rel="next">2.4</a>, Precedente: <a accesskey="p" href="2_002e2.html#g_t2_002e2" rel="prev">2.2</a>, Superiore: <a accesskey="u" href="#g_t2_002e3" rel="prev">2.3</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+</section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
+<footer class="sicp-ita-attribution" style="margin-top:2.5em;padding:1em 0;border-top:1px solid #ccc;font-size:0.85em;color:#444;text-align:center;"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>
+</html>

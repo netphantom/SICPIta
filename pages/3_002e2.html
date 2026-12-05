@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it" xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<!-- Created by GNU Texinfo 5.1, http://www.gnu.org/software/texinfo/ -->
+<head>
+<title>Structure and Interpretation of Computer Programs, 2e: 3.2</title>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 3.2" name="description"/>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 3.2" name="keywords"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="texi2any" name="Generator"/>
+<meta charset="utf-8"/>
+<link href="index.html#Top" rel="start" title="In alto"/>
+<link href="Term-Index.html#Term-Index" rel="index" title="Indice dei termini"/>
+<link href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti"/>
+<link href="Chapter-3.html#Chapter-3" rel="prev" title="Capitolo 3"/>
+<link href="3_002e3.html#g_t3_002e3" rel="next" title="3.3"/>
+<link href="3_002e1.html#g_t3_002e1_002e3" rel="prev" title="3.1.3"/>
+<link href="../assets/style.css" rel="stylesheet" type="text/css"/>
+<link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
+<script src="../assets/jquery.min.js" type="text/javascript"></script>
+<script src="../assets/footnotes.js" type="text/javascript"></script>
+<script src="../assets/browsertest.js" type="text/javascript"></script>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<body>
+<section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t3_002e2"></a>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="3_002e3.html#g_t3_002e3" rel="next">3.3</a>, Precedente: <a accesskey="p" href="3_002e1.html#g_t3_002e1" rel="prev">3.1</a>, In alto: <a accesskey="u" href="Chapter-3.html#Chapter-3" rel="prev">Capitolo 3</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+<a id="The-Environment-Model-of-Evaluation"></a>
+<h3 class="section"><span class="secnum">3.2</span><span class="sectitle">Il modello di ambiente di valutazione</span></h3>
+<p>Quando abbiamo introdotto le procedure composte nel <a href="Chapter-1.html#Chapter-1">Capitolo 1</a>, abbiamo utilizzato il modello di sostituzione della valutazione (<a href="1_002e1.html#g_t1_002e1_002e5">1.1.5</a>) per definire cosa si intende per applicare una procedura ad argomenti:
+</p>
+<ul>
+<li> Per applicare una procedura composta a degli argomenti, valutare il corpo della procedura sostituendo ogni parametro formale con l'argomento corrispondente.
+
+</li></ul>
+<p>Una volta che abbiamo introdotto l'assegnamento nel nostro linguaggio di programmazione, tale definizione non è più adeguata. In particolare, <a href="3_002e1.html#g_t3_002e1_002e3">3.1.3</a> ha sostenuto che, in presenza di assegnamento, una variabile non può più essere considerata semplicemente un nome per un valore. Al contrario, una variabile deve in qualche modo designare un "luogo" in cui i valori possono essere memorizzati. Nel nostro nuovo modello di valutazione, questi luoghi saranno mantenuti in strutture chiamate <em><a id="index-environments"></a>ambienti</em>.
+</p>
+<p>Un ambiente è una sequenza di <em><a id="index-frames"></a>frames</em>. Ogni frame è una tabella (possibilmente vuota) di <em><a id="index-bindings"></a>bindings</em>, che associano i nomi delle variabili ai relativi valori. (Un singolo frame può contenere al massimo una binding per ogni variabile.) Ogni frame ha anche un puntatore al suo <em><a id="index-enclosing-environment"></a>ambiente contenente</em>, a meno che, per i fini della discussione, il frame venga considerato <em><a id="index-global-1"></a>globale</em>. Il <em><a id="index-value-of-a-variable"></a>valore di una variabile</em> rispetto a un ambiente è il valore fornito dal binding della variabile nella prima frame nell'ambiente che contiene una binding per quella variabile. Se nessuna frame nella sequenza specifica una binding per la variabile, allora la variabile viene detta <em><a id="index-unbound"></a>non legata</em> nell'ambiente.
+</p>
+<p><a href="#Figure-3_002e1">Figura 3.1</a> mostra una struttura di ambiente semplice composta da tre frames, etichettate I, II e III. Nel diagramma, A, B, C e D sono puntatori ad ambienti. C e D puntano allo stesso ambiente. Le variabili <code>z</code> e <code>x</code> sono legate in frame II, mentre <code>y</code> e <code>x</code> sono legate in frame I. Il valore di <code>x</code> nell'ambiente D è 3. Il valore di <code>x</code> rispetto all'ambiente B è anche 3. Questo viene determinato come segue: esaminiamo il primo frame nella sequenza (frame III) e non troviamo un binding per <code>x</code>, quindi procediamo all'ambiente contenente D e troviamo il binding in frame I. D'altra parte, il valore di <code>x</code> nell'ambiente A è 7, perché il primo frame nella sequenza (frame II) contiene un binding di <code>x</code> a 7. Rispetto all'ambiente A, il binding di <code>x</code> a 7 in frame II viene detto <em><a id="index-shadow"></a>shadow</em> il binding di <code>x</code> a 3 in frame I.
+</p>
+<figure class="float">
+<a id="Figure-3_002e1"></a>
+<object data="../assets/Fig3.1b.std.svg" style="width: 26.51ex; height: 23.31ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 3.1:</strong> Una struttura di ambiente semplice.</p>
+</figcaption>
+</figure>
+<p>L'ambiente è cruciale per il processo di valutazione, perché determina il contesto in cui un'espressione deve essere valutata. Infatti, si potrebbe dire che le espressioni in un linguaggio di programmazione non hanno, in sé, alcun significato. Al contrario, un'espressione acquisisce un significato solo rispetto a un certo ambiente in cui viene valutata. Anche l'interpretazione di un'espressione così semplice come <code>(+ 1 1)</code> dipende dalla comprensione che si sta operando in un contesto in cui <code>+</code> è il simbolo per l'addizione. Pertanto, nel nostro modello di valutazione parleremo sempre di valutare un'espressione rispetto a un certo ambiente. Per descrivere le interazioni con l'interprete, supponiamo che esista un ambiente globale, composto da un solo frame (senza alcun ambiente contenente) che include valori per i simboli associati ai procedimenti primitivi. Ad esempio, l'idea che <code>+</code> sia il simbolo per l'addizione è catturata dicendo che il simbolo <code>+</code> è legato nell'ambiente globale alla procedura di aggiunta primitiva.
+</p>
+<a id="g_t3_002e2_002e1"></a>
+<a id="The-Rules-for-Evaluation"></a>
+<h4 class="subsection"><span class="secnum">3.2.1</span><span class="sectitle">Le regole per la valutazione</span></h4>
+<p>La specifica generale di come l'interprete valuta una combinazione rimane la stessa di quando l'abbiamo introdotta per la prima volta in <a href="1_002e1.html#g_t1_002e1_002e3">1.1.3</a>:
+</p>
+<ul>
+<li> Per valutare una combinazione:
+
+</li></ul>
+<ol>
+<li> Valuta le sottoespressioni della combinazione.<a class="footnote_link" href="#FOOT140" id="DOCF140"><sup>140</sup></a>
+</li><li> Applica il valore dell'espressione secondaria dell'operatore ai valori delle espressioni secondarie degli operandi.
+
+</li></ol>
+<p>Il modello di valutazione basato sugli ambienti sostituisce il modello di sostituzione nel specificare cosa significa applicare una procedura composta ad argomenti.
+</p>
+<p>Nel modello di valutazione ambientale, una procedura è sempre un paio composto da un codice e da un puntatore a un ambiente. Le procedure vengono create in un solo modo: valutando un'espressione λ. Ciò produce una procedura il cui codice viene estratto dal testo dell'espressione λ e il cui ambiente è l'ambiente in cui l'espressione λ è stata valutata per produrre la procedura. Ad esempio, consideriamo la definizione della procedura
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x x</span><span class="clo">))</span></pre></div>
+<p>è valutata nell'ambiente globale. La sintassi di definizione della procedura è solo "zucchero sintattico" per un'espressione λ implicita sottostante. Sarebbe stato equivalente utilizzare
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> square
+  </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x x</span><span class="clo">)))</span></pre></div>
+<p>che valuta <code>(lambda (x) (* x x))</code> e lega <code>square</code> al valore risultante, tutto nell'ambiente globale.
+</p>
+<p><a href="#Figure-3_002e2">Figura 3.2</a> mostra il risultato della valutazione dell'espressione <code>define</code>. L'oggetto procedura è una coppia il cui codice specifica che la procedura ha un parametro formale, ovvero <code>x</code>, e un corpo della procedura <code>(* x x)</code>. La parte ambiente della procedura è un puntatore all'ambiente globale, poiché è l'ambiente in cui l'espressione λ è stata valutata per produrre la procedura. Un nuovo binding, che associa l'oggetto procedura al simbolo <code>square</code>, è stato aggiunto all'ambiente globale frame. In generale, <code>define</code> crea definizioni aggiungendo bindings a frames.
+</p>
+<figure class="float">
+<a id="Figure-3_002e2"></a>
+<object data="../assets/Fig3.2b.std.svg" style="width: 33.85ex; height: 27.37ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 3.2:</strong> Struttura dell'ambiente generata valutando <code>(define (square x) (* x x))</code> nell'ambiente globale.</p>
+</figcaption>
+</figure>
+<p>Ora che abbiamo visto come vengono create le procedure, possiamo descrivere come esse vengono applicate. Il modello di ambiente specifica: Per applicare una procedura ad argomenti, crea un nuovo ambiente contenente un frame che lega i parametri ai valori degli argomenti. L'ambiente di inclusione di questo frame è l'ambiente specificato dalla procedura. Ora, all'interno di questo nuovo ambiente, valuta il corpo della procedura.
+</p>
+<p>Per mostrare come questa regola sia seguita, la <a href="#Figure-3_002e3">Figura 3.3</a> illustra la struttura dell'ambiente creata valutando l'espressione <code>(square 5)</code> nell'ambiente globale, dove <code>square</code> è la procedura generata nella <a href="#Figure-3_002e2">Figura 3.2</a>. L'applicazione della procedura porta alla creazione di un nuovo ambiente, etichettato E1 nella figura, che inizia con un frame in cui <code>x</code>, il parametro formale della procedura, è legato all'argomento 5. Il puntatore che si dirige verso l'alto da questo frame mostra che l'ambiente contenente frame è l'ambiente globale. L'ambiente globale è scelto qui, perché è l'ambiente indicato come parte dell'oggetto della procedura <code>square</code>. All'interno di E1, valutiamo il corpo della procedura, <code>(* x x)</code>. Poiché il valore di <code>x</code> in E1 è 5, il risultato è <code>(* 5 5)</code>, ovvero 25.
+</p>
+<figure class="float">
+<a id="Figure-3_002e3"></a>
+<object data="../assets/Fig3.3b.std.svg" style="width: 52.49ex; height: 27.37ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 3.3:</strong> Ambiente creato valutando <code>(square 5)</code> nell'ambiente globale.</p>
+</figcaption>
+</figure>
+<p>Il modello ambientale dell'applicazione della procedura può essere sintetizzato da due regole:
+</p>
+<ul>
+<li> Un oggetto procedura viene applicato a un insieme di argomenti costruendo un frame, binding i parametri formali della procedura agli argomenti della chiamata, e poi valutando il corpo della procedura nel contesto del nuovo ambiente costruito. Il nuovo frame ha come ambiente contenente la parte ambiente dell'oggetto procedura che viene applicato.
+
+</li><li> Una procedura viene creata valutando un'espressione λ in relazione a un determinato ambiente. L'oggetto procedura risultante è un paio composto dal testo dell'espressione λ e da un puntatore all'ambiente in cui la procedura è stata creata.
+
+</li></ul>
+<p>Specificiamo inoltre che definire un simbolo utilizzando <code>define</code> crea un binding nell'ambiente corrente frame e assegna al simbolo il valore indicato.<a class="footnote_link" href="#FOOT141" id="DOCF141"><sup>141</sup></a> Infine, specificiamo il comportamento di <code>set!</code>, l'operazione che ci ha spinto a introdurre il modello dell'ambiente in primo luogo. La valutazione dell'espressione <code>(set! ⟨<var>variable</var>⟩ ⟨<var>value</var>⟩)</code> in un determinato ambiente localizza il binding della variabile nell'ambiente e modifica tale binding per indicare il nuovo valore. In altre parole, si trova il primo frame nell'ambiente che contiene un binding per la variabile e si modifica tale frame. Se la variabile è non legata nell'ambiente, <code>set!</code> segnala un errore.
+</p>
+<p>Queste regole di valutazione, sebbene notevolmente più complesse del modello di sostituzione, sono comunque ragionevolmente semplici. Inoltre, il modello di valutazione, sebbene astratto, fornisce una descrizione corretta di come l'interprete valuta le espressioni. Nel <a href="Chapter-4.html#Chapter-4">Capitolo 4</a> vedremo come questo modello possa servire da progetto per la realizzazione di un interprete funzionante. Le sezioni successive approfondiscono i dettagli del modello analizzando alcuni programmi illustrativi.
+</p>
+<a id="g_t3_002e2_002e2"></a>
+<a id="Applying-Simple-Procedures"></a>
+<h4 class="subsection"><span class="secnum">3.2.2</span><span class="sectitle">Applicazione di procedure semplici</span></h4>
+<p>Quando abbiamo introdotto il modello di sostituzione in <a href="1_002e1.html#g_t1_002e1_002e5">1.1.5</a> abbiamo mostrato come la combinazione <code>(f 5)</code> valuta a 136, date le seguenti definizioni di procedure:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x x</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sum-of-squares x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square y</span><span class="clo">)))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">f a</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">sum-of-squares </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> a </span><span class="lit">2</span><span class="clo">)))</span></pre></div>
+<p>Possiamo analizzare lo stesso esempio utilizzando il modello dell'ambiente. La <a href="#Figure-3_002e4">Figura 3.4</a> mostra i tre oggetti procedura creati valutando le definizioni di <code>f</code>, <code>square</code> e <code>sum-of-squares</code> nell'ambiente globale. Ogni oggetto procedura consiste di codice, insieme a un puntatore all'ambiente globale.
+</p>
+<figure class="float">
+<a id="Figure-3_002e4"></a>
+<object data="../assets/Fig3.4b.std.svg" style="width: 54.14ex; height: 35.83ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 3.4:</strong> Oggetti procedura nel frame globale.</p>
+</figcaption>
+</figure>
+<p>Nella <a href="#Figure-3_002e5">Figura 3.5</a> si vede la struttura dell'ambiente creata valutando l'espressione <code>(f 5)</code>. La chiamata a <code>f</code> crea un nuovo ambiente E1 che inizia con un frame in cui <code>a</code>, il parametro formale di <code>f</code>, è legato all'argomento 5. In E1, valutiamo il corpo di <code>f</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">sum-of-squares </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> a </span><span class="lit">2</span><span class="clo">))</span></pre></div>
+<figure class="float">
+<a id="Figure-3_002e5"></a>
+<object data="../assets/Fig3.5b.std.svg" style="width: 57.93ex; height: 31.17ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 3.5:</strong> Ambienti creati valutando <code>(f 5)</code> utilizzando <!-- /@w --> le procedure della <a href="#Figure-3_002e4">Figura 3.4</a>.</p>
+</figcaption>
+</figure>
+<p>Per valutare questa combinazione, valutiamo prima le sottoespressioni. La prima sottoespressione, <code>sum-of-squares</code>, ha un valore che è un oggetto procedura. (Notate come viene trovato questo valore: esaminiamo prima il primo frame di E1, che non contiene alcun binding per <code>sum-of-squares</code>. Poi procediamo all'ambiente contenente, ossia all'ambiente globale, e troviamo il binding mostrato nella <a href="#Figure-3_002e4">Figura 3.4</a>.) Le altre due sottoespressioni vengono valutate applicando le operazioni primitive <code>+</code> e <code>*</code> per valutare le due combinazioni <code>(+ a 1)</code> e <code>(* a 2)</code> per ottenere rispettivamente 6 e 10.
+</p>
+<p>Ora applichiamo la procedura oggetto <code>sum-of-squares</code> agli argomenti 6 e 10. Ciò risulta in un nuovo ambiente E2 in cui i parametri formali <code>x</code> e <code>y</code> sono legati agli argomenti. All'interno di E2 valutiamo la combinazione <code>(+ (square x) (square y))</code>. Questo ci porta a valutare <code>(square x)</code>, dove <code>square</code> è trovato nell'ambiente globale frame e <code>x</code> è 6. Ancora una volta, creiamo un nuovo ambiente, E3, in cui <code>x</code> è legato a 6, e all'interno di questo valutiamo il corpo di <code>square</code>, che è <code>(* x x)</code>. Anche come parte dell'applicazione di <code>sum-of-squares</code>, dobbiamo valutare la sottoespressione <code>(square y)</code>, dove <code>y</code> è 10. Questa seconda chiamata a <code>square</code> crea un altro ambiente, E4, in cui <code>x</code>, il parametro formale di <code>square</code>, è legato a 10. E all'interno di E4 dobbiamo valutare <code>(* x x)</code>.
+</p>
+<p>Il punto importante da osservare è che ogni chiamata a <code>square</code> crea un nuovo ambiente contenente un binding per <code>x</code>. Possiamo vedere qui come i diversi frames servano a mantenere separate le diverse variabili locali tutte denominate <code>x</code>. Osserva che ogni frame creato da <code>square</code> punta all'ambiente globale, poiché questo è l'ambiente indicato dall'oggetto procedura <code>square</code>.
+</p>
+<p>Dopo che le sottespressioni sono state valutate, i risultati vengono restituiti. I valori generati dalle due chiamate a <code>square</code> vengono aggiunti da <code>sum-of-squares</code>, e questo risultato viene restituito da <code>f</code>. Poiché il nostro obiettivo qui è sulle strutture dell'ambiente, non entreremo nel dettaglio di come questi valori restituiti vengono passati da chiamata a chiamata; tuttavia, questo è anche un aspetto importante del processo di valutazione, e ne torneremo a parlare in dettaglio nel <a href="Chapter-5.html#Chapter-5">Capitolo 5</a>.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-3_002e9"></a>Esercizio 3.9:</strong> In <a href="1_002e2.html#g_t1_002e2_002e1">1.2.1</a> abbiamo utilizzato il modello di sostituzione per analizzare due procedure per calcolare i fattoriali, una versione ricorsiva
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">factorial n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+      </span><span class="lit">1</span><span class="pln">
+      </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> n </span><span class="opn">(</span><span class="pln">factorial </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">)))))</span></pre></div>
+<p>e una versione iterativa
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">factorial n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">fact-iter </span><span class="lit">1</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> n</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">fact-iter product 
+                   counter 
+                   max-count</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;</span><span class="pln"> counter max-count</span><span class="clo">)</span><span class="pln">
+      product
+      </span><span class="opn">(</span><span class="pln">fact-iter </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> counter product</span><span class="clo">)</span><span class="pln">
+                 </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> counter </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+                 max-count</span><span class="clo">)))</span></pre></div>
+<p>Mostra le strutture d'ambiente create valutando <code>(factorial 6)</code> utilizzando ciascuna versione della procedura <code>factorial</code>. <a class="footnote_link" href="#FOOT142" id="DOCF142"><sup>142</sup></a>
+</p></blockquote>
+<a id="g_t3_002e2_002e3"></a>
+<a id="Frames-as-the-Repository-of-Local-State"></a>
+<h4 class="subsection"><span class="secnum">3.2.3</span><span class="sectitle">Frames come repository dello stato locale</span></h4>
+<p>Possiamo ricorrere al modello ambientale per vedere come le procedure e l'assegnazione possano essere utilizzate per rappresentare oggetti con stato locale. A titolo di esempio, consideriamo il "processore di prelievo" di <a href="3_002e1.html#g_t3_002e1_002e1">3.1.1</a> creato chiamando la procedura
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-withdraw balance</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">amount</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;=</span><span class="pln"> balance amount</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance 
+                     </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+               balance</span><span class="clo">)</span><span class="pln">
+        </span><span class="str">"Insufficient funds"</span><span class="clo">)))</span></pre></div>
+<p>Descriviamo la valutazione di
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> W1 </span><span class="opn">(</span><span class="pln">make-withdraw </span><span class="lit">100</span><span class="clo">))</span></pre></div>
+<p>seguito da
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">W1 </span><span class="lit">50</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">50</span></i>
+</pre></div>
+<p><a href="#Figure-3_002e6">La figura 3.6</a> mostra il risultato della definizione della procedura <code>make-withdraw</code> nell'ambiente globale. Ciò produce un oggetto procedura che contiene un puntatore all'ambiente globale. Finora, questo non è diverso dagli esempi che abbiamo già visto, eccetto che il corpo della procedura è essa stessa un'espressione λ.
+</p>
+<figure class="float">
+<a id="Figure-3_002e6"></a>
+<object data="../assets/Fig3.6c.std.svg" style="width: 51.72ex; height: 36.87ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 3.6:</strong> Risultato della definizione di <code>make-withdraw</code> nell'ambiente globale.</p>
+</figcaption>
+</figure>
+<p>La parte interessante del calcolo avviene quando applichiamo la procedura <code>make-withdraw</code> a un argomento:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> W1 </span><span class="opn">(</span><span class="pln">make-withdraw </span><span class="lit">100</span><span class="clo">))</span></pre></div>
+<p>Come di consueto, iniziamo configurando un ambiente E1 in cui il parametro formale <code>balance</code> è legato all'argomento 100. All'interno di questo ambiente, valutiamo il corpo di <code>make-withdraw</code>, ossia l'espressione λ. Questa crea un nuovo oggetto procedura, il cui codice è quello specificato da <code>lambda</code> e il cui ambiente è E1, l'ambiente in cui è stato valutato il <code>lambda</code> per produrre la procedura. L'oggetto procedura risultante è il valore restituito dalla chiamata a <code>make-withdraw</code>. Questo è legato a <code>W1</code> nell'ambiente globale, poiché il <code>define</code> stesso è in fase di valutazione nell'ambiente globale. <a href="#Figure-3_002e7">Figura 3.7</a> mostra la struttura dell'ambiente risultante.
+</p>
+<figure class="float">
+<a id="Figure-3_002e7"></a>
+<object data="../assets/Fig3.7b.std.svg" style="width: 59.06ex; height: 40.41ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 3.7:</strong> Risultato della valutazione di <code>(define W1 (make-withdraw 100))</code>.</p>
+</figcaption>
+</figure>
+<p>Ora possiamo analizzare ciò che accade quando <code>W1</code> viene applicato a un argomento:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">W1 </span><span class="lit">50</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">50</span></i>
+</pre></div>
+<p>Iniziamo costruendo un frame in cui <code>amount</code>, il parametro formale di <code>W1</code>, è legato all'argomento 50. Il punto cruciale da osservare è che questo frame ha come ambiente contenitore non l'ambiente globale, ma piuttosto l'ambiente E1, perché questo è l'ambiente specificato dall'oggetto procedura <code>W1</code>. All'interno di questo nuovo ambiente, valutiamo il corpo della procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;=</span><span class="pln"> balance amount</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+           balance</span><span class="clo">)</span><span class="pln">
+    </span><span class="str">"Insufficient funds"</span><span class="clo">)</span></pre></div>
+<p>La struttura dell'ambiente risultante è mostrata in <a href="#Figure-3_002e8">Figura 3.8</a>. L'espressione in valutazione fa riferimento sia a <code>amount</code> che a <code>balance</code>. <code>Amount</code> verrà trovata nel primo frame nell'ambiente, mentre <code>balance</code> verrà trovata seguendo il puntatore all'ambiente contenente a E1.
+</p>
+<figure class="float">
+<a id="Figure-3_002e8"></a>
+<object data="../assets/Fig3.8c.std.svg" style="width: 58.97ex; height: 43.69ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 3.8:</strong> Ambienti creati applicando l'oggetto procedura <code>W1</code>.</p>
+</figcaption>
+</figure>
+<p>Quando <code>set!</code> viene eseguito, binding di <code>balance</code> in E1 viene modificato. Al termine della chiamata a <code>W1</code>, <code>balance</code> è 50 e il frame che contiene <code>balance</code> è ancora indicato dall'oggetto procedura <code>W1</code>. frame che lega <code>amount</code> (in cui abbiamo eseguito il codice che ha modificato <code>balance</code>) non è più pertinente, poiché la chiamata della procedura che l'ha costruito è terminata e non ci sono puntatori a quel frame da altre parti dell'ambiente. La prossima volta che <code>W1</code> viene chiamata, si creerà un nuovo frame che lega <code>amount</code> e il cui ambiente contenente è E1. Vediamo che E1 funge da “luogo” in cui viene conservata la variabile di stato locale per l'oggetto procedura <code>W1</code>. <a href="#Figure-3_002e9">Figura 3.9</a> mostra la situazione dopo la chiamata a <code>W1</code>.
+</p>
+<figure class="float">
+<a id="Figure-3_002e9"></a>
+<object data="../assets/Fig3.9b.std.svg" style="width: 59.49ex; height: 32.72ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 3.9:</strong> Ambienti dopo la chiamata a <code>W1</code>.</p>
+</figcaption>
+</figure>
+<p>Osserva cosa accade quando creiamo un secondo oggetto “withdraw” effettuando un’altra chiamata a <code>make-withdraw</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> W2 </span><span class="opn">(</span><span class="pln">make-withdraw </span><span class="lit">100</span><span class="clo">))</span></pre></div>
+<p>Questo produce la struttura dell'ambiente di <a href="#Figure-3_002e10">Figura 3.10</a>, che mostra che <code>W2</code> è un oggetto procedura, cioè una coppia con un codice e un ambiente. L'ambiente E2 per <code>W2</code> è stato creato dalla chiamata a <code>make-withdraw</code>. Contiene un frame con il proprio binding locale per <code>balance</code>. D'altra parte, <code>W1</code> e <code>W2</code> hanno lo stesso codice: il codice specificato dall'espressione λ nel corpo di <code>make-withdraw</code>.<a class="footnote_link" href="#FOOT143" id="DOCF143"><sup>143</sup></a> Vediamo qui perché <code>W1</code> e <code>W2</code> si comportano come oggetti indipendenti. Le chiamate a <code>W1</code> fanno riferimento alla variabile di stato <code>balance</code> memorizzata in E1, mentre le chiamate a <code>W2</code> fanno riferimento alla <code>balance</code> memorizzata in E2. Quindi, le modifiche allo stato locale di un oggetto non influenzano l'altro oggetto.
+</p>
+<figure class="float">
+<a id="Figure-3_002e10"></a>
+<object data="../assets/Fig3.10b.std.svg" style="width: 59.66ex; height: 38.68ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 3.10:</strong> Utilizzo di <code>(define W2 (make-withdraw 100))</code> per creare un secondo oggetto.</p>
+</figcaption>
+</figure>
+<blockquote>
+<p><strong><a id="Exercise-3_002e10"></a>Esercizio 3.10:</strong> Nella procedura <code>make-withdraw</code>, la variabile locale <code>balance</code> viene creata come parametro di <code>make-withdraw</code>. Potremmo anche creare la variabile di stato locale in modo esplicito, utilizzando <code>let</code>, come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-withdraw initial-amount</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">balance initial-amount</span><span class="clo">))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">amount</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;=</span><span class="pln"> balance amount</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance 
+                       </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+                 balance</span><span class="clo">)</span><span class="pln">
+          </span><span class="str">"Insufficient funds"</span><span class="clo">))))</span></pre></div>
+<p>Ricorda da <a href="1_002e3.html#g_t1_002e3_002e2">1.3.2</a> che <code>let</code> è semplicemente zucchero sintattico per una chiamata di procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">⟨</span><var><span class="pln">var</span></var><span class="pln">⟩ ⟨</span><var><span class="pln">exp</span></var><span class="pln">⟩</span><span class="clo">))</span><span class="pln"> ⟨</span><var><span class="pln">body</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>è interpretata come una sintassi alternativa per
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">((</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">⟨</span><var><span class="pln">var</span></var><span class="pln">⟩</span><span class="clo">)</span><span class="pln"> ⟨</span><var><span class="pln">body</span></var><span class="pln">⟩</span><span class="clo">)</span><span class="pln"> ⟨</span><var><span class="pln">exp</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>Utilizza il modello dell'ambiente per analizzare questa versione alternativa di <code>make-withdraw</code>, disegnando figure come quelle sopra per illustrare le interazioni
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> W1 </span><span class="opn">(</span><span class="pln">make-withdraw </span><span class="lit">100</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">W1 </span><span class="lit">50</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> W2 </span><span class="opn">(</span><span class="pln">make-withdraw </span><span class="lit">100</span><span class="clo">))</span></pre></div>
+<p>Mostra che le due versioni di <code>make-withdraw</code> creano oggetti con lo stesso comportamento. In che modo le strutture di ambiente differiscono per le due versioni?
+</p></blockquote>
+<a id="g_t3_002e2_002e4"></a>
+<a id="Internal-Definitions"></a>
+<h4 class="subsection"><span class="secnum">3.2.4</span><span class="sectitle">Definizioni interne</span></h4>
+<p>La sezione <a href="1_002e1.html#g_t1_002e1_002e8">1.1.8</a> ha introdotto l'idea che le procedure possano avere definizioni interne, dando luogo a una struttura a blocchi come nella seguente procedura per calcolare radici quadrate:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">good-enough? guess</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pun">&lt;</span><span class="pln"> </span><span class="opn">(</span><span class="pln">abs </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square guess</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">))</span><span class="pln"> </span><span class="lit">0.001</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">improve guess</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">average guess </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> x guess</span><span class="clo">)))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt-iter guess</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">good-enough? guess</span><span class="clo">)</span><span class="pln">
+        guess
+        </span><span class="opn">(</span><span class="pln">sqrt-iter </span><span class="opn">(</span><span class="pln">improve guess</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">sqrt-iter </span><span class="lit">1.0</span><span class="clo">))</span></pre></div>
+<p>Ora possiamo utilizzare il modello dell'ambiente per capire perché queste definizioni interne si comportano come desiderato. <a href="#Figure-3_002e11">Figura 3.11</a> mostra il punto della valutazione dell'espressione <code>(sqrt 2)</code> in cui la procedura interna <code>good-enough?</code> è stata chiamata per la prima volta con <code>guess</code> uguale a 1.
+</p>
+<figure class="float">
+<a id="Figure-3_002e11"></a>
+<object data="../assets/Fig3.11b.std.svg" style="width: 60.01ex; height: 56.90ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 3.11:</strong> <code>Sqrt</code> procedura con definizioni interne.</p>
+</figcaption>
+</figure>
+<p>Osserva la struttura dell'ambiente. <code>Sqrt</code> è un simbolo nell'ambiente globale che è legato a un oggetto procedura il cui ambiente associato è l'ambiente globale. Quando <code>sqrt</code> è stato chiamato, è stato formato un nuovo ambiente E1, subordinato all'ambiente globale, in cui il parametro <code>x</code> è legato a 2. Il corpo di <code>sqrt</code> è stato quindi valutato in E1. Poiché la prima espressione nel corpo di <code>sqrt</code> è
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">good-enough? guess</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">&lt;</span><span class="pln"> </span><span class="opn">(</span><span class="pln">abs </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square guess</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">))</span><span class="pln"> </span><span class="lit">0.001</span><span class="clo">))</span></pre></div>
+<p>La valutazione di questa espressione ha definito la procedura <code>good-enough?</code> nell'ambiente E1. Per essere più precisi, il simbolo <code>good-enough?</code> è stato aggiunto al primo frame di E1, legato a un oggetto procedura il cui ambiente associato è E1. Analogamente, <code>improve</code> e <code>sqrt-iter</code> sono stati definiti come procedure in E1. Per brevità, la <a href="#Figure-3_002e11">Figura 3.11</a> mostra solo l'oggetto procedura per <code>good-enough?</code>.
+</p>
+<p>Dopo che sono state definite le procedure locali, l'espressione <code>(sqrt-iter 1.0)</code> è stata valutata, ancora nell'ambiente E1. Quindi l'oggetto procedura legato a <code>sqrt-iter</code> in E1 è stato chiamato con 1 come argomento. Questo ha creato un ambiente E2 in cui <code>guess</code>, il parametro di <code>sqrt-iter</code>, è legato a 1. <code>Sqrt-iter</code> a sua volta ha chiamato <code>good-enough?</code> con il valore di <code>guess</code> (da E2) come argomento per <code>good-enough?</code>. Questo ha creato un altro ambiente, E3, in cui <code>guess</code> (il parametro di <code>good-enough?</code>) è legato a 1. Anche se <code>sqrt-iter</code> e <code>good-enough?</code> hanno entrambi un parametro chiamato <code>guess</code>, si tratta di due variabili locali distinte situate in frames diversi. Inoltre, E2 e E3 hanno entrambi E1 come ambiente contenente, perché le procedure <code>sqrt-iter</code> e <code>good-enough?</code> hanno E1 come parte dell'ambiente. Una conseguenza di questo è che il simbolo <code>x</code> che appare nel corpo di <code>good-enough?</code> farà riferimento al binding di <code>x</code> che appare in E1, cioè al valore di <code>x</code> con cui è stata chiamata la procedura originale <code>sqrt</code>.
+</p>
+<p>Il modello ambientale spiega pertanto le due proprietà fondamentali che rendono le definizioni di procedure locali una tecnica utile per modulare i programmi:
+</p>
+<ul>
+<li> I nomi delle procedure locali non interferiscono con i nomi esterni alla procedura contenente, perché i nomi delle procedure locali saranno legati nel frame che la procedura crea quando viene eseguita, anziché essere legati nell'ambiente globale.
+
+</li><li> Le procedure locali possono accedere agli argomenti della procedura contenente, semplicemente utilizzando i nomi dei parametri come variabili libere. Questo è dovuto al fatto che il corpo della procedura locale viene valutato in un ambiente subordinato all'ambiente di valutazione della procedura contenente.
+
+</li></ul>
+<blockquote>
+<p><strong><a id="Exercise-3_002e11"></a>Esercizio 3.11:</strong> In <a href="#g_t3_002e2_002e3">3.2.3</a> abbiamo visto come il modello dell'ambiente descriva il comportamento delle procedure con stato locale. Ora abbiamo visto come funzionano le definizioni interne. Una procedura tipica message-passing contiene entrambi questi aspetti. Consideriamo la procedura del conto bancario di <a href="3_002e1.html#g_t3_002e1_002e1">3.1.1</a>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-account balance</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">withdraw amount</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;=</span><span class="pln"> balance amount</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance 
+                     </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> balance 
+                        amount</span><span class="clo">))</span><span class="pln">
+               balance</span><span class="clo">)</span><span class="pln">
+        </span><span class="str">"Insufficient funds"</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">deposit amount</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+    balance</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">dispatch m</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'withdraw</span><span class="clo">)</span><span class="pln"> withdraw</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'deposit</span><span class="clo">)</span><span class="pln"> deposit</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown request: 
+                        MAKE-ACCOUNT"</span><span class="pln"> 
+                       m</span><span class="clo">))))</span><span class="pln">
+  dispatch</span><span class="clo">)</span></pre></div>
+<p>Mostra la struttura dell'ambiente generata dalla sequenza di interazioni
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> acc </span><span class="opn">(</span><span class="pln">make-account </span><span class="lit">50</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">((</span><span class="pln">acc </span><span class="lit">'deposit</span><span class="clo">)</span><span class="pln"> </span><span class="lit">40</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">90</span></i><span class="pln">
+
+</span><span class="opn">((</span><span class="pln">acc </span><span class="lit">'withdraw</span><span class="clo">)</span><span class="pln"> </span><span class="lit">60</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">30</span></i>
+</pre></div>
+<p>Dove viene conservato lo stato locale per <code>acc</code>? Supponiamo di definire un altro conto
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> acc2 </span><span class="opn">(</span><span class="pln">make-account </span><span class="lit">100</span><span class="clo">))</span></pre></div>
+<p>Come vengono mantenuti distinti gli stati locali per i due account? Quali parti della struttura dell'ambiente sono condivise tra <code>acc</code> e <code>acc2</code>?
+</p></blockquote>
+<div class="footnote">
+<h4 class="footnotes-heading">Note a piè di pagina</h4>
+<div id="FOOT140"><p><a class="footnote_backlink" href="#DOCF140"><sup>140</sup></a> L'assegnamento introduce una sottile complessità nel passo 1 della regola di valutazione. Come mostrato in <a href="3_002e1.html#Exercise-3_002e8">Esercizio 3.8</a>, la presenza dell'assegnamento ci permette di scrivere espressioni che producono valori diversi a seconda dell'ordine in cui vengono valutate le sottespressioni in una combinazione. Pertanto, per essere precisi, dovremmo specificare un ordine di valutazione nel passo 1 (ad esempio, da sinistra a destra o da destra a sinistra). Tuttavia, questo ordine dovrebbe sempre essere considerato un dettaglio di implementazione e non si dovrebbe mai scrivere programmi che dipendono da un certo ordine. Ad esempio, un sofisticato compilatore potrebbe ottimizzare un programma variando l'ordine in cui vengono valutate le sottespressioni.</p>
+</div>
+<div id="FOOT141"><p><a class="footnote_backlink" href="#DOCF141"><sup>141</sup></a> Se esiste già un binding per la variabile nel frame attuale, allora il binding viene modificato. Questo è comodo perché consente la ridefinizione di simboli; tuttavia, significa anche che <code>define</code> può essere usato per cambiare i valori, e ciò solleva il problema dell'assegnazione senza usare esplicitamente <code>set!</code>. Per questo motivo, alcuni preferiscono che la ridefinizione di simboli esistenti segnali errori o avvisi.</p>
+</div>
+<div id="FOOT142"><p><a class="footnote_backlink" href="#DOCF142"><sup>142</sup></a> Il modello dell'ambiente non chiarirà la nostra affermazione in <a href="1_002e2.html#g_t1_002e2_002e1">1.2.1</a> secondo cui l'interprete può eseguire una procedura come <code>fact-iter</code> in una quantità costante di spazio utilizzando tail recursion. Discuteremo di tail recursion quando affronteremo la struttura di controllo dell'interprete in <a href="5_002e4.html#g_t5_002e4">5.4</a>.</p>
+</div>
+<div id="FOOT143"><p><a class="footnote_backlink" href="#DOCF143"><sup>143</sup></a> Che <code>W1</code> e <code>W2</code> condividano lo stesso codice fisico memorizzato nel computer, o che ciascuno di essi mantenga una copia del codice, è un dettaglio dell'implementazione. Per l'interprete che implementiamo nel <a href="Chapter-4.html#Chapter-4">Capitolo 4</a>, il codice è in realtà condiviso.</p>
+</div>
+</div>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="3_002e3.html#g_t3_002e3" rel="next">3.3</a>, Precedente: <a accesskey="p" href="3_002e1.html#g_t3_002e1" rel="prev">3.1</a>, Superiore: <a accesskey="u" href="#g_t3_002e2" rel="prev">3.2</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+</section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
+<footer class="sicp-ita-attribution" style="margin-top:2.5em;padding:1em 0;border-top:1px solid #ccc;font-size:0.85em;color:#444;text-align:center;"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>
+</html>

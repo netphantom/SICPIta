@@ -1,0 +1,972 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it" xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<!-- Created by GNU Texinfo 5.1, http://www.gnu.org/software/texinfo/ -->
+<head>
+<title>Structure and Interpretation of Computer Programs, 2e: 4.3</title>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 4.3" name="description"/>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 4.3" name="keywords"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="texi2any" name="Generator"/>
+<meta charset="utf-8"/>
+<link href="index.html#Top" rel="start" title="In alto"/>
+<link href="Term-Index.html#Term-Index" rel="index" title="Indice dei termini"/>
+<link href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti"/>
+<link href="Chapter-4.html#Chapter-4" rel="prev" title="Capitolo 4"/>
+<link href="4_002e4.html#g_t4_002e4" rel="next" title="4.4"/>
+<link href="4_002e2.html#g_t4_002e2_002e3" rel="prev" title="4.2.3"/>
+<link href="../assets/style.css" rel="stylesheet" type="text/css"/>
+<link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
+<script src="../assets/jquery.min.js" type="text/javascript"></script>
+<script src="../assets/footnotes.js" type="text/javascript"></script>
+<script src="../assets/browsertest.js" type="text/javascript"></script>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<body>
+<section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t4_002e3"></a>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="4_002e4.html#g_t4_002e4" rel="next">4.4</a>, Precedente: <a accesskey="p" href="4_002e2.html#g_t4_002e2" rel="prev">4.2</a>, In alto: <a accesskey="u" href="Chapter-4.html#Chapter-4" rel="prev">Capitolo 4</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+<a id="Variations-on-a-Scheme-_002d_002d_002d-Nondeterministic-Computing"></a>
+<h3 class="section"><span class="secnum">4.3</span><span class="sectitle">Varianti su un Scheme — Calcolo non deterministico</span></h3>
+<p>In questa sezione, estendiamo il valutatore Scheme per supportare un paradigma di programmazione chiamato <em><a id="index-nondeterministic-computing-1"></a>calcolo non deterministico</em> costruendo all'interno del valutatore una funzionalità per supportare la ricerca automatica. Questo è un cambiamento molto più profondo per il linguaggio rispetto all'introduzione di lazy evaluation in <a href="4_002e2.html#g_t4_002e2">4.2</a>.
+</p>
+<p>Il calcolo non deterministico, come il trattamento di stream, è utile per le applicazioni di tipo “genera e prova”. Consideriamo il compito di partire da due liste di interi positivi e trovare un paio di interi—uno dalla prima lista e uno dalla seconda—la cui somma sia un numero primo. Abbiamo visto come gestire questo compito con operazioni su sequenze finite in <a href="2_002e2.html#g_t2_002e2_002e3">2.2.3</a> e con streams infinite in <a href="3_002e5.html#g_t3_002e5_002e3">3.5.3</a>. Il nostro approccio è stato generare la sequenza di tutti i possibili paia e filtrarli per selezionare quelli la cui somma è un numero primo. Che si generi effettivamente l'intera sequenza di paia prima, come nel <a href="Chapter-2.html#Chapter-2">Capitolo 2</a>, o si alternino generazione e filtraggio, come nel <a href="Chapter-3.html#Chapter-3">Capitolo 3</a>, è irrilevante per l'immagine essenziale di come è organizzata la computazione.
+</p>
+<p>L'approccio non deterministico evoca un'immagine diversa. Immagina semplicemente che scegliamo (in qualche modo) un numero dalla prima lista e un numero dalla seconda lista e richiediamo (utilizzando un meccanismo) che la loro somma sia un numero primo. Questo è espresso dalla seguente procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">prime-sum-pair list1 list2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">a </span><span class="opn">(</span><span class="pln">an-element-of list1</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">b </span><span class="opn">(</span><span class="pln">an-element-of list2</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">require </span><span class="opn">(</span><span class="pln">prime? </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a b</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">list a b</span><span class="clo">)))</span></pre></div>
+<p>Potrebbe sembrare che questa procedura riproponga semplicemente il problema, anziché specificare un modo per risolverlo. Tuttavia, si tratta di un programma non deterministico legittimo.<a class="footnote_link" href="#FOOT246" id="DOCF246"><sup>246</sup></a>
+</p>
+<p>L'idea chiave qui è che le espressioni in un linguaggio non deterministico possono avere più di un valore possibile. Ad esempio, <code>an-element-of</code> potrebbe restituire qualsiasi elemento della lista fornita. Il nostro valutatore di programmi non deterministici funzionerà scegliendo automaticamente un valore possibile e tenendo traccia della scelta. Se una richiesta successiva non viene soddisfatta, il valutatore proverà una scelta diversa e continuerà a provare nuove scelte fino a quando la valutazione avrà successo, o finché non esauriremo le scelte disponibili. Come il valutatore lesto ha liberato il programmatore dai dettagli di come i valori vengono ritardati e forzati, il valutatore di programmi non deterministici libererà il programmatore dai dettagli di come vengono fatte le scelte.
+</p>
+<p>È istruttivo confrontare le diverse immagini del tempo evocate dalla valutazione non deterministica e dal trattamento di stream. Il trattamento di Stream utilizza lazy evaluation per separare il tempo in cui viene assemblato il stream di possibili risposte dal tempo in cui vengono prodotti gli elementi effettivi di stream. Il valutatore sostiene l'illusione che tutte le possibili risposte siano disposte davanti a noi in una sequenza senza tempo. Con la valutazione non deterministica, un'espressione rappresenta l'esplorazione di un insieme di mondi possibili, ciascuno determinato da un insieme di scelte. Alcuni dei mondi possibili conducono a vicoli ciechi, mentre altri hanno valori utili. Il valutatore del programma non deterministico sostiene l'illusione che il tempo si ramifichi, e che i nostri programmi abbiano diverse possibili storie di esecuzione. Quando raggiungiamo un vicolo cieco, possiamo rivedere un punto di scelta precedente e procedere lungo una ramificazione diversa.
+</p>
+<p>L'evaluatore di programmi non deterministici implementato di seguito viene chiamato valutatore <code>amb</code> perché è basato su una nuova forma speciale chiamata <code>amb</code>. Possiamo digitare la definizione sopra di <code>prime-sum-pair</code> al valutatore <code>amb</code> driver loop (con le definizioni di <code>prime?</code>, <code>an-element-of</code> e <code>require</code>) ed eseguire la procedura come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><i><span class="com">;;; Amb-Eval input:</span></i><span class="pln">
+</span><span class="opn">(</span><span class="pln">prime-sum-pair </span><span class="lit">'</span><span class="opn">(</span><span class="lit">1</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> </span><span class="lit">8</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="lit">20</span><span class="pln"> </span><span class="lit">35</span><span class="pln"> </span><span class="lit">110</span><span class="clo">))</span><span class="pln">
+
+</span><i><span class="com">;;; Starting a new problem</span></i><span class="pln">
+</span><i><span class="com">;;; Amb-Eval value:</span></i><span class="pln">
+</span><i><span class="opn">(</span><span class="lit">3</span><span class="pln"> </span><span class="lit">20</span><span class="clo">)</span></i>
+</pre></div>
+<p>Il valore restituito è stato ottenuto dopo che il valutatore ha scelto ripetutamente elementi da ciascuna delle liste, fino a quando è stata effettuata una scelta corretta.
+</p>
+<p>La sezione <a href="#g_t4_002e3_002e1">4.3.1</a> introduce <code>amb</code> e spiega come esso supporta il non-determinismo attraverso il meccanismo di ricerca automatica del valutatore. <a href="#g_t4_002e3_002e2">4.3.2</a> presenta esempi di programmi non-deterministici, e <a href="#g_t4_002e3_002e3">4.3.3</a> fornisce i dettagli su come implementare il valutatore <code>amb</code> modificando il valutatore ordinario Scheme.
+</p>
+<a id="g_t4_002e3_002e1"></a>
+<a id="Amb-and-Search"></a>
+<h4 class="subsection"><span class="secnum">4.3.1</span><span class="sectitle">Amb e Ricerca</span></h4>
+<p>Per estendere Scheme per supportare il non-determinismo, introduciamo una nuova forma speciale chiamata <code>amb</code>.<a class="footnote_link" href="#FOOT247" id="DOCF247"><sup>247</sup></a> L'espressione
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">amb ⟨</span><var><span class="pln">e</span><span class="pun">₁</span></var><span class="pln">⟩ ⟨</span><var><span class="pln">e</span><span class="pun">₂</span></var><span class="pln">⟩ </span><span class="roman"><span class="pun">…</span></span><span class="pln"> ⟨</span><var><span class="pln">e</span><span class="pun">ₙ</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>restituisce il valore di una delle espressioni <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">⟨</mo>
+<mspace width="0.03em"></mspace>
+<msub>
+<mi>e</mi>
+<mi>i</mi>
+</msub>
+<mo stretchy="false">⟩</mo>
+</mrow>
+</math> "ambiguiamente". Ad esempio, l'espressione
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">list </span><span class="opn">(</span><span class="pln">amb </span><span class="lit">1</span><span class="pln"> </span><span class="lit">2</span><span class="pln"> </span><span class="lit">3</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">amb </span><span class="lit">'a</span><span class="pln"> </span><span class="lit">'b</span><span class="clo">))</span></pre></div>
+<p>può avere sei valori possibili:
+</p>
+<div class="example">
+<pre class="example"><code>(1 a)</code> <code>(1 b)</code> <code>(2 a)</code> <code>(2 b)</code> <code>(3 a)</code> <code>(3 b)</code>
+</pre></div>
+<p><code>Amb</code> con una sola scelta produce un valore ordinario (unico).
+</p>
+<p><code>Amb</code> un'espressione senza scelte—l'espressione <code>(amb)</code>—è un'espressione senza valori accettabili. Operativamente, possiamo pensare a <code>(amb)</code> come a un'espressione che, quando valutata, provoca il “fallimento” del calcolo: il calcolo viene interrotto e non viene generato alcun valore. Utilizzando questa idea, possiamo esprimere la richiesta che una particolare espressione predicato <code>p</code> debba essere vera come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">require p</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">not p</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">amb</span><span class="clo">)))</span></pre></div>
+<p>Con <code>amb</code> e <code>require</code>, possiamo implementare la procedura <code>an-element-of</code> utilizzata sopra:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">an-element-of items</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">require </span><span class="opn">(</span><span class="pln">not </span><span class="opn">(</span><span class="pln">null? items</span><span class="clo">)))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">amb </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> items</span><span class="clo">)</span><span class="pln"> 
+       </span><span class="opn">(</span><span class="pln">an-element-of </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> items</span><span class="clo">))))</span></pre></div>
+<p><code>An-element-of</code> fallisce se la lista è vuota. Altrimenti restituisce in modo ambiguo o il primo elemento della lista o un elemento scelto tra il resto della lista.
+</p>
+<p>Possiamo anche esprimere intervalli infiniti di scelte. La seguente procedura restituisce potenzialmente qualsiasi intero maggiore o uguale a un dato <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">an-integer-starting-from n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">amb n </span><span class="opn">(</span><span class="pln">an-integer-starting-from </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">))))</span></pre></div>
+<p>Questa è simile alla procedura stream <code>integers-starting-from</code> descritta in <a href="3_002e5.html#g_t3_002e5_002e2">3.5.2</a>, ma con una differenza importante: la procedura stream restituisce un oggetto che rappresenta la sequenza di tutti gli interi a partire da <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>, mentre la procedura <code>amb</code> restituisce un singolo intero.<a class="footnote_link" href="#FOOT248" id="DOCF248"><sup>248</sup></a>
+</p>
+<p>In modo astratto, possiamo immaginare che la valutazione di un'espressione <code>amb</code> provochi la suddivisione del tempo in ramificazioni, dove il calcolo continua su ogni ramificazione con uno dei possibili valori dell'espressione. Diciamo che <code>amb</code> rappresenta un <em><a id="index-nondeterministic-choice-point"></a>punto di scelta non deterministico</em>. Se avessimo una macchina con un numero sufficiente di processori che potessero essere allocati dinamicamente, potremmo implementare la ricerca in modo diretto. L'esecuzione procederebbe come in una macchina sequenziale, fino a quando non si incontra un'espressione <code>amb</code>. A questo punto, vengono allocati e inizializzati ulteriori processori per continuare tutte le esecuzioni parallele implicite dalla scelta. Ogni processore procede sequenzialmente, come se fosse l'unica scelta, fino a quando non termina incontrando un fallimento, o si suddivide ulteriormente, o si conclude.<a class="footnote_link" href="#FOOT249" id="DOCF249"><sup>249</sup></a>
+</p>
+<p>D'altra parte, se abbiamo una macchina che può eseguire solo un processo (o pochi processi concorrenti), dobbiamo considerare le alternative sequenzialmente. Si potrebbe immaginare di modificare un valutatore per scegliere a caso una ramificazione da seguire ogni volta che incontra un punto di scelta. La scelta casuale, tuttavia, può facilmente portare a valori errati. Potremmo provare a eseguire il valutatore più volte, facendo scelte casuali e sperando di trovare un valore non errato, ma è meglio <em><a id="index-systematically-search"></a>cercare sistematicamente</em> tutte le possibili strade di esecuzione. Il valutatore <code>amb</code> che svilupperemo e con cui lavoreremo in questa sezione implementa una ricerca sistematica come segue: quando il valutatore incontra un'applicazione di <code>amb</code>, inizialmente seleziona la prima alternativa. Questa selezione può portare a un'ulteriore scelta. Il valutatore sceglierà sempre inizialmente la prima alternativa a ogni punto di scelta. Se una scelta porta a un fallimento, il valutatore <a class="footnote_link" href="#FOOT250" id="DOCF250"><sup>250</sup></a> <em><a id="index-backtracks"></a>effettua il backtracking</em> al punto di scelta più recente e prova l'alternativa successiva. Se esaurisce le alternative a un qualsiasi punto di scelta, il valutatore torna al punto di scelta precedente e riprende da lì. Questo processo porta a una strategia di ricerca nota come <em><a id="index-depth_002dfirst-search"></a>ricerca in profondità</em> o <em><a id="index-chronological-backtracking"></a>ricerca cronologica backtracking</em>.<a class="footnote_link" href="#FOOT251" id="DOCF251"><sup>251</sup></a>
+</p>
+<a id="Driver-loop"></a>
+<h5 class="subsubheading">Driver loop</h5>
+<p>Il driver loop per il valutatore <code>amb</code> presenta alcune proprietà insolite. Legge un'espressione e stampa il valore della prima esecuzione non fallimentare, come nell'esempio <code>prime-sum-pair</code> mostrato sopra. Se vogliamo vedere il valore dell'esecuzione successiva che ha successo, possiamo chiedere all'interprete di tornare indietro e tentare di generare una seconda esecuzione non fallimentare. Questo viene segnalato digitando il simbolo <code>try-again</code>. Se viene fornita qualsiasi espressione diversa da <code>try-again</code>, l'interprete inizierà un nuovo problema, scartando le alternative non esplorate nel problema precedente. Ecco un esempio di interazione:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><i><span class="com">;;; Amb-Eval input:</span></i><span class="pln">
+</span><span class="opn">(</span><span class="pln">prime-sum-pair </span><span class="lit">'</span><span class="opn">(</span><span class="lit">1</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> </span><span class="lit">8</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="lit">20</span><span class="pln"> </span><span class="lit">35</span><span class="pln"> </span><span class="lit">110</span><span class="clo">))</span><span class="pln">
+
+</span><i><span class="com">;;; Starting a new problem</span></i><span class="pln">
+</span><i><span class="com">;;; Amb-Eval value:</span></i><span class="pln">
+</span><i><span class="opn">(</span><span class="lit">3</span><span class="pln"> </span><span class="lit">20</span><span class="clo">)</span></i><span class="pln">
+
+</span><i><span class="com">;;; Amb-Eval input:</span></i><span class="pln">
+try-again
+
+</span><i><span class="com">;;; Amb-Eval value:</span></i><span class="pln">
+</span><i><span class="opn">(</span><span class="lit">3</span><span class="pln"> </span><span class="lit">110</span><span class="clo">)</span></i><span class="pln">
+
+</span><i><span class="com">;;; Amb-Eval input:</span></i><span class="pln">
+try-again
+
+</span><i><span class="com">;;; Amb-Eval value:</span></i><span class="pln">
+</span><i><span class="opn">(</span><span class="lit">8</span><span class="pln"> </span><span class="lit">35</span><span class="clo">)</span></i><span class="pln">
+
+</span><i><span class="com">;;; Amb-Eval input:</span></i><span class="pln">
+try-again
+
+</span><i><span class="com">;;; There are no more values of</span></i><span class="pln">
+</span><i><span class="opn">(</span><span class="pln">prime-sum-pair 
+ </span><span class="opn">(</span><span class="kwd">quote</span><span class="pln"> </span><span class="opn">(</span><span class="lit">1</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> </span><span class="lit">8</span><span class="clo">))</span><span class="pln"> 
+ </span><span class="opn">(</span><span class="kwd">quote</span><span class="pln"> </span><span class="opn">(</span><span class="lit">20</span><span class="pln"> </span><span class="lit">35</span><span class="pln"> </span><span class="lit">110</span><span class="clo">)))</span></i><span class="pln">
+
+</span><i><span class="com">;;; Amb-Eval input:</span></i><span class="pln">
+</span><span class="opn">(</span><span class="pln">prime-sum-pair </span><span class="lit">'</span><span class="opn">(</span><span class="lit">19</span><span class="pln"> </span><span class="lit">27</span><span class="pln"> </span><span class="lit">30</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="lit">11</span><span class="pln"> </span><span class="lit">36</span><span class="pln"> </span><span class="lit">58</span><span class="clo">))</span><span class="pln">
+
+</span><i><span class="com">;;; Starting a new problem</span></i><span class="pln">
+</span><i><span class="com">;;; Amb-Eval value:</span></i><span class="pln">
+</span><i><span class="opn">(</span><span class="lit">30</span><span class="pln"> </span><span class="lit">11</span><span class="clo">)</span></i>
+</pre></div>
+<blockquote>
+<p><strong><a id="Exercise-4_002e35"></a>Esercizio 4.35:</strong> Scrivi una procedura <code>an-integer-between</code> che restituisca un intero compreso tra due limiti dati. Questa procedura può essere utilizzata per implementare una procedura che trova triple di Pitagora, ossia triple di interi <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>i</mi>
+<mo>,</mo>
+<mi>j</mi>
+<mo>,</mo>
+<mi>k</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> compresi tra i limiti dati, tali che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>i</mi>
+<mo>≤<!-- ≤ --></mo>
+<mi>j</mi>
+</mrow>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msup>
+<mi>i</mi>
+<mn>2</mn>
+</msup>
+<mo>+</mo>
+<msup>
+<mi>j</mi>
+<mn>2</mn>
+</msup>
+<mo>=</mo>
+<msup>
+<mi>k</mi>
+<mn>2</mn>
+</msup>
+</mrow>
+</math>, come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">a-pythagorean-triple-between low high</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">i </span><span class="opn">(</span><span class="pln">an-integer-between low high</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">j </span><span class="opn">(</span><span class="pln">an-integer-between i high</span><span class="clo">)))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">k </span><span class="opn">(</span><span class="pln">an-integer-between j high</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">require </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> i i</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> j j</span><span class="clo">))</span><span class="pln"> 
+                    </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> k k</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">list i j k</span><span class="clo">)))))</span></pre></div>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e36"></a>Esercizio 4.36:</strong> <a href="3_002e5.html#Exercise-3_002e69">L'esercizio 3.69</a> ha discusso come generare il stream <em>di tutti</em> i triple pitagorici, senza limite superiore sulla dimensione degli interi da cercare. Spiega perché la semplice sostituzione di <code>an-integer-between</code> con <code>an-integer-starting-from</code> nella procedura dell'<a href="#Exercise-4_002e35">esercizio 4.35</a> non è un modo adeguato per generare triple pitagoriche arbitrarie. Scrivi una procedura che realizzi effettivamente questo. (Cioè, scrivi una procedura per cui la digitazione ripetuta di <code>try-again</code> genererebbe in linea di principio tutte le triple pitagoriche.)
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e37"></a>Esercizio 4.37:</strong> Ben Bitdiddle afferma che il seguente metodo per generare triple pitagoriche è più efficiente di quello in <a href="#Exercise-4_002e35">Esercizio 4.35</a>. Ha ragione? (Indizio: considerare il numero di possibilità che devono essere esplorate.)
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">a-pythagorean-triple-between low high</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">i </span><span class="opn">(</span><span class="pln">an-integer-between low high</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">hsq </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> high high</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">j </span><span class="opn">(</span><span class="pln">an-integer-between i high</span><span class="clo">)))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">ksq </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> i i</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> j j</span><span class="clo">))))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">require </span><span class="opn">(</span><span class="pun">&gt;=</span><span class="pln"> hsq ksq</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">k </span><span class="opn">(</span><span class="pln">sqrt ksq</span><span class="clo">)))</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">require </span><span class="opn">(</span><span class="pln">integer? k</span><span class="clo">))</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">list i j k</span><span class="clo">))))))</span></pre></div>
+</blockquote>
+<a id="g_t4_002e3_002e2"></a>
+<a id="Examples-of-Nondeterministic-Programs"></a>
+<h4 class="subsection"><span class="secnum">4.3.2</span><span class="sectitle">Esempi di programmi non deterministici</span></h4>
+<p>La sezione <a href="#g_t4_002e3_002e3">4.3.3</a> descrive l'implementazione del valutatore <code>amb</code>. Prima di tutto, però, forniremo alcuni esempi di come può essere utilizzato. Il vantaggio della programmazione nondeterministica è che possiamo nascondere i dettagli del modo in cui viene effettuata la ricerca, esprimendo così i nostri programmi a un livello di astrazione più elevato.
+</p>
+<a id="Logic-Puzzles"></a>
+<h5 class="subsubheading">Puzzle logici</h5>
+<p>Il seguente puzzle (tratto da <a href="References.html#Dinesman-1968">Dinesman 1968</a>) è tipico di una vasta classe di semplici puzzle logici:
+</p>
+<blockquote>
+<p>Baker, Cooper, Fletcher, Miller e Smith vivono su diversi piani di un edificio che contiene solo cinque piani. Baker non vive al piano superiore. Cooper non vive al piano inferiore. Fletcher non vive né al piano superiore né al piano inferiore. Miller vive su un piano più alto di quello di Cooper. Smith non vive su un piano adiacente a quello di Fletcher. Fletcher non vive su un piano adiacente a quello di Cooper. Dove vivono tutti?
+</p></blockquote>
+<p>Possiamo determinare chi vive su ogni piano in modo semplice, elencando tutte le possibilità e imponendo le restrizioni date: <a class="footnote_link" href="#FOOT252" id="DOCF252"><sup>252</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">multiple-dwelling</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">baker </span><span class="opn">(</span><span class="pln">amb </span><span class="lit">1</span><span class="pln"> </span><span class="lit">2</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">4</span><span class="pln"> </span><span class="lit">5</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">cooper </span><span class="opn">(</span><span class="pln">amb </span><span class="lit">1</span><span class="pln"> </span><span class="lit">2</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">4</span><span class="pln"> </span><span class="lit">5</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">fletcher </span><span class="opn">(</span><span class="pln">amb </span><span class="lit">1</span><span class="pln"> </span><span class="lit">2</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">4</span><span class="pln"> </span><span class="lit">5</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">miller </span><span class="opn">(</span><span class="pln">amb </span><span class="lit">1</span><span class="pln"> </span><span class="lit">2</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">4</span><span class="pln"> </span><span class="lit">5</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">smith </span><span class="opn">(</span><span class="pln">amb </span><span class="lit">1</span><span class="pln"> </span><span class="lit">2</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">4</span><span class="pln"> </span><span class="lit">5</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">require
+     </span><span class="opn">(</span><span class="pln">distinct? </span><span class="opn">(</span><span class="pln">list baker cooper fletcher 
+                      miller smith</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">require </span><span class="opn">(</span><span class="pln">not </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> baker </span><span class="lit">5</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">require </span><span class="opn">(</span><span class="pln">not </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> cooper </span><span class="lit">1</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">require </span><span class="opn">(</span><span class="pln">not </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> fletcher </span><span class="lit">5</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">require </span><span class="opn">(</span><span class="pln">not </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> fletcher </span><span class="lit">1</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">require </span><span class="opn">(</span><span class="pun">&gt;</span><span class="pln"> miller cooper</span><span class="clo">))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">require
+     </span><span class="opn">(</span><span class="pln">not </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> </span><span class="opn">(</span><span class="pln">abs </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> smith fletcher</span><span class="clo">))</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">require 
+     </span><span class="opn">(</span><span class="pln">not </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> </span><span class="opn">(</span><span class="pln">abs </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> fletcher cooper</span><span class="clo">))</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">list </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'baker</span><span class="pln"> baker</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'cooper</span><span class="pln"> cooper</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'fletcher</span><span class="pln"> fletcher</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'miller</span><span class="pln"> miller</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'smith</span><span class="pln"> smith</span><span class="clo">))))</span></pre></div>
+<p>La valutazione dell'espressione <code>(multiple-dwelling)</code> produce il risultato
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">((</span><span class="pln">baker </span><span class="lit">3</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">cooper </span><span class="lit">2</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">fletcher </span><span class="lit">4</span><span class="clo">)</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">miller </span><span class="lit">5</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">smith </span><span class="lit">1</span><span class="clo">))</span></pre></div>
+<p>Anche se questa procedura semplice funziona, è molto lenta. <a href="#Exercise-4_002e39">Esercizio 4.39</a> e <a href="#Exercise-4_002e40">Esercizio 4.40</a> discutono alcune possibili migliorie.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-4_002e38"></a>Esercizio 4.38:</strong> Modificare la procedura multiple-dwelling in modo da omettere il requisito che Smith e Fletcher non vivano su piani adiacenti. Quante soluzioni ha questo puzzle modificato?
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e39"></a>Esercizio 4.39:</strong> L'ordine delle restrizioni nel procedimento multiple-dwelling influisce sulla risposta? Influisce sul tempo necessario per trovare una risposta? Se pensi che sia importante, dimostra un programma più veloce ottenuto da quello dato riordinando le restrizioni. Se pensi che non sia importante, argomenta la tua posizione.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e40"></a>Esercizio 4.40:</strong> Nel problema delle abitazioni multiple, quanti insiemi di assegnazioni ci sono di persone a piani, sia prima che dopo la richiesta che le assegnazioni di piano siano distinte? È molto inefficiente generare tutte le possibili assegnazioni di persone a piani e poi lasciare a backtracking il compito di eliminarle. Ad esempio, la maggior parte delle restrizioni dipende da una o due delle variabili persona-piano, e può quindi essere imposta prima che i piani siano stati selezionati per tutte le persone. Scrivi e dimostra una procedura non deterministica molto più efficiente che risolve questo problema basandosi sulla generazione solo di quelle possibilità che non sono già escluse a causa di restrizioni precedenti. (Indizio: ciò richiederà un annidamento di espressioni <code>let</code>.)
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e41"></a>Esercizio 4.41:</strong> Scrivi un programma ordinario Scheme per risolvere il puzzle delle abitazioni multiple.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e42"></a>Esercizio 4.42:</strong> Risolvi il seguente puzzle dei “mentitori” (da <a href="References.html#Phillips-1934">Phillips 1934</a>):
+</p>
+<p>Cinque studentesse hanno sostenuto un esame. I loro genitori, così pensavano, mostravano un interesse eccessivo per il risultato. Pertanto, concordarono che, scrivendo a casa sull'esame, ogni ragazza dovesse fare una dichiarazione vera e una falsa. I seguenti sono i passaggi pertinenti delle loro lettere:
+</p>
+<ul>
+<li> Betty: "Kitty è stata seconda nell'esame. Io ero solo terza."
+
+</li><li> Ethel: "Sarai felice di sapere che ero in testa. Joan era seconda."
+
+</li><li> Joan: "Ero terza, e la povera vecchia Ethel era ultima."
+
+</li><li> Kitty: "Sono uscita seconda. Mary era solo quarta."
+
+</li><li> Mary: "Ero quarta. Il primo posto è stato occupato da Betty."
+
+</li></ul>
+<p>Qual era in realtà l'ordine in cui le cinque ragazze erano state posizionate?
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e43"></a>Esercizio 4.43:</strong> Usa il <code>amb</code> valutatore per risolvere il seguente enigma:<a class="footnote_link" href="#FOOT253" id="DOCF253"><sup>253</sup></a>
+</p>
+<blockquote>
+<p>Il padre di Mary Ann Moore possiede uno yacht, come ciascuno dei suoi quattro amici: il colonnello Downing, il signor Hall, Sir Barnacle Hood e il dottor Parker. Ognuno dei cinque ha anche una figlia e ha chiamato il suo yacht in onore di una delle figlie degli altri. Lo yacht di Sir Barnacle è il Gabrielle, il signor Moore possiede il Lorna; il signor Hall il Rosalind. Il Melissa, di proprietà del colonnello Downing, è stato chiamato in onore della figlia di Sir Barnacle. Il padre di Gabrielle possiede lo yacht che è stato chiamato in onore della figlia del dottor Parker. Chi è il padre di Lorna?
+</p></blockquote>
+<p>Prova a scrivere il programma in modo che sia efficiente (vedi <a href="#Exercise-4_002e40">Esercizio 4.40</a>). Determina anche quante soluzioni ci sono se non viene detto che il cognome di Mary Ann è Moore.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e44"></a>Esercizio 4.44:</strong> <a href="2_002e2.html#Exercise-2_002e42">L'esercizio 2.42</a> descrive il "puzzle delle otto regine", che consiste nel posizionare regine su una scacchiera in modo che nessuna di esse ne attacchi un'altra. Scrivi un programma non deterministico per risolvere questo puzzle.
+</p></blockquote>
+<a id="Parsing-natural-language"></a>
+<h5 class="subsubheading">Analisi del linguaggio naturale</h5>
+<p>I programmi progettati per accettare il linguaggio naturale come input solitamente iniziano provando a <em><a id="index-parse"></a>analizzare</em> l'input, ossia a confrontarlo con una struttura grammaticale. Ad esempio, potremmo provare a riconoscere frasi semplici composte da un articolo seguito da un sostantivo seguito da un verbo, come "Il gatto mangia". Per effettuare un'analisi del genere, dobbiamo essere in grado di identificare le parti del discorso di singole parole. Potremmo iniziare con alcune liste che classificano varie parole:<a class="footnote_link" href="#FOOT254" id="DOCF254"><sup>254</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> nouns 
+  </span><span class="lit">'</span><span class="opn">(</span><span class="pln">noun student professor cat class</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> verbs 
+  </span><span class="lit">'</span><span class="opn">(</span><span class="pln">verb studies lectures eats sleeps</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> articles </span><span class="lit">'</span><span class="opn">(</span><span class="pln">article the a</span><span class="clo">))</span></pre></div>
+<p>Abbiamo anche bisogno di una <em><a id="index-grammar"></a>grammatica</em>, cioè di un insieme di regole che descrivono come gli elementi grammaticali sono composti da elementi più semplici. Una grammatica molto semplice potrebbe stabilire che una frase consiste sempre in due parti – una frase nominale seguita da un verbo – e che una frase nominale consiste in un articolo seguito da un sostantivo. Con questa grammatica, la frase “Il gatto mangia” viene analizzata come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">sentence
+ </span><span class="opn">(</span><span class="pln">noun-phrase </span><span class="opn">(</span><span class="pln">article the</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">noun cat</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">verb eats</span><span class="clo">))</span></pre></div>
+<p>Possiamo generare un'analisi del genere con un semplice programma che ha procedure separate per ciascuna delle regole grammaticali. Per analizzare una frase, identifichiamo le sue due parti costituenti e restituiamo una lista di questi due elementi, etichettati con il simbolo <code>sentence</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">parse-sentence</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'sentence</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">parse-noun-phrase</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">parse-word verbs</span><span class="clo">)))</span></pre></div>
+<p>Una frase nominale, analogamente, viene analizzata trovando un articolo seguito da un nome:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">parse-noun-phrase</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'noun-phrase</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">parse-word articles</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">parse-word nouns</span><span class="clo">)))</span></pre></div>
+<p>Al livello più basso, il parsing si riduce a controllare ripetutamente che la parola non ancora analizzata successiva sia un membro della lista delle parole per la parte di discorso richiesta. Per implementare questo, manteniamo una variabile globale <code>*unparsed*</code>, che è l'input che non è ancora stato analizzato. Ogni volta che controlliamo una parola, richiediamo che <code>*unparsed*</code> non debba essere vuoto e che debba iniziare con una parola dalla lista designata. Se è così, rimuoviamo quella parola da <code>*unparsed*</code> e restituiamo la parola insieme alla sua parte di discorso (che si trova alla testa della lista): <a class="footnote_link" href="#FOOT255" id="DOCF255"><sup>255</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">parse-word word-list</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">require </span><span class="opn">(</span><span class="pln">not </span><span class="opn">(</span><span class="pln">null? </span><span class="pun">*</span><span class="pln">unparsed</span><span class="pun">*</span><span class="clo">)))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">require </span><span class="opn">(</span><span class="pln">memq </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> </span><span class="pun">*</span><span class="pln">unparsed</span><span class="pun">*</span><span class="clo">)</span><span class="pln"> 
+                 </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> word-list</span><span class="clo">)))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">found-word </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> </span><span class="pun">*</span><span class="pln">unparsed</span><span class="pun">*</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> </span><span class="pun">*</span><span class="pln">unparsed</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> </span><span class="pun">*</span><span class="pln">unparsed</span><span class="pun">*</span><span class="clo">))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">list </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> word-list</span><span class="clo">)</span><span class="pln"> found-word</span><span class="clo">)))</span></pre></div>
+<p>Per iniziare l'analisi, tutto ciò che dobbiamo fare è impostare <code>*unparsed*</code> sull'intero input, provare ad analizzare una frase e verificare che non rimanga nulla:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="pun">*</span><span class="pln">unparsed</span><span class="pun">*</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">parse input</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> </span><span class="pun">*</span><span class="pln">unparsed</span><span class="pun">*</span><span class="pln"> input</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">sent </span><span class="opn">(</span><span class="pln">parse-sentence</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">require </span><span class="opn">(</span><span class="pln">null? </span><span class="pun">*</span><span class="pln">unparsed</span><span class="pun">*</span><span class="clo">))</span><span class="pln">
+    sent</span><span class="clo">))</span></pre></div>
+<p>Ora possiamo provare il parser e verificare che funzioni per la nostra semplice frase di prova:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><i><span class="com">;;; Amb-Eval input:</span></i><span class="pln">
+</span><span class="opn">(</span><span class="pln">parse </span><span class="lit">'</span><span class="opn">(</span><span class="pln">the cat eats</span><span class="clo">))</span><span class="pln">
+
+</span><i><span class="com">;;; Starting a new problem</span></i><span class="pln">
+</span><i><span class="com">;;; Amb-Eval value:</span></i><span class="pln">
+</span><i><span class="opn">(</span><span class="pln">sentence 
+ </span><span class="opn">(</span><span class="pln">noun-phrase </span><span class="opn">(</span><span class="pln">article the</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">noun cat</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">verb eats</span><span class="clo">))</span></i>
+</pre></div>
+<p>Il valutatore <code>amb</code> è utile qui perché è conveniente esprimere i vincoli di parsing con l'aiuto di <code>require</code>. La ricerca automatica e backtracking si rivelano davvero utili, tuttavia, quando consideriamo grammatiche più complesse in cui ci sono scelte per il modo in cui le unità possono essere decomposte.
+</p>
+<p>Aggiungiamo alla nostra grammatica una lista di preposizioni:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> prepositions 
+  </span><span class="lit">'</span><span class="opn">(</span><span class="pln">prep for to in by with</span><span class="clo">))</span></pre></div>
+<p>e definisca una frase preposizionale (ad esempio, "per il gatto") come una preposizione seguita da una frase nominale:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">parse-prepositional-phrase</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'prep-phrase</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">parse-word prepositions</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">parse-noun-phrase</span><span class="clo">)))</span></pre></div>
+<p>Ora possiamo definire una frase come una frase nominale seguita da una frase verbale, dove una frase verbale può essere un verbo o una frase verbale estesa da una frase preposizionale: <a class="footnote_link" href="#FOOT256" id="DOCF256"><sup>256</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">parse-sentence</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'sentence</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">parse-noun-phrase</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">parse-verb-phrase</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">parse-verb-phrase</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">maybe-extend verb-phrase</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">amb 
+     verb-phrase
+     </span><span class="opn">(</span><span class="pln">maybe-extend 
+      </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'verb-phrase</span><span class="pln">
+            verb-phrase
+            </span><span class="opn">(</span><span class="pln">parse-prepositional-phrase</span><span class="clo">)))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">maybe-extend </span><span class="opn">(</span><span class="pln">parse-word verbs</span><span class="clo">)))</span></pre></div>
+<p>Nel contesto di questa discussione, possiamo anche approfondire la definizione delle frasi nominali per consentire espressioni del tipo "un gatto in classe". Quello che avevamo definito come una frase nominale, lo chiameremo ora una semplice frase nominale, e una frase nominale sarà ora o una semplice frase nominale o una frase nominale estesa da una frase preposizionale:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">parse-simple-noun-phrase</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'simple-noun-phrase</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">parse-word articles</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">parse-word nouns</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">parse-noun-phrase</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">maybe-extend noun-phrase</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">amb 
+     noun-phrase
+     </span><span class="opn">(</span><span class="pln">maybe-extend 
+      </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'noun-phrase</span><span class="pln">
+            noun-phrase
+            </span><span class="opn">(</span><span class="pln">parse-prepositional-phrase</span><span class="clo">)))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">maybe-extend </span><span class="opn">(</span><span class="pln">parse-simple-noun-phrase</span><span class="clo">)))</span></pre></div>
+<p>La nostra nuova grammatica ci permette di analizzare frasi più complesse. Ad esempio
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">parse </span><span class="lit">'</span><span class="opn">(</span><span class="pln">the student with the cat 
+         sleeps in the class</span><span class="clo">))</span></pre></div>
+<p>produce
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">sentence
+ </span><span class="opn">(</span><span class="pln">noun-phrase
+  </span><span class="opn">(</span><span class="pln">simple-noun-phrase </span><span class="opn">(</span><span class="pln">article the</span><span class="clo">)</span><span class="pln"> 
+                      </span><span class="opn">(</span><span class="pln">noun student</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">prep-phrase </span><span class="opn">(</span><span class="pln">prep with</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">simple-noun-phrase
+                </span><span class="opn">(</span><span class="pln">article the</span><span class="clo">)</span><span class="pln">
+                </span><span class="opn">(</span><span class="pln">noun cat</span><span class="clo">))))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">verb-phrase
+  </span><span class="opn">(</span><span class="pln">verb sleeps</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">prep-phrase </span><span class="opn">(</span><span class="pln">prep in</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">simple-noun-phrase
+                </span><span class="opn">(</span><span class="pln">article the</span><span class="clo">)</span><span class="pln">
+                </span><span class="opn">(</span><span class="pln">noun class</span><span class="clo">)))))</span></pre></div>
+<p>Osserva che un dato input può avere più di un parse legale. Nella frase “Il professore tiene una lezione allo studente con il gatto”, può essere che il professore stia tenendo una lezione con il gatto, o che lo studente abbia il gatto. Il nostro programma non deterministico trova entrambe le possibilità:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">parse </span><span class="lit">'</span><span class="opn">(</span><span class="pln">the professor lectures to 
+         the student with the cat</span><span class="clo">))</span></pre></div>
+<p>produce
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">sentence
+ </span><span class="opn">(</span><span class="pln">simple-noun-phrase </span><span class="opn">(</span><span class="pln">article the</span><span class="clo">)</span><span class="pln"> 
+                     </span><span class="opn">(</span><span class="pln">noun professor</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">verb-phrase
+  </span><span class="opn">(</span><span class="pln">verb-phrase
+   </span><span class="opn">(</span><span class="pln">verb lectures</span><span class="clo">)</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">prep-phrase </span><span class="opn">(</span><span class="pln">prep to</span><span class="clo">)</span><span class="pln">
+                </span><span class="opn">(</span><span class="pln">simple-noun-phrase
+                 </span><span class="opn">(</span><span class="pln">article the</span><span class="clo">)</span><span class="pln"> 
+                 </span><span class="opn">(</span><span class="pln">noun student</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">prep-phrase </span><span class="opn">(</span><span class="pln">prep with</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">simple-noun-phrase
+                </span><span class="opn">(</span><span class="pln">article the</span><span class="clo">)</span><span class="pln"> 
+                </span><span class="opn">(</span><span class="pln">noun cat</span><span class="clo">)))))</span></pre></div>
+<p>Chiedere al valutatore di provare di nuovo porta a
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">sentence
+ </span><span class="opn">(</span><span class="pln">simple-noun-phrase </span><span class="opn">(</span><span class="pln">article the</span><span class="clo">)</span><span class="pln"> 
+                     </span><span class="opn">(</span><span class="pln">noun professor</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">verb-phrase </span><span class="opn">(</span><span class="pln">verb lectures</span><span class="clo">)</span><span class="pln">
+              </span><span class="opn">(</span><span class="pln">prep-phrase 
+               </span><span class="opn">(</span><span class="pln">prep to</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">noun-phrase
+                </span><span class="opn">(</span><span class="pln">simple-noun-phrase
+                 </span><span class="opn">(</span><span class="pln">article the</span><span class="clo">)</span><span class="pln"> 
+                 </span><span class="opn">(</span><span class="pln">noun student</span><span class="clo">))</span><span class="pln">
+                </span><span class="opn">(</span><span class="pln">prep-phrase 
+                 </span><span class="opn">(</span><span class="pln">prep with</span><span class="clo">)</span><span class="pln">
+                 </span><span class="opn">(</span><span class="pln">simple-noun-phrase
+                  </span><span class="opn">(</span><span class="pln">article the</span><span class="clo">)</span><span class="pln"> 
+                  </span><span class="opn">(</span><span class="pln">noun cat</span><span class="clo">)))))))</span></pre></div>
+<blockquote>
+<p><strong><a id="Exercise-4_002e45"></a>Esercizio 4.45:</strong> Con la grammatica fornita sopra, la seguente frase può essere analizzata in cinque modi diversi: "Il professore tiene una lezione allo studente in classe con il gatto". Fornite i cinque parsi e spiegate le differenze di significato tra di essi.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e46"></a>Esercizio 4.46:</strong> I valutatori di <a href="4_002e1.html#g_t4_002e1">4.1</a> e <a href="4_002e2.html#g_t4_002e2">4.2</a> non determinano l'ordine in cui vengono valutati gli operandi. Vedremo che il valutatore di <code>amb</code> li valuta da sinistra a destra. Spiega perché il nostro programma di parsing non funzionerebbe se gli operandi fossero valutati in un ordine diverso.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e47"></a>Esercizio 4.47:</strong> Louis Reasoner suggerisce che, poiché una frase verbale è o un verbo o una frase verbale seguita da una frase preposizionale, sarebbe molto più semplice definire la procedura <code>parse-verb-phrase</code> come segue (e analogamente per le frasi nominali):
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">parse-verb-phrase</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">amb </span><span class="opn">(</span><span class="pln">parse-word verbs</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="pln">list 
+        </span><span class="lit">'verb-phrase</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">parse-verb-phrase</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">parse-prepositional-phrase</span><span class="clo">))))</span></pre></div>
+<p>Funziona questo? Cambia il comportamento del programma se invertiamo l'ordine delle espressioni in <code>amb</code>?
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e48"></a>Esercizio 4.48:</strong> Estendete la grammatica fornita sopra per gestire frasi più complesse. Ad esempio, potreste estendere le frasi nominali e verbali per includere aggettivi e avverbi, oppure potreste gestire le frasi composte.<a class="footnote_link" href="#FOOT257" id="DOCF257"><sup>257</sup></a>
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e49"></a>Esercizio 4.49:</strong> Alyssa P. Hacker è più interessata a generare frasi interessanti che a analizzarle. Ragiona che, semplicemente cambiando la procedura <code>parse-word</code> in modo che ignori la “frase di input” e invece abbia sempre successo generando una parola appropriata, possiamo utilizzare i programmi che avevamo costruito per l'analisi per fare invece la generazione. Implementa l'idea di Alyssa e mostra le prime sei o sette frasi generate.<a class="footnote_link" href="#FOOT258" id="DOCF258"><sup>258</sup></a>
+</p></blockquote>
+<a id="g_t4_002e3_002e3"></a>
+<a id="Implementing-the-Amb-Evaluator"></a>
+<h4 class="subsection"><span class="secnum">4.3.3</span><span class="sectitle">Implementazione del <code>Amb</code> valutatore</span></h4>
+<p>La valutazione di un'espressione ordinaria Scheme può restituire un valore, non terminare mai o segnalare un errore. In un Scheme non deterministico, la valutazione di un'espressione può inoltre portare alla scoperta di un vicolo cieco, nel qual caso la valutazione deve tornare indietro a un punto di scelta precedente. L'interpretazione di un Scheme non deterministico è complicata da questo caso aggiuntivo.
+</p>
+<p>Costruiremo il <code>amb</code> valutatore per i Scheme non deterministici modificando il valutatore di analisi di <a href="4_002e1.html#g_t4_002e1_002e7">4.1.7</a>.<a class="footnote_link" href="#FOOT259" id="DOCF259"><sup>259</sup></a> Come nel valutatore di analisi, la valutazione di un'espressione viene realizzata chiamando una procedura di esecuzione prodotta dall'analisi di quell'espressione. La differenza tra l'interpretazione delle Scheme ordinarie e l'interpretazione di quelle non deterministiche Scheme risiede esclusivamente nelle procedure di esecuzione.
+</p>
+<a id="Execution-procedures-and-continuations"></a>
+<h5 class="subsubheading">Procedure di esecuzione e continuations</h5>
+<p>Ricordiamo che le procedure di esecuzione per il valutatore ordinario prendono un argomento: l'ambiente di esecuzione. In contrasto, le procedure di esecuzione nel valutatore <code>amb</code> prendono tre argomenti: l'ambiente e due procedure chiamate <em><a id="index-continuation-procedures"></a>continuation procedure</em>. La valutazione di un'espressione terminerà chiamando una di queste due continuations: se la valutazione porta a un valore, la <em><a id="index-success-continuation"></a>success continuation</em> viene chiamata con quel valore; se la valutazione porta alla scoperta di un vicolo cieco, la <em><a id="index-failure-continuation"></a>failure continuation</em> viene chiamata. La costruzione e la chiamata di appropriate continuations sono il meccanismo attraverso cui il valutatore non deterministico implementa backtracking.
+</p>
+<p>Il compito del successore continuation è ricevere un valore e procedere con il calcolo. Insieme a quel valore, al successore continuation viene passato un altro fallimento continuation, che deve essere chiamato successivamente se l'uso di quel valore porta a un punto morto.
+</p>
+<p>È il compito del fallimento continuation di provare un'altra ramificazione del processo non deterministico. L'essenza del linguaggio non deterministico risiede nel fatto che le espressioni possono rappresentare scelte tra alternative. La valutazione di una tale espressione deve procedere con una delle scelte alternative indicate, anche se non è noto in anticipo quale delle scelte darà risultati accettabili. Per gestire questa situazione, il valutatore sceglie una delle alternative e trasmette questo valore al successo continuation. Insieme a questo valore, il valutatore costruisce e trasmette un fallimento continuation che può essere chiamato successivamente per scegliere un'alternativa diversa.
+</p>
+<p>Un fallimento viene attivato durante la valutazione (cioè viene chiamato un fallimento continuation) quando un programma utente rifiuta esplicitamente la linea di attacco corrente (ad esempio, una chiamata a <code>require</code> può portare all'esecuzione di <code>(amb)</code>, un'espressione che fallisce sempre—vedi <a href="#g_t4_002e3_002e1">4.3.1</a>). Il fallimento continuation in mano a quel punto farà in modo che il punto di scelta più recente scelga un'altra alternativa. Se non ci sono più alternative da considerare a quel punto di scelta, viene attivato un fallimento a un punto di scelta precedente, e così via. I fallimenti continuations vengono anche invocati dal driver loop in risposta a una richiesta <code>try-again</code>, per trovare un altro valore dell'espressione.
+</p>
+<p>Inoltre, se un'operazione con effetti collaterali (come l'assegnazione a una variabile) avviene su una ramificazione del processo derivante da una scelta, potrebbe essere necessario, quando il processo raggiunge un vicolo cieco, annullare l'effetto collaterale prima di effettuare una nuova scelta. Questo viene realizzato facendo in modo che l'operazione con effetti collaterali produca un fallimento continuation che annulla l'effetto collaterale e propaga il fallimento.
+</p>
+<p>In sintesi, i fallimenti continuations sono costruiti da
+</p>
+<ul>
+<li> <code>amb</code> espressioni – per fornire un meccanismo per effettuare scelte alternative se la scelta attuale effettuata dall'espressione <code>amb</code> conduce a un vicolo cieco;
+
+</li><li> il driver di livello superiore – per fornire un meccanismo per segnalare il fallimento quando le scelte sono esaurite;
+
+</li><li> assegnazioni—per intercettare errori e annullare le assegnazioni durante backtracking.
+
+</li></ul>
+<p>I fallimenti vengono avviati solo quando si incontra un vicolo cieco. Ciò avviene
+</p>
+<ul>
+<li> se il programma utente esegue <code>(amb)</code>;
+
+</li><li> se l'utente digita <code>try-again</code> nel driver di livello superiore.
+
+</li></ul>
+<p>I fallimenti continuations vengono anche chiamati durante il trattamento di un fallimento:
+</p>
+<ul>
+<li> Quando l'errore continuation creato da un assegnamento termina di annullare un effetto collaterale, invoca l'errore continuation che ha intercettato, per propagare l'errore indietro al punto di scelta che ha portato a questo assegnamento o al livello superiore.
+
+</li><li> Quando il fallimento continuation per un <code>amb</code> esaurisce le opzioni disponibili, invoca il fallimento continuation che era stato originariamente assegnato al <code>amb</code>, per propagare il fallimento indietro al punto di scelta precedente o al livello superiore.
+
+</li></ul>
+<a id="Structure-of-the-evaluator"></a>
+<h5 class="subsubheading">Struttura del valutatore</h5>
+<p>Le procedure di rappresentazione sintattica e dei dati per il valutatore <code>amb</code>, e anche la procedura di base <code>analyze</code>, sono identiche a quelle del valutatore di <a href="4_002e1.html#g_t4_002e1_002e7">4.1.7</a>, a parte il fatto che abbiamo bisogno di procedure sintattiche aggiuntive per riconoscere la forma speciale <code>amb</code>: <a class="footnote_link" href="#FOOT260" id="DOCF260"><sup>260</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">amb? exp</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tagged-list? exp </span><span class="lit">'amb</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">amb-choices exp</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> exp</span><span class="clo">))</span></pre></div>
+<p>Dobbiamo anche aggiungere alla dispatch in <code>analyze</code> una clausola che riconosca questa forma speciale e generi una procedura di esecuzione appropriata:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">((</span><span class="pln">amb? exp</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-amb exp</span><span class="clo">))</span></pre></div>
+<p>La procedura di livello superiore <code>ambeval</code> (simile alla versione di <code>eval</code> fornita in <a href="4_002e1.html#g_t4_002e1_002e7">4.1.7</a>) analizza l'espressione fornita e applica la procedura di esecuzione risultante all'ambiente fornito, insieme a due continuations forniti:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">ambeval exp env succeed fail</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">((</span><span class="pln">analyze exp</span><span class="clo">)</span><span class="pln"> env succeed fail</span><span class="clo">))</span></pre></div>
+<p>Un successo continuation è una procedura con due argomenti: il valore appena ottenuto e un altro fallimento continuation da utilizzare se tale valore porta a un successivo fallimento. Un fallimento continuation è una procedura senza argomenti. Quindi la forma generale di una procedura di esecuzione è
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">env succeed fail</span><span class="clo">)</span><span class="pln">
+  </span><span class="roman"><span class="com">;; </span><code><span class="com">succeed</span></code><span class="com"> is </span><code><span class="com">(lambda (value fail) </span><span class="roman"><span class="com">…</span></span><span class="com">)</span></code></span><span class="pln">
+  </span><span class="roman"><span class="com">;; </span><code><span class="com">fail</span></code><span class="com"> is </span><code><span class="com">(lambda () </span><span class="roman"><span class="com">…</span></span><span class="com">)</span></code></span><span class="pln">
+  </span><span class="roman"><span class="pun">…</span></span><span class="clo">)</span></pre></div>
+<p>Ad esempio, eseguendo
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">ambeval ⟨</span><var><span class="pln">exp</span></var><span class="pln">⟩
+         the-global-environment
+         </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">value fail</span><span class="clo">)</span><span class="pln"> value</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'failed</span><span class="clo">))</span></pre></div>
+<p>proverà a valutare l'espressione fornita e restituirà o il valore dell'espressione (se la valutazione riesce) o il simbolo <code>failed</code> (se la valutazione fallisce). La chiamata a <code>ambeval</code> nella driver loop mostrata di seguito utilizza procedure continuation molto più complesse, che continuano il ciclo e supportano la richiesta <code>try-again</code>.
+</p>
+<p>La maggior parte della complessità del valutatore <code>amb</code> deriva dalla meccanica del passaggio del continuations durante l'esecuzione, quando le procedure si chiamano a vicenda. Nel leggere il seguente codice, dovresti confrontare ogni procedura di esecuzione con la procedura corrispondente per il valutatore ordinario fornita in <a href="4_002e1.html#g_t4_002e1_002e7">4.1.7</a>.
+</p>
+<a id="Simple-expressions"></a>
+<h5 class="subsubheading">Espressioni semplici</h5>
+<p>Le procedure di esecuzione per i tipi più semplici di espressioni sono sostanzialmente le stesse di quelle del valutatore ordinario, a parte la necessità di gestire continuations. Le procedure di esecuzione riescono semplicemente con il valore dell'espressione, trasmettendo il fallimento continuation che era stato passato a loro.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-self-evaluating exp</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">env succeed fail</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">succeed exp fail</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-quoted exp</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">qval </span><span class="opn">(</span><span class="pln">text-of-quotation exp</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">env succeed fail</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">succeed qval fail</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-variable exp</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">env succeed fail</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">succeed </span><span class="opn">(</span><span class="pln">lookup-variable-value exp env</span><span class="clo">)</span><span class="pln">
+             fail</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-lambda exp</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">vars </span><span class="opn">(</span><span class="pln">lambda-parameters exp</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">bproc </span><span class="opn">(</span><span class="pln">analyze-sequence 
+                </span><span class="opn">(</span><span class="pln">lambda-body exp</span><span class="clo">))))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">env succeed fail</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">succeed </span><span class="opn">(</span><span class="pln">make-procedure vars bproc env</span><span class="clo">)</span><span class="pln">
+               fail</span><span class="clo">))))</span></pre></div>
+<p>Notate che cercare una variabile ‘ha sempre successo’. Se <code>lookup-variable-value</code> non riesce a trovare la variabile, segnala un errore, come di consueto. Un tale “fallimento” indica un bug nel programma – un riferimento a una variabile non legata; non è un’indicazione che dobbiamo provare un’altra scelta non deterministica invece di quella che si sta provando attualmente.
+</p>
+<a id="Conditionals-and-sequences"></a>
+<h5 class="subsubheading">Condizionali e sequenze</h5>
+<p>Le condizionali vengono gestite in modo simile a quanto avviene nell'evaluatore ordinario. La procedura di esecuzione generata da <code>analyze-if</code> invoca la procedura di esecuzione del predicato <code>pproc</code> con un continuazione di successo continuation che verifica se il valore del predicato è vero e prosegue con l'esecuzione del conseguente o dell'alternativa. Se l'esecuzione di <code>pproc</code> fallisce, viene chiamata la continuazione di fallimento originale continuation per l'espressione <code>if</code>.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-if exp</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">pproc </span><span class="opn">(</span><span class="pln">analyze </span><span class="opn">(</span><span class="pln">if-predicate exp</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">cproc </span><span class="opn">(</span><span class="pln">analyze </span><span class="opn">(</span><span class="pln">if-consequent exp</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">aproc </span><span class="opn">(</span><span class="pln">analyze </span><span class="opn">(</span><span class="pln">if-alternative exp</span><span class="clo">))))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">env succeed fail</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">pproc env
+             </span><span class="roman"><span class="com">;; success continuation for evaluating</span></span><span class="pln">
+             </span><span class="roman"><span class="com">;; the predicate to obtain </span><code><span class="com">pred-value</span></code></span><span class="pln">
+             </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">pred-value fail2</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">true? pred-value</span><span class="clo">)</span><span class="pln">
+                   </span><span class="opn">(</span><span class="pln">cproc env succeed fail2</span><span class="clo">)</span><span class="pln">
+                   </span><span class="opn">(</span><span class="pln">aproc env succeed fail2</span><span class="clo">)))</span><span class="pln">
+             </span><span class="roman"><span class="com">;; failure continuation for</span></span><span class="pln">
+             </span><span class="roman"><span class="com">;; evaluating the predicate</span></span><span class="pln">
+             fail</span><span class="clo">))))</span></pre></div>
+<p>Le sequenze vengono gestite allo stesso modo dell'evaluatore precedente, eccetto per le manovre nella sottoprocedura <code>sequentially</code> necessarie per passare il continuations. In particolare, per eseguire in sequenza <code>a</code> e poi <code>b</code>, chiamiamo <code>a</code> con un continuation di successo che chiama <code>b</code>.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-sequence exps</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sequentially a b</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">env succeed fail</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">a env
+         </span><span class="roman"><span class="com">;; success continuation for calling </span><code><span class="com">a</span></code></span><span class="pln">
+         </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">a-value fail2</span><span class="clo">)</span><span class="pln">
+           </span><span class="opn">(</span><span class="pln">b env succeed fail2</span><span class="clo">))</span><span class="pln">
+         </span><span class="roman"><span class="com">;; failure continuation for calling </span><code><span class="com">a</span></code></span><span class="pln">
+         fail</span><span class="clo">)))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">loop first-proc rest-procs</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? rest-procs</span><span class="clo">)</span><span class="pln">
+        first-proc
+        </span><span class="opn">(</span><span class="pln">loop </span><span class="opn">(</span><span class="pln">sequentially first-proc 
+                            </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> rest-procs</span><span class="clo">))</span><span class="pln">
+              </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> rest-procs</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">procs </span><span class="opn">(</span><span class="pln">map analyze exps</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? procs</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Empty sequence: ANALYZE"</span><span class="clo">))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">loop </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> procs</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> procs</span><span class="clo">))))</span></pre></div>
+<a id="Definitions-and-assignments"></a>
+<h5 class="subsubheading">Definizioni e assegnazioni</h5>
+<p>Le definizioni sono un altro caso in cui dobbiamo fare un po' di sforzo per gestire continuations, perché è necessario valutare l'espressione di definizione-valore prima di definire effettivamente la nuova variabile. Per realizzare questo, la procedura di esecuzione di definizione-valore <code>vproc</code> viene chiamata con l'ambiente, un successo continuation e un fallimento continuation. Se l'esecuzione di <code>vproc</code> riesce, ottenendo un valore <code>val</code> per la variabile definita, la variabile viene definita e il successo viene propagato:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-definition exp</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">var </span><span class="opn">(</span><span class="pln">definition-variable exp</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">vproc </span><span class="opn">(</span><span class="pln">analyze 
+                </span><span class="opn">(</span><span class="pln">definition-value exp</span><span class="clo">))))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">env succeed fail</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">vproc env
+             </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">val fail2</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">define-variable! var val env</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">succeed </span><span class="lit">'ok</span><span class="pln"> fail2</span><span class="clo">))</span><span class="pln">
+             fail</span><span class="clo">))))</span></pre></div>
+<p>Le assegnazioni sono più interessanti. Questo è il primo luogo in cui utilizziamo davvero continuations, anziché semplicemente passarle in giro. La procedura di esecuzione per le assegnazioni inizia come quella per le definizioni. Innanzitutto tenta di ottenere il nuovo valore da assegnare alla variabile. Se questa valutazione di <code>vproc</code> fallisce, l'assegnazione fallisce.
+</p>
+<p>Se <code>vproc</code> riesce, tuttavia, e procediamo con l'assegnamento, dobbiamo considerare la possibilità che questa ramificazione del calcolo possa fallire successivamente, cosa che richiederà di tornare indietro sull'assegnamento. Pertanto, dobbiamo predisporre l'annullamento dell'assegnamento come parte del processo backtracking. <a class="footnote_link" href="#FOOT261" id="DOCF261"><sup>261</sup></a>
+</p>
+<p>Questo viene realizzato fornendo a <code>vproc</code> un successo continuation (marcato con il commento “*1*” di seguito) che salva il vecchio valore della variabile prima di assegnare il nuovo valore alla variabile e procedere con l'assegnazione. Il fallimento continuation che viene passato insieme al valore dell'assegnazione (marcato con il commento “*2*” di seguito) ripristina il vecchio valore della variabile prima di continuare il fallimento. In altre parole, un'assegnazione di successo fornisce un fallimento continuation che intercetterà un successivo fallimento; qualunque fallimento che altrimenti avrebbe chiamato <code>fail2</code> invece chiama questa procedura, per annullare l'assegnazione prima di chiamare effettivamente <code>fail2</code>.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-assignment exp</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">var </span><span class="opn">(</span><span class="pln">assignment-variable exp</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">vproc </span><span class="opn">(</span><span class="pln">analyze 
+                </span><span class="opn">(</span><span class="pln">assignment-value exp</span><span class="clo">))))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">env succeed fail</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">vproc env
+             </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">val fail2</span><span class="clo">)</span><span class="pln">    </span><span class="roman"><span class="com">; *1*</span></span><span class="pln">
+               </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">old-value
+                      </span><span class="opn">(</span><span class="pln">lookup-variable-value 
+                       var 
+                       env</span><span class="clo">)))</span><span class="pln">
+                 </span><span class="opn">(</span><span class="pln">set-variable-value!
+                  var 
+                  val 
+                  env</span><span class="clo">)</span><span class="pln">
+                 </span><span class="opn">(</span><span class="pln">succeed 
+                  </span><span class="lit">'ok</span><span class="pln">
+                  </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln">    </span><span class="roman"><span class="com">; *2*</span></span><span class="pln">
+                    </span><span class="opn">(</span><span class="pln">set-variable-value! 
+                     var
+                     old-value
+                     env</span><span class="clo">)</span><span class="pln">
+                    </span><span class="opn">(</span><span class="pln">fail2</span><span class="clo">)))))</span><span class="pln">
+               fail</span><span class="clo">))))</span></pre></div>
+<a id="Procedure-applications"></a>
+<h5 class="subsubheading">Applicazioni di procedure</h5>
+<p>La procedura di esecuzione delle applicazioni non contiene nuove idee, a parte la complessità tecnica della gestione del continuations. Questa complessità si manifesta nel <code>analyze-application</code>, a causa della necessità di tenere traccia del successo e dell'insuccesso continuations mentre valutiamo gli operandi. Utilizziamo una procedura <code>get-args</code> per valutare la lista degli operandi, anziché un semplice <code>map</code> come nell'evaluatore ordinario.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-application exp</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">fproc </span><span class="opn">(</span><span class="pln">analyze </span><span class="opn">(</span><span class="pln">operator exp</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">aprocs </span><span class="opn">(</span><span class="pln">map analyze </span><span class="opn">(</span><span class="pln">operands exp</span><span class="clo">))))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">env succeed fail</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">fproc env
+             </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">proc fail2</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">get-args 
+                aprocs
+                env
+                </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">args fail3</span><span class="clo">)</span><span class="pln">
+                  </span><span class="opn">(</span><span class="pln">execute-application
+                   proc args succeed fail3</span><span class="clo">))</span><span class="pln">
+                fail2</span><span class="clo">))</span><span class="pln">
+             fail</span><span class="clo">))))</span></pre></div>
+<p>In <code>get-args</code>, notate come <code>cdr</code>-ing down the list of <code>aproc</code> execution procedures and <code>cons</code>ing up the resulting list of <code>args</code> sia realizzato chiamando ogni <code>aproc</code> nella lista con un successo continuation che chiama ricorsivamente <code>get-args</code>. Ognuna di queste chiamate ricorsive a <code>get-args</code> ha un successo continuation il cui valore è il <code>cons</code> dell'argomento appena ottenuto sulla lista degli argomenti accumulati:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">get-args aprocs env succeed fail</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? aprocs</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">succeed </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)</span><span class="pln"> fail</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">((</span><span class="kwd">car</span><span class="pln"> aprocs</span><span class="clo">)</span><span class="pln"> 
+       env
+       </span><span class="com">;; </span><span class="roman"><span class="com">success continuation for this </span><code><span class="com">aproc</span></code></span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">arg fail2</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">get-args 
+          </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> aprocs</span><span class="clo">)</span><span class="pln">
+          env
+          </span><span class="com">;; </span><span class="roman"><span class="com">success continuation for</span></span><span class="pln">
+          </span><span class="com">;; </span><span class="roman"><span class="com">recursive call to </span><code><span class="com">get-args</span></code></span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">args fail3</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">(</span><span class="pln">succeed </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> arg args</span><span class="clo">)</span><span class="pln">
+                     fail3</span><span class="clo">))</span><span class="pln">
+          fail2</span><span class="clo">))</span><span class="pln">
+       fail</span><span class="clo">)))</span></pre></div>
+<p>La vera applicazione della procedura, eseguita da <code>execute-application</code>, viene realizzata allo stesso modo del valutatore ordinario, a parte la necessità di gestire il continuations.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">execute-application 
+         proc args succeed fail</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">primitive-procedure? proc</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">succeed 
+          </span><span class="opn">(</span><span class="pln">apply-primitive-procedure 
+           proc args</span><span class="clo">)</span><span class="pln">
+          fail</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">compound-procedure? proc</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">((</span><span class="pln">procedure-body proc</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">extend-environment 
+           </span><span class="opn">(</span><span class="pln">procedure-parameters proc</span><span class="clo">)</span><span class="pln">
+           args
+           </span><span class="opn">(</span><span class="pln">procedure-environment proc</span><span class="clo">))</span><span class="pln">
+          succeed
+          fail</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown procedure type: 
+                      EXECUTE-APPLICATION"</span><span class="pln">
+                     proc</span><span class="clo">))))</span></pre></div>
+<a id="Evaluating-amb-expressions"></a>
+<h5 class="subsubheading">Valutare le espressioni <code>amb</code></h5>
+<p>La forma speciale <code>amb</code> è l'elemento chiave del linguaggio non deterministico. Qui si vede l'essenza del processo di interpretazione e la ragione per cui si deve tenere traccia del continuations. La procedura di esecuzione per <code>amb</code> definisce un ciclo <code>try-next</code> che percorre le procedure di esecuzione per tutti i possibili valori dell'espressione <code>amb</code>. Ogni procedura di esecuzione viene chiamata con una continuazione di fallimento continuation che provocherà l'esecuzione della successiva. Quando non ci sono più alternative da provare, l'intera espressione <code>amb</code> fallisce.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-amb exp</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">cprocs
+         </span><span class="opn">(</span><span class="pln">map analyze </span><span class="opn">(</span><span class="pln">amb-choices exp</span><span class="clo">))))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">env succeed fail</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">try-next choices</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? choices</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">(</span><span class="pln">fail</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">((</span><span class="kwd">car</span><span class="pln"> choices</span><span class="clo">)</span><span class="pln"> 
+             env
+             succeed
+             </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">try-next </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> choices</span><span class="clo">))))))</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">try-next cprocs</span><span class="clo">))))</span></pre></div>
+<a id="Driver-loop-1"></a>
+<h5 class="subsubheading">Driver loop</h5>
+<p>Il driver loop per il valutatore <code>amb</code> è complesso a causa del meccanismo che consente all'utente di riprovare nella valutazione di un'espressione. Il driver utilizza una procedura chiamata <code>internal-loop</code>, che prende come argomento una procedura <code>try-again</code>. L'intento è che l'esecuzione di <code>try-again</code> proceda all'alternativa successiva non provata nella valutazione non deterministica. <code>Internal-loop</code> o invoca <code>try-again</code> in risposta alla digitazione da parte dell'utente di <code>try-again</code> al driver loop, oppure inizia una nuova valutazione chiamando <code>ambeval</code>.
+</p>
+<p>L'errore continuation per questa chiamata a <code>ambeval</code> informa l'utente che non ci sono più valori e richiama la driver loop.
+</p>
+<p>Il successo continuation per la chiamata a <code>ambeval</code> è più sottile. Stampiamo il valore ottenuto e poi invochiamo nuovamente il ciclo interno con una procedura <code>try-again</code> che sarà in grado di provare la prossima alternativa. Questa procedura <code>next-alternative</code> è il secondo argomento passato al successo continuation. Normalmente, pensiamo a questo secondo argomento come a un fallimento continuation da utilizzare se l'attuale ramo di valutazione fallisce successivamente. In questo caso, tuttavia, abbiamo completato una valutazione con successo, quindi possiamo invocare il ramo alternativo "fallimento" per cercare ulteriori valutazioni con successo.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> input-prompt  </span><span class="str">";;; Amb-Eval input:"</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> output-prompt </span><span class="str">";;; Amb-Eval value:"</span><span class="clo">)</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">driver-loop</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">internal-loop try-again</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">prompt-for-input input-prompt</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">input </span><span class="opn">(</span><span class="pln">read</span><span class="clo">)))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> input </span><span class="lit">'try-again</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">try-again</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln">
+            </span><span class="opn">(</span><span class="pln">newline</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">(</span><span class="pln">display 
+             </span><span class="str">";;; Starting a new problem "</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">(</span><span class="pln">ambeval 
+             input
+             the-global-environment
+             </span><span class="roman"><span class="com">;; </span><code><span class="com">ambeval</span></code><span class="com"> success</span></span><span class="pln">
+             </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">val next-alternative</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">announce-output 
+                output-prompt</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">user-print val</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">internal-loop 
+                next-alternative</span><span class="clo">))</span><span class="pln">
+             </span><span class="roman"><span class="com">;; </span><code><span class="com">ambeval</span></code><span class="com"> failure</span></span><span class="pln">
+             </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">announce-output
+                </span><span class="str">";;; There are no 
+                 more values of"</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">user-print input</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">driver-loop</span><span class="clo">)))))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">internal-loop
+   </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln">
+     </span><span class="opn">(</span><span class="pln">newline</span><span class="clo">)</span><span class="pln">
+     </span><span class="opn">(</span><span class="pln">display 
+      </span><span class="str">";;; There is no current problem"</span><span class="clo">)</span><span class="pln">
+     </span><span class="opn">(</span><span class="pln">driver-loop</span><span class="clo">))))</span></pre></div>
+<p>La chiamata iniziale a <code>internal-loop</code> utilizza una procedura <code>try-again</code> che segnala che non c'è un problema corrente e riavvia driver loop. Questo è il comportamento che si verificherà se l'utente digita <code>try-again</code> quando non c'è una valutazione in corso.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-4_002e50"></a>Esercizio 4.50:</strong> Implementa una nuova forma speciale <code>ramb</code> simile a <code>amb</code>, ma che cerca le alternative in ordine casuale, anziché da sinistra a destra. Mostra come questo possa aiutare a risolvere il problema di Alyssa in <a href="#Exercise-4_002e49">Esercizio 4.49</a>.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e51"></a>Esercizio 4.51:</strong> Implementa un nuovo tipo di assegnazione chiamato <code>permanent-set!</code> che non viene annullato in caso di fallimento. Ad esempio, possiamo scegliere due elementi distinti da una lista e contare il numero di tentativi necessari per effettuare una scelta corretta come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> count </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">x </span><span class="opn">(</span><span class="pln">an-element-of </span><span class="lit">'</span><span class="opn">(</span><span class="pln">a b c</span><span class="clo">)))</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">y </span><span class="opn">(</span><span class="pln">an-element-of </span><span class="lit">'</span><span class="opn">(</span><span class="pln">a b c</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">permanent-set! count </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> count </span><span class="lit">1</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">require </span><span class="opn">(</span><span class="pln">not </span><span class="opn">(</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> x y</span><span class="clo">)))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">list x y count</span><span class="clo">))</span><span class="pln">
+
+</span><i><span class="com">;;; Starting a new problem</span></i><span class="pln">
+</span><i><span class="com">;;; Amb-Eval value:</span></i><span class="pln">
+</span><i><span class="opn">(</span><span class="pln">a b </span><span class="lit">2</span><span class="clo">)</span></i><span class="pln">
+
+</span><i><span class="com">;;; Amb-Eval input:</span></i><span class="pln">
+try-again
+
+</span><i><span class="com">;;; Amb-Eval value:</span></i><span class="pln">
+</span><i><span class="opn">(</span><span class="pln">a c </span><span class="lit">3</span><span class="clo">)</span></i>
+</pre></div>
+<p>Quali valori sarebbero stati visualizzati se avessimo utilizzato <code>set!</code> invece di <code>permanent-set!</code>?
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e52"></a>Esercizio 4.52:</strong> Implementa una nuova struttura chiamata <code>if-fail</code> che consente all'utente di catturare il fallimento di un'espressione. <code>If-fail</code> accetta due espressioni. Valuta la prima espressione come di consueto e restituisce come di consueto se la valutazione riesce. Se la valutazione fallisce, tuttavia, viene restituito il valore della seconda espressione, come nell'esempio seguente:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><i><span class="com">;;; Amb-Eval input:</span></i><span class="pln">
+</span><span class="opn">(</span><span class="pln">if-fail 
+ </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">x </span><span class="opn">(</span><span class="pln">an-element-of </span><span class="lit">'</span><span class="opn">(</span><span class="lit">1</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">5</span><span class="clo">))))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">require </span><span class="opn">(</span><span class="pln">even? x</span><span class="clo">))</span><span class="pln">
+   x</span><span class="clo">)</span><span class="pln">
+ </span><span class="lit">'all-odd</span><span class="clo">)</span><span class="pln">
+
+</span><i><span class="com">;;; Starting a new problem</span></i><span class="pln">
+</span><i><span class="com">;;; Amb-Eval value:</span></i><span class="pln">
+</span><i><span class="pln">all-odd</span></i><span class="pln">
+
+</span><i><span class="com">;;; Amb-Eval input:</span></i><span class="pln">
+</span><span class="opn">(</span><span class="pln">if-fail
+ </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">x </span><span class="opn">(</span><span class="pln">an-element-of </span><span class="lit">'</span><span class="opn">(</span><span class="lit">1</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> </span><span class="lit">8</span><span class="clo">))))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">require </span><span class="opn">(</span><span class="pln">even? x</span><span class="clo">))</span><span class="pln">
+   x</span><span class="clo">)</span><span class="pln">
+ </span><span class="lit">'all-odd</span><span class="clo">)</span><span class="pln">
+
+</span><i><span class="com">;;; Starting a new problem</span></i><span class="pln">
+</span><i><span class="com">;;; Amb-Eval value:</span></i><span class="pln">
+</span><i><span class="lit">8</span></i>
+</pre></div>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e53"></a>Esercizio 4.53:</strong> Con <code>permanent-set!</code> come descritto nell'<a href="#Exercise-4_002e51">Esercizio 4.51</a> e <code>if-fail</code> come nell'<a href="#Exercise-4_002e52">Esercizio 4.52</a>, quale sarà il risultato della valutazione
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">pairs </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">if-fail 
+   </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">p </span><span class="opn">(</span><span class="pln">prime-sum-pair 
+             </span><span class="lit">'</span><span class="opn">(</span><span class="lit">1</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> </span><span class="lit">8</span><span class="clo">)</span><span class="pln"> 
+             </span><span class="lit">'</span><span class="opn">(</span><span class="lit">20</span><span class="pln"> </span><span class="lit">35</span><span class="pln"> </span><span class="lit">110</span><span class="clo">))))</span><span class="pln">
+     </span><span class="opn">(</span><span class="pln">permanent-set! pairs 
+                     </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> p pairs</span><span class="clo">))</span><span class="pln">
+     </span><span class="opn">(</span><span class="pln">amb</span><span class="clo">))</span><span class="pln">
+   pairs</span><span class="clo">))</span></pre></div>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e54"></a>Esercizio 4.54:</strong> Se non avessimo capito che <code>require</code> poteva essere implementato come una procedura ordinaria che utilizza <code>amb</code>, da definire dall'utente come parte di un programma non deterministico, l'avremmo dovuto implementare come una forma speciale. Ciò avrebbe richiesto procedure di sintassi
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">require? exp</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pln">tagged-list? exp </span><span class="lit">'require</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">require-predicate exp</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> exp</span><span class="clo">))</span></pre></div>
+<p>e una nuova clausola nel dispatch in <code>analyze</code>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">((</span><span class="pln">require? exp</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-require exp</span><span class="clo">))</span></pre></div>
+<p>come anche la procedura <code>analyze-require</code> che gestisce le espressioni <code>require</code>. Completa la seguente definizione di <code>analyze-require</code>.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-require exp</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">pproc </span><span class="opn">(</span><span class="pln">analyze 
+                </span><span class="opn">(</span><span class="pln">require-predicate exp</span><span class="clo">))))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">env succeed fail</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">pproc env
+             </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">pred-value fail2</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> ⟨</span><span class="pun">??</span><span class="pln">⟩
+                   ⟨</span><span class="pun">??</span><span class="pln">⟩
+                   </span><span class="opn">(</span><span class="pln">succeed </span><span class="lit">'ok</span><span class="pln"> fail2</span><span class="clo">)))</span><span class="pln">
+             fail</span><span class="clo">))))</span></pre></div>
+</blockquote>
+<div class="footnote">
+<h4 class="footnotes-heading">Note a piè di pagina</h4>
+<div id="FOOT246"><p><a class="footnote_backlink" href="#DOCF246"><sup>246</sup></a> Supponiamo di aver definito precedentemente una procedura <code>prime?</code> che verifica se i numeri sono primi. Anche con <code>prime?</code> definito, la procedura <code>prime-sum-pair</code> può sembrare sospettosamente simile al non utile tentativo di “pseudo-Lisp” di definire la funzione radice quadrata, che abbiamo descritto all’inizio di <a href="1_002e1.html#g_t1_002e1_002e7">1.1.7</a>. In realtà, una procedura di radice quadrata di questo tipo può essere formulata come un programma non deterministico. Incorporando un meccanismo di ricerca nel valutatore, stiamo erodendo la distinzione tra descrizioni puramente dichiarative e specifiche imperative su come calcolare le risposte. Andremo ancora più in là in questa direzione in <a href="4_002e4.html#g_t4_002e4">4.4</a>.</p>
+</div>
+<div id="FOOT247"><p><a class="footnote_backlink" href="#DOCF247"><sup>247</sup></a> L'idea di <code>amb</code> per la programmazione nondeterministica fu descritta per la prima volta nel 1961 da John McCarthy (vedi <a href="References.html#McCarthy-1963">McCarthy 1963</a>).</p>
+</div>
+<div id="FOOT248"><p><a class="footnote_backlink" href="#DOCF248"><sup>248</sup></a> In realtà, la distinzione tra il ritorno di una sola scelta in modo non deterministico e il ritorno di tutte le scelte dipende in parte dal nostro punto di vista. Dal punto di vista del codice che utilizza il valore, la scelta non deterministica restituisce un solo valore. Dal punto di vista del programmatore che progetta il codice, la scelta non deterministica potenzialmente restituisce tutti i possibili valori, e il calcolo si dirama in modo che ogni valore venga esaminato separatamente.</p>
+</div>
+<div id="FOOT249"><p><a class="footnote_backlink" href="#DOCF249"><sup>249</sup></a> Si potrebbe obiettare che questo è un meccanismo disperatamente inefficiente. Potrebbero essere necessari milioni di processori per risolvere un problema facilmente espresso in questo modo, e la maggior parte del tempo la maggior parte di questi processori sarebbe inutilizzata. Questa obiezione deve essere presa nel contesto della storia. La memoria era considerata una risorsa costosa. Nel 1964 un megabyte di <abbr>RAM</abbr> costava circa 400.000 dollari. Oggi ogni computer personale ha molti megabyte di <abbr>RAM</abbr>, e la maggior parte del tempo la maggior parte di tale <abbr>RAM</abbr> è inutilizzata. È difficile sopravvalutare il basso costo dell'elettronica prodotta in massa.</p>
+</div>
+<div id="FOOT250"><p><a class="footnote_backlink" href="#DOCF250"><sup>250</sup></a> <a id="Footnote-250"></a>Automagically: “Automaticamente, ma in un modo che, per qualche motivo (tipicamente perché è troppo complicato, o troppo brutto, o forse anche troppo banale), chi parla non si sente di spiegare.” (<a href="References.html#Steele-et-al_002e-1983">Steele et al. 1983</a>, <a href="References.html#Raymond-1993">Raymond 1993</a>)</p>
+</div>
+<div id="FOOT251"><p><a class="footnote_backlink" href="#DOCF251"><sup>251</sup></a> L'integrazione di strategie di ricerca automatica nei linguaggi di programmazione ha una lunga e travagliata storia. Le prime proposte secondo cui gli algoritmi non deterministici potrebbero essere codificati in modo elegante in un linguaggio di programmazione con ricerca e backtracking automatico provengono da Robert <a href="References.html#Floyd-_00281967_0029">Floyd (1967)</a>. Carl <a href="References.html#Hewitt-_00281969_0029">Hewitt (1969)</a> inventò un linguaggio di programmazione chiamato Planner che supportava esplicitamente il backtracking cronologico automatico, fornendo una strategia di ricerca in profondità integrata. <a href="References.html#Sussman-et-al_002e-_00281971_0029">Sussman et al. (1971)</a> implementarono un sottoinsieme di questo linguaggio, chiamato MicroPlanner, che fu utilizzato per supportare il lavoro nella risoluzione di problemi e nella pianificazione robotica. Idee simili, derivanti dalla logica e dalla dimostrazione di teoremi, portarono alla nascita a Edimburgo e a Marsiglia dell'elegante linguaggio Prolog (che discuteremo in <a href="4_002e4.html#g_t4_002e4">4.4</a>). Dopo sufficienti frustrazioni con la ricerca automatica, <a href="References.html#McDermott-and-Sussman-_00281972_0029">McDermott and Sussman (1972)</a> svilupparono un linguaggio chiamato Conniver, che includeva meccanismi per porre la strategia di ricerca sotto il controllo del programmatore. Ciò si rivelò però ingombrante e <a href="References.html#Sussman-and-Stallman-1975">Sussman and Stallman 1975</a> trovarono un approccio più gestibile mentre indagavano metodi di analisi simbolica per circuiti elettrici. Svilupparono un backtracking scheme non cronologico basato sul rintracciare le dipendenze logiche che collegano i fatti, una tecnica che è diventata nota come <em><a id="index-dependency_002ddirected-backtracking"></a>direzione per dipendenze backtracking</em>. Sebbene il loro metodo fosse complesso, produceva programmi ragionevolmente efficienti perché eseguiva poche ricerche ridondanti. <a href="References.html#Doyle-_00281979_0029">Doyle (1979)</a> e <a href="References.html#McAllester-_00281978_003b-1980_0029">McAllester (1978; 1980)</a> generalizzarono e chiarirono i metodi di Stallman e Sussman, sviluppando un nuovo paradigma per formulare la ricerca che ora viene chiamato <em><a id="index-truth-maintenance"></a>manutenzione della verità</em>. Tutti i moderni sistemi di risoluzione dei problemi utilizzano una qualche forma di sistema di manutenzione della verità come substrato. Vedi <a href="References.html#Forbus-and-deKleer-1993">Forbus and deKleer 1993</a> per una discussione su modi eleganti per costruire sistemi di manutenzione della verità e applicazioni che utilizzano la manutenzione della verità. <a href="References.html#Zabih-et-al_002e-1987">Zabih et al. 1987</a> descrive un'estensione non deterministica di Scheme basata su <code>amb</code>; è simile all'interprete descritto in questa sezione, ma più sofisticato, perché utilizza il backtracking per dipendenze invece del backtracking cronologico. <a href="References.html#Winston-1992">Winston 1992</a> fornisce un'introduzione a entrambi i tipi di backtracking.</p>
+</div>
+<div id="FOOT252"><p><a class="footnote_backlink" href="#DOCF252"><sup>252</sup></a> Il nostro programma utilizza la seguente procedura per determinare se gli elementi di una lista sono distinti:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">distinct? items</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">null? items</span><span class="clo">)</span><span class="pln"> true</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">null? </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> items</span><span class="clo">))</span><span class="pln"> true</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">member </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> items</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> items</span><span class="clo">))</span><span class="pln"> false</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="pln">distinct? </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> items</span><span class="clo">)))))</span></pre></div>
+<p><code>Member</code> è simile a <code>memq</code>, ma usa <code>equal?</code> invece di <code>eq?</code> per verificare l'uguaglianza.</p>
+</div>
+<div id="FOOT253"><p><a class="footnote_backlink" href="#DOCF253"><sup>253</sup></a> Questo è tratto da un opuscolo intitolato “Problematical Recreations”, pubblicato negli anni '60 da Litton Industries, dove viene attribuito al <cite>Kansas State Engineer</cite>.</p>
+</div>
+<div id="FOOT254"><p><a class="footnote_backlink" href="#DOCF254"><sup>254</sup></a> Qui utilizziamo la convenzione che il primo elemento di ogni lista designa la parte del discorso per il resto delle parole nella lista.</p>
+</div>
+<div id="FOOT255"><p><a class="footnote_backlink" href="#DOCF255"><sup>255</sup></a> Osserva che <code>parse-word</code> usa <code>set!</code> per modificare la lista di input non analizzata. Per far funzionare questo, il nostro <code>amb</code> valutatore deve annullare gli effetti delle operazioni <code>set!</code> quando esegue il backtracking.</p>
+</div>
+<div id="FOOT256"><p><a class="footnote_backlink" href="#DOCF256"><sup>256</sup></a> Osserva che questa definizione è ricorsiva: un verbo può essere seguito da un numero arbitrario di frasi preposizionali.</p>
+</div>
+<div id="FOOT257"><p><a class="footnote_backlink" href="#DOCF257"><sup>257</sup></a> Questo tipo di grammatica può diventare arbitrariamente complessa, ma è solo un giocattolo per quanto riguarda la comprensione reale del linguaggio. La comprensione reale del linguaggio naturale da parte di un computer richiede una complessa combinazione di analisi sintattica e interpretazione del significato. D'altra parte, anche i parser giocattolo possono essere utili per supportare linguaggi di comando flessibili per programmi come i sistemi di recupero dell'informazione. <a href="References.html#Winston-1992">Winston 1992</a> discute gli approcci computazionali alla comprensione reale del linguaggio e anche le applicazioni di grammatiche semplici a linguaggi di comando.</p>
+</div>
+<div id="FOOT258"><p><a class="footnote_backlink" href="#DOCF258"><sup>258</sup></a> Anche se l'idea di Alyssa funziona perfettamente (ed è sorprendentemente semplice), le frasi che genera sono un po' noiose: non campionano in modo molto interessante le possibili frasi di questo linguaggio. In realtà, la grammatica è altamente ricorsiva in molti punti, e la tecnica di Alyssa “cade” in una di queste ricorsioni e si blocca. Per risolvere questo problema, vedi <a href="#Exercise-4_002e50">Esercizio 4.50</a>.</p>
+</div>
+<div id="FOOT259"><p><a class="footnote_backlink" href="#DOCF259"><sup>259</sup></a> Abbiamo scelto di implementare il valutatore lento in <a href="4_002e2.html#g_t4_002e2">4.2</a> come modifica del valutatore metacircolare ordinario di <a href="4_002e1.html#g_t4_002e1_002e1">4.1.1</a>. Al contrario, baseremo il valutatore <code>amb</code> sul valutatore analizzante di <a href="4_002e1.html#g_t4_002e1_002e7">4.1.7</a>, perché le procedure di esecuzione in quel valutatore forniscono un quadro comodo per implementare backtracking.</p>
+</div>
+<div id="FOOT260"><p><a class="footnote_backlink" href="#DOCF260"><sup>260</sup></a> Supponiamo che il valutatore supporti <code>let</code> (vedi <a href="4_002e1.html#Exercise-4_002e22">Esercizio 4.22</a>), che abbiamo utilizzato nei nostri programmi non deterministici.</p>
+</div>
+<div id="FOOT261"><p><a class="footnote_backlink" href="#DOCF261"><sup>261</sup></a> Non ci siamo preoccupati di annullare le definizioni, poiché possiamo supporre che le definizioni interne siano state esaminate (<a href="4_002e1.html#g_t4_002e1_002e6">4.1.6</a>).</p>
+</div>
+</div>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="4_002e4.html#g_t4_002e4" rel="next">4.4</a>, Precedente: <a accesskey="p" href="4_002e2.html#g_t4_002e2" rel="prev">4.2</a>, Superiore: <a accesskey="u" href="#g_t4_002e3" rel="prev">4.3</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+</section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
+<footer class="sicp-ita-attribution" style="margin-top:2.5em;padding:1em 0;border-top:1px solid #ccc;font-size:0.85em;color:#444;text-align:center;"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>
+</html>

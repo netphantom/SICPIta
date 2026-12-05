@@ -1,0 +1,778 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it" xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<!-- Created by GNU Texinfo 5.1, http://www.gnu.org/software/texinfo/ -->
+<head>
+<title>Structure and Interpretation of Computer Programs, 2e: 3.4</title>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 3.4" name="description"/>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 3.4" name="keywords"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="texi2any" name="Generator"/>
+<meta charset="utf-8"/>
+<link href="index.html#Top" rel="start" title="In alto"/>
+<link href="Term-Index.html#Term-Index" rel="index" title="Indice dei termini"/>
+<link href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti"/>
+<link href="Chapter-3.html#Chapter-3" rel="prev" title="Capitolo 3"/>
+<link href="3_002e5.html#g_t3_002e5" rel="next" title="3.5"/>
+<link href="3_002e3.html#g_t3_002e3_002e5" rel="prev" title="3.3.5"/>
+<link href="../assets/style.css" rel="stylesheet" type="text/css"/>
+<link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
+<script src="../assets/jquery.min.js" type="text/javascript"></script>
+<script src="../assets/footnotes.js" type="text/javascript"></script>
+<script src="../assets/browsertest.js" type="text/javascript"></script>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<body>
+<section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t3_002e4"></a>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="3_002e5.html#g_t3_002e5" rel="next">3.5</a>, Precedente: <a accesskey="p" href="3_002e3.html#g_t3_002e3" rel="prev">3.3</a>, In alto: <a accesskey="u" href="Chapter-3.html#Chapter-3" rel="prev">Capitolo 3</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+<a id="Concurrency_003a-Time-Is-of-the-Essence"></a>
+<h3 class="section"><span class="secnum">3.4</span><span class="sectitle">Concorrenza: il tempo è fondamentale</span></h3>
+<p>Abbiamo visto il potere degli oggetti computazionali con stato locale come strumenti per la modellazione. Tuttavia, come ha avvertito <a href="3_002e1.html#g_t3_002e1_002e3">3.1.3</a>, questo potere comporta un prezzo: la perdita della trasparenza referenziale, dando origine a un intrico di questioni su identità e mutamento, e la necessità di abbandonare il modello di sostituzione della valutazione a favore del più intricato modello d'ambiente.
+</p>
+<p>Il problema centrale che si cela sotto la complessità di stato, identità e cambiamento è che, introducendo l'assegnazione, siamo costretti a introdurre il <em><a id="index-time"></a>tempo</em> nei nostri modelli computazionali. Prima di introdurre l'assegnazione, tutti i nostri programmi erano senza tempo, nel senso che ogni espressione che ha un valore ha sempre lo stesso valore. In contrasto, ricorda l'esempio di modellazione dei prelievi da un conto bancario e del ritorno del saldo risultante, introdotto all'inizio di <a href="3_002e1.html#g_t3_002e1_002e1">3.1.1</a>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">withdraw </span><span class="lit">25</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">75</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">withdraw </span><span class="lit">25</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">50</span></i>
+</pre></div>
+<p>Qui successive valutazioni della stessa espressione restituiscono valori diversi. Questo comportamento deriva dal fatto che l'esecuzione delle dichiarazioni di assegnazione (in questo caso, le assegnazioni alla variabile <code>balance</code>) determina <em><a id="index-moments-in-time"></a>momenti nel tempo</em>. Il risultato della valutazione di un'espressione dipende non solo dall'espressione stessa, ma anche dal fatto che la valutazione avvenga prima o dopo questi momenti. La costruzione di modelli in termini di oggetti computazionali con stato locale ci obbliga a confrontarci con il tempo come concetto essenziale nella programmazione.
+</p>
+<p>Possiamo andare oltre nella strutturazione di modelli computazionali per adattarli alla nostra percezione del mondo fisico. Gli oggetti nel mondo non cambiano uno alla volta in sequenza. Al contrario, li percepiamo come agiscono <em><a id="index-concurrently"></a>concurrently</em>—tutto insieme. Pertanto, è spesso naturale modellare i sistemi come raccolte di processi computazionali che si eseguono contemporaneamente. Proprio come possiamo rendere i nostri programmi modulari organizzando i modelli in termini di oggetti con uno stato locale separato, è spesso appropriato dividere i modelli computazionali in parti che evolvono separatamente e contemporaneamente. Anche se i programmi devono essere eseguiti su un computer sequenziale, la pratica di scrivere programmi come se dovessero essere eseguiti contemporaneamente costringe il programmatore a evitare vincoli di temporizzazione non essenziali e rende quindi i programmi più modulari.
+</p>
+<p>Oltre a rendere i programmi più modulari, il calcolo concorrente può offrire un vantaggio di velocità rispetto al calcolo sequenziale. I computer sequenziali eseguono solo un'operazione alla volta, quindi il tempo necessario per eseguire un compito è proporzionale al numero totale di operazioni effettuate. <a class="footnote_link" href="#FOOT162" id="DOCF162"><sup>162</sup></a> Tuttavia, se è possibile decomporre un problema in parti relativamente indipendenti che devono comunicare solo raramente, potrebbe essere possibile assegnare le parti a processori di calcolo separati, producendo un vantaggio di velocità proporzionale al numero di processori disponibili.
+</p>
+<p>Sfortunatamente, le complessità introdotte dall'assegnazione diventano ancora più problematiche in presenza di concorrenza. Il fatto dell'esecuzione concorrente, sia perché il mondo opera in parallelo o perché i nostri computer lo fanno, comporta una complessità aggiuntiva nella nostra comprensione del tempo.
+</p>
+<a id="g_t3_002e4_002e1"></a>
+<a id="The-Nature-of-Time-in-Concurrent-Systems"></a>
+<h4 class="subsection"><span class="secnum">3.4.1</span><span class="sectitle">La natura del tempo nei sistemi concorrenti</span></h4>
+<p>A prima vista, il tempo sembra semplice. È un ordine imposto sugli eventi.<a class="footnote_link" href="#FOOT163" id="DOCF163"><sup>163</sup></a> Per qualsiasi evento <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>A</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>B</mi>
+</math>, o <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>A</mi>
+</math> avviene prima di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>B</mi>
+</math>, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>A</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>B</mi>
+</math> sono simultanei, o <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>A</mi>
+</math> avviene dopo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>B</mi>
+</math>. Ad esempio, tornando all'esempio del conto bancario, supponiamo che Peter prelevi $10 e Paul prelevi $25 da un conto comune che inizialmente contiene $100, lasciando $65 nel conto. A seconda dell'ordine dei due prelievi, la sequenza dei saldi nel conto è o $100 <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mo stretchy="false">→<!-- → --></mo>
+</math> $90 <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mo stretchy="false">→<!-- → --></mo>
+</math> $65 o $100 <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mo stretchy="false">→<!-- → --></mo>
+</math> $75 <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mo stretchy="false">→<!-- → --></mo>
+</math> $65. In un'implementazione informatica del sistema bancario, questa sequenza mutevole di saldi potrebbe essere modellata mediante assegnazioni successive a una variabile <code>balance</code>.
+</p>
+<p>In situazioni complesse, tuttavia, tale punto di vista può essere problematico. Supponiamo che Peter e Paul, e altre persone oltre a loro, accedano allo stesso conto bancario attraverso una rete di sportelli bancari distribuiti in tutto il mondo. La sequenza effettiva dei saldi nel conto dipenderà in modo critico dal tempismo dettagliato degli accessi e dai dettagli della comunicazione tra le macchine.
+</p>
+<p>Questa indeterminatezza nell'ordine degli eventi può porre seri problemi nella progettazione di sistemi concorrenti. Ad esempio, supponiamo che i prelievi effettuati da Peter e Paul siano implementati come due processi separati che condividono una variabile comune <code>balance</code>, ciascun processo specificato dalla procedura fornita in <a href="3_002e1.html#g_t3_002e1_002e1">3.1.1</a>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">withdraw amount</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;=</span><span class="pln"> balance amount</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> 
+        </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance 
+              </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+        balance</span><span class="clo">)</span><span class="pln">
+      </span><span class="str">"Insufficient funds"</span><span class="clo">))</span></pre></div>
+<p>Se i due processi operano indipendentemente, allora Peter potrebbe verificare il saldo e tentare di prelevare una somma legittima. Tuttavia, Paul potrebbe prelevare alcuni fondi tra il momento in cui Peter verifica il saldo e il momento in cui Peter completa il prelievo, invalidando così il test di Peter.
+</p>
+<p>Le cose possono essere ancora peggiori. Considera l'espressione
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> balance amount</span><span class="clo">))</span></pre></div>
+<p>Questa operazione viene eseguita come parte di ogni processo di prelievo e consiste in tre passaggi: (1) l'accesso al valore della variabile <code>balance</code>; (2) il calcolo del nuovo saldo; (3) l'impostazione di <code>balance</code> a questo nuovo valore. Se i prelievi di Peter e Paul eseguono questa istruzione contemporaneamente, i due prelievi potrebbero intrecciare l'ordine in cui accedono a <code>balance</code> e lo impostano al nuovo valore.
+</p>
+<p>Il diagramma temporale in <a href="#Figure-3_002e29">Figura 3.29</a> rappresenta un ordine di eventi in cui <code>balance</code> inizia a 100, Peter preleva 10, Paul preleva 25, eppure il valore finale di <code>balance</code> è 75. Come mostrato nel diagramma, la causa di questa anomalia è che l'assegnazione di Paul di 75 a <code>balance</code> è effettuata sulla base dell'assunzione che il valore di <code>balance</code> da decrementare sia 100. Questa assunzione, tuttavia, è diventata invalida quando Peter ha modificato <code>balance</code> a 90. Questo è un fallimento catastrofico per il sistema bancario, perché il totale delle somme di denaro nel sistema non è conservato. Prima delle transazioni, il totale delle somme di denaro era di $100. Dopo, Peter ha $10, Paul ha $25 e la banca ha $75.<a class="footnote_link" href="#FOOT164" id="DOCF164"><sup>164</sup></a>
+</p>
+<figure class="float">
+<a id="Figure-3_002e29"></a>
+<object data="../assets/Fig3.29b.std.svg" style="width: 60.18ex; height: 57.93ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 3.29:</strong> Diagramma di temporizzazione che mostra come l'intercalazione dell'ordine degli eventi in due prelievi bancari può portare a un saldo finale errato.</p>
+</figcaption>
+</figure>
+<p>Il fenomeno generale illustrato qui è che diversi processi possono condividere una variabile di stato comune. Ciò che rende la cosa complicata è che più di un processo può cercare di manipolare lo stato condiviso allo stesso tempo. Nel caso dell'esempio del conto bancario, durante ogni transazione, ogni cliente dovrebbe essere in grado di agire come se gli altri clienti non esistessero. Quando un cliente modifica il saldo in modo che dipenda dal saldo, deve essere in grado di assumere che, appena prima del momento del cambiamento, il saldo sia ancora quello che pensava fosse.
+</p>
+<a id="Correct-behavior-of-concurrent-programs"></a>
+<h5 class="subsubheading">Comportamento corretto dei programmi concorrenti</h5>
+<p>L'esempio sopra descritto è un esempio tipico dei bug sottili che possono insinuarsi nei programmi concorrenti. La radice di questa complessità risiede nelle assegnazioni a variabili condivise tra i diversi processi. Sappiamo già che dobbiamo essere precisi nella scrittura di programmi che utilizzano <code>set!</code>, perché i risultati di un calcolo dipendono dall'ordine in cui si verificano le assegnazioni.<a class="footnote_link" href="#FOOT165" id="DOCF165"><sup>165</sup></a> Con i processi concorrenti dobbiamo essere particolarmente precisi nelle assegnazioni, perché non siamo in grado di controllare l'ordine delle assegnazioni effettuate dai diversi processi. Se diverse modifiche di questo tipo possono essere effettuate contemporaneamente (come nel caso di due depositanti che accedono a un conto comune), dobbiamo trovare un modo per garantire che il nostro sistema si comporti correttamente. Ad esempio, nel caso dei prelievi da un conto bancario comune, dobbiamo garantire che il denaro sia conservato. Per far sì che i programmi concorrenti si comportino correttamente, potremmo dover imporre alcune restrizioni all'esecuzione concorrente.
+</p>
+<p>Una possibile restrizione sulla concorrenza prevederebbe che non possano verificarsi contemporaneamente due operazioni che modificano variabili di stato condivise. Questo è un requisito estremamente stringente. Per il banking distribuito, richiederebbe al progettista del sistema di garantire che solo una transazione alla volta possa procedere. Ciò sarebbe sia inefficiente che eccessivamente conservativo. La <a href="#Figure-3_002e30">figura 3.30</a> mostra Peter e Paul che condividono un conto bancario, dove Paul ha anche un conto privato. Il diagramma illustra due prelievi dal conto condiviso (uno da parte di Peter e uno da parte di Paul) e un deposito sul conto privato di Paul.<a class="footnote_link" href="#FOOT166" id="DOCF166"><sup>166</sup></a> I due prelievi dal conto condiviso non devono essere concorrenti (poiché entrambi accedono e aggiornano lo stesso conto), e il deposito e il prelievo di Paul non devono essere concorrenti (poiché entrambi accedono e aggiornano l'importo nel portafoglio di Paul). Ma non dovrebbe esserci alcun problema nel consentire al deposito di Paul sul suo conto privato di procedere concorrentemente con il prelievo di Peter dal conto condiviso.
+</p>
+<figure class="float">
+<a id="Figure-3_002e30"></a>
+<object data="../assets/Fig3.30c.std.svg" style="width: 67.52ex; height: 52.84ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 3.30:</strong> Depositi e prelievi contemporanei da un conto comune in Bank1 e da un conto privato in Bank2.</p>
+</figcaption>
+</figure>
+<p>Una restrizione meno stringente sulla concorrenza garantirebbe che un sistema concorrente produca lo stesso risultato come se i processi fossero stati eseguiti sequenzialmente in un certo ordine. Ci sono due aspetti importanti di questa richiesta. In primo luogo, non richiede che i processi siano effettivamente eseguiti sequenzialmente, ma solo che producano risultati che siano gli stessi <em>come se</em> fossero stati eseguiti sequenzialmente. Per l'esempio in <a href="#Figure-3_002e30">Figura 3.30</a>, il progettista del sistema di conti bancari può permettere che il deposito di Paul e il prelievo di Peter avvengano contemporaneamente, perché il risultato netto sarà lo stesso come se le due operazioni avessero avuto luogo sequenzialmente. In secondo luogo, un programma concorrente può produrre più di un risultato “corretto”, perché richiediamo solo che il risultato sia lo stesso per <em>un qualche</em> ordine sequenziale. Ad esempio, supponiamo che il conto condiviso di Peter e Paul inizialmente contenga 100 dollari, e che Peter depositi 40 dollari mentre Paul preleva contemporaneamente la metà del denaro nel conto. In questo caso, l'esecuzione sequenziale potrebbe portare il saldo del conto a 70 o 90 dollari (vedi <a href="#Exercise-3_002e38">Esercizio 3.38</a>).<a class="footnote_link" href="#FOOT167" id="DOCF167"><sup>167</sup></a>
+</p>
+<p>Esistono requisiti ancora più deboli per l'esecuzione corretta di programmi concorrenti. Un programma per simulare la diffusione (ad esempio, il flusso di calore in un oggetto) potrebbe consistere in un gran numero di processi, ciascuno dei quali rappresenta un piccolo volume di spazio, che aggiornano i loro valori in modo concorrente. Ogni processo modifica ripetutamente il suo valore nella media tra il proprio valore e i valori dei suoi vicini. Questo algoritmo converge alla risposta corretta indipendentemente dall'ordine in cui vengono eseguite le operazioni; non è necessaria alcuna restrizione sull'uso concorrente dei valori condivisi.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-3_002e38"></a>Esercizio 3.38:</strong> Supponiamo che Peter, Paul e Mary condividano un conto bancario comune che inizialmente contiene 100 dollari. Parallelamente, Peter deposita 10 dollari, Paul preleva 20 dollari e Mary preleva la metà del denaro nel conto, eseguendo i seguenti comandi:
+</p>
+<div class="example">
+<pre class="example">Peter: (set! balance (+ balance 10))
+Paul:  (set! balance (- balance 20))
+Mary:  (set! balance (- balance 
+                        (/ balance 2)))
+</pre></div>
+<ol>
+<li> Elencare tutti i possibili valori di <code>balance</code> dopo che queste tre transazioni sono state completate, supponendo che il sistema bancario imponga che i tre processi si eseguano sequenzialmente in un certo ordine.
+
+</li><li> Quali altri valori potrebbero essere prodotti se il sistema consente di intersecare i processi? Disegnate diagrammi di temporizzazione come quello in <a href="#Figure-3_002e29">Figura 3.29</a> per spiegare come questi valori possono verificarsi.
+
+</li></ol>
+</blockquote>
+<a id="g_t3_002e4_002e2"></a>
+<a id="Mechanisms-for-Controlling-Concurrency"></a>
+<h4 class="subsection"><span class="secnum">3.4.2</span><span class="sectitle">Meccanismi per il controllo della concorrenza</span></h4>
+<p>Abbiamo visto che la difficoltà nel gestire processi concorrenti risiede nella necessità di considerare l'interlacciamento dell'ordine degli eventi nei diversi processi. Ad esempio, supponiamo di avere due processi, uno con tre eventi ordinati <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>a</mi>
+<mo>,</mo>
+<mi>b</mi>
+<mo>,</mo>
+<mi>c</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> e uno con tre eventi ordinati <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo>,</mo>
+<mi>y</mi>
+<mo>,</mo>
+<mi>z</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. Se i due processi vengono eseguiti concorrentemente, senza restrizioni sull'interlacciamento dell'esecuzione, ci sono 20 ordini diversi possibili per gli eventi che sono coerenti con gli ordini individuali per i due processi:
+</p>
+<div class="example">
+<pre class="example">(a,b,c,x,y,z)  (a,x,b,y,c,z)  (x,a,b,c,y,z)  
+(x,a,y,z,b,c)  (a,b,x,c,y,z)  (a,x,b,y,z,c)  
+(x,a,b,y,c,z)  (x,y,a,b,c,z)  (a,b,x,y,c,z)  
+(a,x,y,b,c,z)  (x,a,b,y,z,c)  (x,y,a,b,z,c)
+(a,b,x,y,z,c)  (a,x,y,b,z,c)  (x,a,y,b,c,z)  
+(x,y,a,z,b,c)  (a,x,b,c,y,z)  (a,x,y,z,b,c)  
+(x,a,y,b,z,c)  (x,y,z,a,b,c)
+</pre></div>
+<p>Come programmatori che progettano questo sistema, dovremmo considerare gli effetti di ciascuna di queste 20 ordinazioni e verificare che ogni comportamento sia accettabile. Un approccio del genere diventa rapidamente ingestibile quando il numero di processi e di eventi aumenta.
+</p>
+<p>Un approccio più pratico alla progettazione di sistemi concorrenti consiste nello sviluppare meccanismi generali che ci permettano di limitare l'interlacciamento dei processi concorrenti in modo da essere certi che il comportamento del programma sia corretto. Molti meccanismi sono stati sviluppati per questo scopo. In questa sezione, descriviamo uno di essi, il <em><a id="index-serializer"></a>serializer</em>.
+</p>
+<a id="Serializing-access-to-shared-state"></a>
+<h5 class="subsubheading">Serializzazione dell'accesso allo stato condiviso</h5>
+<p>La serializzazione implementa l'idea seguente: i processi verranno eseguiti contemporaneamente, ma vi saranno determinate raccolte di procedure che non possono essere eseguite contemporaneamente. Più precisamente, la serializzazione crea insiemi distinti di procedure in modo che solo un'esecuzione di una procedura in ciascun insieme serializzato sia permessa in un dato momento. Se una procedura dell'insieme è in esecuzione, un processo che tenta di eseguire qualsiasi procedura nell'insieme sarà costretto ad attendere fino a che la prima esecuzione non sia terminata.
+</p>
+<p>Possiamo utilizzare la serializzazione per controllare l'accesso a variabili condivise. Ad esempio, se vogliamo aggiornare una variabile condivisa in base al valore precedente di quella variabile, inseriamo l'accesso al valore precedente della variabile e l'assegnazione del nuovo valore alla variabile nello stesso procedimento. Successivamente, assicuriamo che nessun altro procedimento che assegna alla variabile possa essere eseguito contemporaneamente a questo procedimento serializzando tutti questi procedimenti con lo stesso serializer. Ciò garantisce che il valore della variabile non possa essere modificato tra un accesso e l'assegnazione corrispondente.
+</p>
+<a id="Serializers-in-Scheme"></a>
+<h5 class="subsubheading">Serializers in Scheme</h5>
+<p>Per rendere più concreto il meccanismo sopra descritto, supponiamo di aver esteso Scheme per includere una procedura chiamata <code>parallel-execute</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">parallel-execute ⟨</span><var><span class="pln">p</span><span class="pun">₁</span></var><span class="pln">⟩ 
+                  ⟨</span><var><span class="pln">p</span><span class="pun">₂</span></var><span class="pln">⟩ 
+                  </span><span class="roman"><span class="pun">…</span></span><span class="pln"> 
+                  ⟨</span><var><span class="pln">p</span><span class="pun">ₖ</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>Ogni <code>⟨</code><var>p</var><code>⟩</code> deve essere una procedura senza argomenti. <code>Parallel-execute</code> crea un processo separato per ogni <code>⟨</code><var>p</var><code>⟩</code>, che applica <code>⟨</code><var>p</var><code>⟩</code> (senza argomenti). Questi processi vengono eseguiti tutti contemporaneamente.<a class="footnote_link" href="#FOOT168" id="DOCF168"><sup>168</sup></a>
+</p>
+<p>A titolo di esempio di come questo viene utilizzato, consideriamo
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> x </span><span class="lit">10</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">parallel-execute </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> x </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x x</span><span class="clo">)))</span><span class="pln">
+                  </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> x </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">1</span><span class="clo">))))</span></pre></div>
+<p>Questo crea due processi concorrenti—<math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>P</mi>
+<mn>1</mn>
+</msub>
+</math>, che imposta <code>x</code> a <code>x</code> volte <code>x</code>, e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>P</mi>
+<mn>2</mn>
+</msub>
+</math>, che incrementa <code>x</code>. Dopo la conclusione dell'esecuzione, <code>x</code> avrà uno dei cinque valori possibili, a seconda dell'interlacciamento degli eventi di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>P</mi>
+<mn>1</mn>
+</msub>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>P</mi>
+<mn>2</mn>
+</msub>
+</math>:
+</p>
+<div class="example">
+<pre class="example">101: <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>P</mi>
+    <mn>1</mn>
+  </msub>
+</math> sets <code>x</code> to 100 and then <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>P</mi>
+    <mn>2</mn>
+  </msub>
+</math> increments
+     <code>x</code> to 101.
+121: <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>P</mi>
+    <mn>2</mn>
+  </msub>
+</math> increments <code>x</code> to 11 and then <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>P</mi>
+    <mn>1</mn>
+  </msub>
+</math> sets
+     <code>x</code> to <code>x</code> times <code>x</code>.
+110: <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>P</mi>
+    <mn>2</mn>
+  </msub>
+</math> changes <code>x</code> from 10 to 11 between the 
+     two times that <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>P</mi>
+    <mn>1</mn>
+  </msub>
+</math> accesses the value of 
+     <code>x</code> during the evaluation of <code>(* x x)</code>.
+ 11: <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>P</mi>
+    <mn>2</mn>
+  </msub>
+</math> accesses <code>x</code>, then <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>P</mi>
+    <mn>1</mn>
+  </msub>
+</math> sets <code>x</code> to 100, 
+     then <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>P</mi>
+    <mn>2</mn>
+  </msub>
+</math> sets <code>x</code>.
+100: <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>P</mi>
+    <mn>1</mn>
+  </msub>
+</math> accesses <code>x</code> (twice), then <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>P</mi>
+    <mn>2</mn>
+  </msub>
+</math> sets
+     <code>x</code> to 11, then <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub>
+    <mi>P</mi>
+    <mn>1</mn>
+  </msub>
+</math> sets <code>x</code>.
+</pre></div>
+<p>Possiamo limitare la concorrenza utilizzando le procedure serializzate, create da <em><a id="index-serializers"></a>serializers</em>. Serializers sono costruite da <code>make-serializer</code>, la cui implementazione è fornita di seguito. Un serializer prende una procedura come argomento e restituisce una procedura serializzata che si comporta come la procedura originale. Tutte le chiamate a una determinata serializer restituiscono procedure serializzate nello stesso insieme.
+</p>
+<p>Così, in contrasto con l'esempio precedente, eseguendo
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> x </span><span class="lit">10</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> s </span><span class="opn">(</span><span class="pln">make-serializer</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">parallel-execute 
+ </span><span class="opn">(</span><span class="pln">s </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> x </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x x</span><span class="clo">))))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">s </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> x </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">1</span><span class="clo">)))))</span></pre></div>
+<p>può generare solo due valori possibili per <code>x</code>, 101 o 121. Le altre possibilità sono eliminate, perché l'esecuzione di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>P</mi>
+<mn>1</mn>
+</msub>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>P</mi>
+<mn>2</mn>
+</msub>
+</math> non può essere intercalata.
+</p>
+<p>Ecco una versione della procedura <code>make-account</code> di <a href="3_002e1.html#g_t3_002e1_002e1">3.1.1</a>, in cui i depositi e i prelievi sono stati serializzati:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-account balance</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">withdraw amount</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;=</span><span class="pln"> balance amount</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance 
+                     </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+               balance</span><span class="clo">)</span><span class="pln">
+        </span><span class="str">"Insufficient funds"</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">deposit amount</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+    balance</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">protected </span><span class="opn">(</span><span class="pln">make-serializer</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">dispatch m</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'withdraw</span><span class="clo">)</span><span class="pln"> 
+             </span><span class="opn">(</span><span class="pln">protected withdraw</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'deposit</span><span class="clo">)</span><span class="pln"> 
+             </span><span class="opn">(</span><span class="pln">protected deposit</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'balance</span><span class="clo">)</span><span class="pln"> 
+             balance</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown request: 
+                          MAKE-ACCOUNT"</span><span class="pln">
+                         m</span><span class="clo">))))</span><span class="pln">
+    dispatch</span><span class="clo">))</span></pre></div>
+<p>Con questa implementazione, due processi non possono prelevare o depositare su un unico conto contemporaneamente. Ciò elimina la fonte dell'errore illustrata nella <a href="#Figure-3_002e29">Figura 3.29</a>, in cui Peter modifica il saldo del conto tra il momento in cui Paul accede al saldo per calcolare il nuovo valore e quello in cui Paul effettua effettivamente l'assegnazione. D'altro canto, ogni conto ha il proprio serializer, in modo che depositi e prelievi per conti diversi possano procedere contemporaneamente.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-3_002e39"></a>Esercizio 3.39:</strong> Quali delle cinque possibilità nell'esecuzione parallela mostrata sopra rimangono se invece serializziamo l'esecuzione come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> x </span><span class="lit">10</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> s </span><span class="opn">(</span><span class="pln">make-serializer</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">parallel-execute 
+  </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> 
+    </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> x </span><span class="opn">((</span><span class="pln">s </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x x</span><span class="clo">))))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">s </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> x </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">1</span><span class="clo">)))))</span></pre></div>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-3_002e40"></a>Esercizio 3.40:</strong> Dai tutti i valori possibili di <code>x</code> che possono derivare dall'esecuzione
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> x </span><span class="lit">10</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">parallel-execute 
+ </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> x </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x x</span><span class="clo">)))</span><span class="pln">
+ </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> x </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x x x</span><span class="clo">))))</span></pre></div>
+<p>Quale di queste possibilità rimane se invece utilizziamo procedure serializzate:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> x </span><span class="lit">10</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> s </span><span class="opn">(</span><span class="pln">make-serializer</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">parallel-execute 
+ </span><span class="opn">(</span><span class="pln">s </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> x </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x x</span><span class="clo">))))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">s </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> x </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x x x</span><span class="clo">)))))</span></pre></div>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-3_002e41"></a>Esercizio 3.41:</strong> Ben Bitdiddle teme che sarebbe meglio implementare il conto bancario come segue (dove la riga commentata è stata modificata):
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-account balance</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">withdraw amount</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;=</span><span class="pln"> balance amount</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> 
+          </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance 
+                </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+          balance</span><span class="clo">)</span><span class="pln">
+        </span><span class="str">"Insufficient funds"</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">deposit amount</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+    balance</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">protected </span><span class="opn">(</span><span class="pln">make-serializer</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">dispatch m</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'withdraw</span><span class="clo">)</span><span class="pln"> 
+             </span><span class="opn">(</span><span class="pln">protected withdraw</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'deposit</span><span class="clo">)</span><span class="pln"> 
+             </span><span class="opn">(</span><span class="pln">protected deposit</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'balance</span><span class="clo">)</span><span class="pln">
+             </span><span class="opn">((</span><span class="pln">protected 
+                </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> 
+                  balance</span><span class="clo">))))</span><span class="pln"> </span><span class="roman"><span class="com">; serialized</span></span><span class="pln">
+            </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> 
+             </span><span class="opn">(</span><span class="err">error</span><span class="pln"> 
+              </span><span class="str">"Unknown request: 
+               MAKE-ACCOUNT"</span><span class="pln">
+              m</span><span class="clo">))))</span><span class="pln">
+    dispatch</span><span class="clo">))</span></pre></div>
+<p>perché l'accesso non serializzato al saldo del conto può comportare un comportamento anomalo. Sei d'accordo? Esiste qualche scenario che dimostri la preoccupazione di Ben?
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-3_002e42"></a>Esercizio 3.42:</strong> Ben Bitdiddle suggerisce che sia uno spreco di tempo creare una nuova procedura serializzata in risposta a ogni messaggio <code>withdraw</code> e <code>deposit</code>. Dice che <code>make-account</code> potrebbe essere modificato in modo che le chiamate a <code>protected</code> vengano effettuate all’esterno della procedura <code>dispatch</code>. Ciò significa che un conto restituisce la stessa procedura serializzata (creata nello stesso momento in cui è stato creato il conto) ogni volta che viene richiesta una procedura di prelievo.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-account balance</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">withdraw amount</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;=</span><span class="pln"> balance amount</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance 
+                     </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+               balance</span><span class="clo">)</span><span class="pln">
+        </span><span class="str">"Insufficient funds"</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">deposit amount</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+    balance</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">protected </span><span class="opn">(</span><span class="pln">make-serializer</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">protected-withdraw 
+           </span><span class="opn">(</span><span class="pln">protected withdraw</span><span class="clo">))</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">protected-deposit 
+           </span><span class="opn">(</span><span class="pln">protected deposit</span><span class="clo">)))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">dispatch m</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'withdraw</span><span class="clo">)</span><span class="pln"> 
+               protected-withdraw</span><span class="clo">)</span><span class="pln">
+              </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'deposit</span><span class="clo">)</span><span class="pln"> 
+               protected-deposit</span><span class="clo">)</span><span class="pln">
+              </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'balance</span><span class="clo">)</span><span class="pln"> 
+               balance</span><span class="clo">)</span><span class="pln">
+              </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> 
+               </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown request: 
+                       MAKE-ACCOUNT"</span><span class="pln">
+                      m</span><span class="clo">))))</span><span class="pln">
+      dispatch</span><span class="clo">)))</span></pre></div>
+<p>È una modifica sicura da fare? In particolare, c'è una differenza nel tipo di concorrenza consentita dalle due versioni di <code>make-account</code>?
+</p></blockquote>
+<a id="Complexity-of-using-multiple-shared-resources"></a>
+<h5 class="subsubheading">Complessità nell'utilizzo di numerose risorse condivise</h5>
+<p>Serializers forniscono una potente astrazione che aiuta a isolare le complessità dei programmi concorrenti, in modo da poterli affrontare con cura e (si spera) correttamente. Tuttavia, mentre l'uso di serializers è relativamente semplice quando c'è una sola risorsa condivisa (come un singolo conto bancario), la programmazione concorrente può essere insidiosamente difficile quando ci sono più risorse condivise.
+</p>
+<p>Per illustrare una delle difficoltà che possono sorgere, supponiamo di voler scambiare i saldi di due conti bancari. Accediamo a ciascun conto per trovare il saldo, calcoliamo la differenza tra i saldi, preleviamo questa differenza da un conto e la depositiamo nell'altro. Potremmo implementare questo processo come segue:<a class="footnote_link" href="#FOOT169" id="DOCF169"><sup>169</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">exchange account1 account2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">difference </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">account1 </span><span class="lit">'balance</span><span class="clo">)</span><span class="pln">
+                       </span><span class="opn">(</span><span class="pln">account2 </span><span class="lit">'balance</span><span class="clo">))))</span><span class="pln">
+    </span><span class="opn">((</span><span class="pln">account1 </span><span class="lit">'withdraw</span><span class="clo">)</span><span class="pln"> difference</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">((</span><span class="pln">account2 </span><span class="lit">'deposit</span><span class="clo">)</span><span class="pln"> difference</span><span class="clo">)))</span></pre></div>
+<p>Questa procedura funziona bene quando solo un singolo processo sta cercando di effettuare lo scambio. Supponiamo, però, che Peter e Paul abbiano entrambi accesso a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mn>1</mn>
+</mrow>
+</math>, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mn>2</mn>
+</mrow>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mn>3</mn>
+</mrow>
+</math>, e che Peter effettui lo scambio di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mn>1</mn>
+</mrow>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mn>2</mn>
+</mrow>
+</math> mentre Paul contemporaneamente effettua lo scambio di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mn>1</mn>
+</mrow>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mn>3</mn>
+</mrow>
+</math>. Anche con i depositi e i prelievi di conti serializzati per singoli conti (come nella procedura <code>make-account</code> mostrata sopra in questa sezione), <code>exchange</code> può ancora generare risultati errati. Ad esempio, Peter potrebbe calcolare la differenza tra i saldi di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mn>1</mn>
+</mrow>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mn>2</mn>
+</mrow>
+</math>, ma poi Paul potrebbe modificare il saldo di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mn>1</mn>
+</mrow>
+</math> prima che Peter sia in grado di completare lo scambio.<a class="footnote_link" href="#FOOT170" id="DOCF170"><sup>170</sup></a> Per un comportamento corretto, dobbiamo fare in modo che la procedura <code>exchange</code> blocchi qualsiasi accesso concorrente ai conti durante tutto il tempo dello scambio.
+</p>
+<p>Un modo per raggiungere questo obiettivo è utilizzare i serializers di entrambi i conti per serializzare tutta la procedura <code>exchange</code>. Per farlo, dovremo garantire l'accesso al serializer di un conto. Osserva che deliberatamente stiamo rompendo la modularità dell'oggetto conto bancario esponendo il serializer. La seguente versione di <code>make-account</code> è identica alla versione originale fornita in <a href="3_002e1.html#g_t3_002e1_002e1">3.1.1</a>, eccetto che viene fornito un serializer per proteggere la variabile saldo, e il serializer è esportato tramite message passing:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-account-and-serializer balance</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">withdraw amount</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;=</span><span class="pln"> balance amount</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> 
+          </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+          balance</span><span class="clo">)</span><span class="pln">
+        </span><span class="str">"Insufficient funds"</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">deposit amount</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+    balance</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">balance-serializer 
+         </span><span class="opn">(</span><span class="pln">make-serializer</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">dispatch m</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'withdraw</span><span class="clo">)</span><span class="pln"> withdraw</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'deposit</span><span class="clo">)</span><span class="pln"> deposit</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'balance</span><span class="clo">)</span><span class="pln"> balance</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'serializer</span><span class="clo">)</span><span class="pln"> 
+             balance-serializer</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown request: 
+                          MAKE-ACCOUNT"</span><span class="pln">
+                         m</span><span class="clo">))))</span><span class="pln">
+    dispatch</span><span class="clo">))</span></pre></div>
+<p>Questo può essere utilizzato per effettuare depositi e prelievi serializzati. Tuttavia, a differenza del nostro precedente conto serializzato, è ora responsabilità di ogni utente degli oggetti conto bancario gestire esplicitamente la serializzazione, ad esempio come segue:<a class="footnote_link" href="#FOOT171" id="DOCF171"><sup>171</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">deposit account amount</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">s </span><span class="opn">(</span><span class="pln">account </span><span class="lit">'serializer</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">d </span><span class="opn">(</span><span class="pln">account </span><span class="lit">'deposit</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">((</span><span class="pln">s d</span><span class="clo">)</span><span class="pln"> amount</span><span class="clo">)))</span></pre></div>
+<p>L'esportazione del serializer in questo modo ci offre abbastanza flessibilità per implementare un programma di scambio serializzato. Basta serializzare la procedura originale <code>exchange</code> con il serializers per i due account:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">serialized-exchange account1 account2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">serializer1 </span><span class="opn">(</span><span class="pln">account1 </span><span class="lit">'serializer</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">serializer2 </span><span class="opn">(</span><span class="pln">account2 </span><span class="lit">'serializer</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">((</span><span class="pln">serializer1 </span><span class="opn">(</span><span class="pln">serializer2 exchange</span><span class="clo">))</span><span class="pln">
+     account1
+     account2</span><span class="clo">)))</span></pre></div>
+<blockquote>
+<p><strong><a id="Exercise-3_002e43"></a>Esercizio 3.43:</strong> Supponiamo che i saldi in tre conti inizino a $10, $20 e $30, e che vengano eseguiti più processi, scambiando i saldi dei conti. Dimostra che, se i processi vengono eseguiti sequenzialmente, dopo un qualsiasi numero di scambi concorrenti, i saldi dei conti dovrebbero essere $10, $20 e $30 in un certo ordine. Disegna un diagramma di temporizzazione simile a quello in <a href="#Figure-3_002e29">Figura 3.29</a> per mostrare come questa condizione possa essere violata se gli scambi vengono implementati utilizzando la prima versione del programma di scambio di conti in questa sezione. D'altra parte, dimostra che anche con questo <code>exchange</code> programma, la somma dei saldi nei conti sarà conservata. Disegna un diagramma di temporizzazione per mostrare come anche questa condizione potrebbe essere violata se non serializzassimo le transazioni sui singoli conti.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-3_002e44"></a>Esercizio 3.44:</strong> Consideriamo il problema del trasferimento di una somma da un conto a un altro. Ben Bitdiddle sostiene che questo può essere realizzato con la seguente procedura, anche se ci sono molte persone che trasferiscono contemporaneamente denaro tra diversi conti, utilizzando qualsiasi meccanismo di conto che serializza le transazioni di deposito e prelievo, ad esempio la versione di <code>make-account</code> nel testo sopra.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pln">transfer from-account to-account amount</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">((</span><span class="pln">from-account </span><span class="lit">'withdraw</span><span class="clo">)</span><span class="pln"> amount</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">((</span><span class="pln">to-account </span><span class="lit">'deposit</span><span class="clo">)</span><span class="pln"> amount</span><span class="clo">))</span></pre></div>
+<p>Louis Reasoner sostiene che ci sia un problema qui, e che dobbiamo utilizzare un metodo più sofisticato, come quello richiesto per affrontare il problema dello scambio. Louis ha ragione? Se no, qual è la differenza fondamentale tra il problema del trasferimento e quello dello scambio? (Devi supporre che il saldo in <code>from-account</code> sia almeno <code>amount</code>.)
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-3_002e45"></a>Esercizio 3.45:</strong> Louis Reasoner ritiene che il nostro sistema di conti bancari sia inutilmente complesso e soggetto a errori ora che i depositi e i prelievi non sono serializzati automaticamente. Suggerisce che <code>make-account-and-serializer</code> avrebbe dovuto esportare la serializer (per essere utilizzata da procedure come <code>serialized-exchange</code>) in aggiunta (e non invece) al suo utilizzo per serializzare i conti e i depositi come ha fatto <code>make-account</code>. Propone di ridefinire i conti come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pln">make-account-and-serializer balance</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">withdraw amount</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;=</span><span class="pln"> balance amount</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance 
+                     </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+               balance</span><span class="clo">)</span><span class="pln">
+        </span><span class="str">"Insufficient funds"</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">deposit amount</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+    balance</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">balance-serializer 
+         </span><span class="opn">(</span><span class="pln">make-serializer</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">dispatch m</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'withdraw</span><span class="clo">)</span><span class="pln"> 
+             </span><span class="opn">(</span><span class="pln">balance-serializer withdraw</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'deposit</span><span class="clo">)</span><span class="pln"> 
+             </span><span class="opn">(</span><span class="pln">balance-serializer deposit</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'balance</span><span class="clo">)</span><span class="pln"> 
+             balance</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'serializer</span><span class="clo">)</span><span class="pln"> 
+             balance-serializer</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown request: 
+                          MAKE-ACCOUNT"</span><span class="pln">
+                         m</span><span class="clo">))))</span><span class="pln">
+    dispatch</span><span class="clo">))</span></pre></div>
+<p>In seguito, i depositi vengono gestiti come nel caso dell'originale <code>make-account</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">deposit account amount</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">((</span><span class="pln">account </span><span class="lit">'deposit</span><span class="clo">)</span><span class="pln"> amount</span><span class="clo">))</span></pre></div>
+<p>Spiega cosa c'è di sbagliato nel ragionamento di Louis. In particolare, considera cosa accade quando viene chiamato <code>serialized-exchange</code>.
+</p></blockquote>
+<a id="Implementing-serializers"></a>
+<h5 class="subsubheading">Implementare serializers</h5>
+<p>Implementiamo serializers in termini di un meccanismo di sincronizzazione più primitivo chiamato <em><a id="index-mutex"></a>mutex</em>. Un mutex è un oggetto che supporta due operazioni: il mutex può essere <em><a id="index-acquired"></a>acquisito</em>, e il mutex può essere <em><a id="index-released"></a>rilasciato</em>. Una volta acquisito un mutex, nessun'altra operazione di acquisizione su quel mutex può procedere finché il mutex non viene rilasciato.<a class="footnote_link" href="#FOOT172" id="DOCF172"><sup>172</sup></a> Nella nostra implementazione, ogni serializer ha un mutex associato. Dato un procedimento <code>p</code>, il serializer restituisce un procedimento che acquisisce il mutex, esegue <code>p</code> e poi rilascia il mutex. Ciò garantisce che solo uno dei procedimenti prodotti dal serializer possa essere in esecuzione contemporaneamente, che è esattamente la proprietà di serializzazione che dobbiamo garantire.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-serializer</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">mutex </span><span class="opn">(</span><span class="pln">make-mutex</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">p</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">serialized-p </span><span class="pun">.</span><span class="pln"> args</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">mutex </span><span class="lit">'acquire</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">val </span><span class="opn">(</span><span class="pln">apply p args</span><span class="clo">)))</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">mutex </span><span class="lit">'release</span><span class="clo">)</span><span class="pln">
+          val</span><span class="clo">))</span><span class="pln">
+      serialized-p</span><span class="clo">)))</span></pre></div>
+<p>Il mutex è un oggetto mutabile (qui utilizzeremo una lista a un elemento, che definiremo come una <em><a id="index-cell"></a>cell</em>) che può contenere il valore true o false. Quando il valore è false, il mutex è disponibile per essere acquisito. Quando il valore è true, il mutex non è disponibile e qualsiasi processo che tenta di acquisire il mutex deve attendere.
+</p>
+<p>Il costruttore mutex di <code>make-mutex</code> inizia inizializzando il contenuto della cella a false. Per acquisire mutex, testiamo la cella. Se il mutex è disponibile, impostiamo il contenuto della cella a true e procediamo. Altrimenti, aspettiamo in un ciclo, tentando di acquisire ancora e ancora, fino a trovare che il mutex è disponibile.<a class="footnote_link" href="#FOOT173" id="DOCF173"><sup>173</sup></a> Per rilasciare mutex, impostiamo il contenuto della cella a false.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-mutex</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">cell </span><span class="opn">(</span><span class="pln">list false</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">the-mutex m</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'acquire</span><span class="clo">)</span><span class="pln">
+             </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">test-and-set! cell</span><span class="clo">)</span><span class="pln">
+                 </span><span class="opn">(</span><span class="pln">the-mutex </span><span class="lit">'acquire</span><span class="clo">)))</span><span class="pln"> </span><span class="roman"><span class="com">; retry</span></span><span class="pln">
+            </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'release</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">clear! cell</span><span class="clo">))))</span><span class="pln">
+    the-mutex</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">clear! cell</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">set-car! cell false</span><span class="clo">))</span></pre></div>
+<p><code>Test-and-set!</code> testa la cella e restituisce il risultato del test. Inoltre, se il test è stato falso, <code>test-and-set!</code> imposta il contenuto della cella a vero prima di restituire falso. Questo comportamento può essere espresso con la seguente procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">test-and-set! cell</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> cell</span><span class="clo">)</span><span class="pln">
+      true
+      </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> </span><span class="opn">(</span><span class="pln">set-car! cell true</span><span class="clo">)</span><span class="pln">
+             false</span><span class="clo">)))</span></pre></div>
+<p>Tuttavia, questa implementazione di <code>test-and-set!</code> non basta così com'è. C'è una sottigliezza cruciale, che è il punto essenziale in cui il controllo della concorrenza entra nel sistema: l'operazione <code>test-and-set!</code> deve essere eseguita <em><a id="index-atomically"></a>atomicamente</em>. Cioè, dobbiamo garantire che, una volta che un processo ha testato la cella e l'ha trovata falsa, il contenuto della cella venga effettivamente impostato a vero prima che qualsiasi altro processo possa testare la cella. Se non forniamo questa garanzia, il mutex può fallire in modo analogo al fallimento del conto bancario nella <a href="#Figure-3_002e29">Figura 3.29</a>. (Vedi <a href="#Exercise-3_002e46">Esercizio 3.46</a>.)
+</p>
+<p>L'implementazione effettiva di <code>test-and-set!</code> dipende dai dettagli del modo in cui il nostro sistema esegue processi concorrenti. Ad esempio, potremmo eseguire processi concorrenti su un processore sequenziale utilizzando un meccanismo di time-slicing che passa da un processo all'altro, permettendo a ciascun processo di funzionare per un breve periodo di tempo prima di interromperlo e passare al processo successivo. In tal caso, <code>test-and-set!</code> può funzionare disabilitando il time-slicing durante il test e l'impostazione.<a class="footnote_link" href="#FOOT174" id="DOCF174"><sup>174</sup></a> In alternativa, i computer multiprocessore offrono istruzioni che supportano operazioni atomiche direttamente nell'hardware.<a class="footnote_link" href="#FOOT175" id="DOCF175"><sup>175</sup></a>
+</p>
+<blockquote>
+<p><strong><a id="Exercise-3_002e46"></a>Esercizio 3.46:</strong> Supponiamo di implementare <code>test-and-set!</code> utilizzando una procedura ordinaria come mostrato nel testo, senza tentare di rendere l'operazione atomica. Disegna un diagramma di temporizzazione simile a quello in <a href="#Figure-3_002e29">Figura 3.29</a> per dimostrare come l'implementazione di mutex possa fallire permettendo a due processi di acquisire mutex nello stesso momento.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-3_002e47"></a>Esercizio 3.47:</strong> Una semaphore (di dimensione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>) è una generalizzazione di una mutex. Come una mutex, una semaphore supporta le operazioni di acquisizione e rilascio, ma è più generale in quanto fino a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> processi possono acquisirla contemporaneamente. I processi aggiuntivi che tentano di acquisire la semaphore devono attendere le operazioni di rilascio. Fornire implementazioni di semaphores
+</p>
+<ol>
+<li> in termini di mutexes
+
+</li><li> in termini di operazioni atomiche <code>test-and-set!</code>.
+
+</li></ol>
+</blockquote>
+<a id="Deadlock"></a>
+<h5 class="subsubheading">Deadlock</h5>
+<p>Ora che abbiamo visto come implementare serializers, possiamo notare che lo scambio tra conti presenta ancora un problema, anche con la procedura <code>serialized-exchange</code> sopra. Immaginiamo che Peter tenti di scambiare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mn>1</mn>
+</mrow>
+</math> con <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mn>2</mn>
+</mrow>
+</math> mentre Paul contemporaneamente tenta di scambiare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mn>2</mn>
+</mrow>
+</math> con <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mn>1</mn>
+</mrow>
+</math>. Supponiamo che il processo di Peter arrivi al punto in cui è entrato in una procedura serializzata che protegge <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mn>1</mn>
+</mrow>
+</math> e, appena dopo, il processo di Paul entra in una procedura serializzata che protegge <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mn>2</mn>
+</mrow>
+</math>. Ora Peter non può procedere (per entrare in una procedura serializzata che protegge <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mn>2</mn>
+</mrow>
+</math>) finché Paul non esce dalla procedura serializzata che protegge <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mn>2</mn>
+</mrow>
+</math>. Analogamente, Paul non può procedere finché Peter non esce dalla procedura serializzata che protegge <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mn>1</mn>
+</mrow>
+</math>. Ogni processo è bloccato per sempre, in attesa dell'altro. Questa situazione viene chiamata <em><a id="index-deadlock"></a>deadlock</em>. Deadlock è sempre un pericolo in sistemi che offrono accesso concorrente a più risorse condivise.
+</p>
+<p>Un modo per evitare il deadlock in questa situazione è dare a ogni conto un numero di identificazione unico e riscrivere <code>serialized-exchange</code> in modo che un processo tenti sempre di entrare in una procedura che protegga il conto con il numero più basso. Anche se questo metodo funziona bene per il problema dello scambio, ci sono altre situazioni che richiedono tecniche più sofisticate per evitare il deadlock, o in cui il deadlock non può essere evitato del tutto. (Vedi <a href="#Exercise-3_002e48">Esercizio 3.48</a> e <a href="#Exercise-3_002e49">Esercizio 3.49</a>.) <a class="footnote_link" href="#FOOT176" id="DOCF176"><sup>176</sup></a>
+</p>
+<blockquote>
+<p><strong><a id="Exercise-3_002e48"></a>Esercizio 3.48:</strong> Spiegare in dettaglio perché il metodo di prevenzione del deadlock descritto sopra (cioè, i conti sono numerati e ogni processo tenta di acquisire per primo il conto con il numero più basso) evita il deadlock nel problema dello scambio. Riscrivere <code>serialized-exchange</code> per incorporare questa idea. (Sarà anche necessario modificare <code>make-account</code> in modo che ogni conto venga creato con un numero, accessibile inviando un messaggio appropriato.)
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-3_002e49"></a>Esercizio 3.49:</strong> Fornire uno scenario in cui il meccanismo di deadlock-evitamento descritto sopra non funzioni. (Suggerimento: nel problema dello scambio, ogni processo sa in anticipo a quali conti dovrà accedere. Considerare una situazione in cui un processo deve accedere ad alcune risorse condivise prima di poter sapere quali ulteriori risorse condivise richiederà.)
+</p></blockquote>
+<a id="Concurrency_002c-time_002c-and-communication"></a>
+<h5 class="subsubheading">Concorrenza, tempo e comunicazione</h5>
+<p>Abbiamo visto come la programmazione di sistemi concorrenti richieda il controllo dell'ordine degli eventi quando diversi processi accedono allo stato condiviso, e abbiamo visto come raggiungere questo controllo attraverso un uso saggio di serializers. Ma i problemi della concorrenza sono più profondi di questo, perché, da un punto di vista fondamentale, non è sempre chiaro cosa si intenda per "stato condiviso".
+</p>
+<p>Meccanismi come <code>test-and-set!</code> richiedono che i processi esaminino un flag condiviso globale in momenti arbitrari. Questo è problematico e inefficiente da implementare nei moderni processori ad alta velocità, dove a causa di tecniche di ottimizzazione come pipelining e della memoria cache, il contenuto della memoria potrebbe non essere in uno stato coerente in ogni istante. Nei sistemi multiprocesso contemporanei, quindi, il paradigma serializer sta per essere sostituito da nuovi approcci al controllo della concorrenza.<a class="footnote_link" href="#FOOT177" id="DOCF177"><sup>177</sup></a>
+</p>
+<p>Gli aspetti problematici dello stato condiviso si presentano anche in sistemi distribuiti di grandi dimensioni. Ad esempio, immaginiamo un sistema bancario distribuito in cui le singole filiali mantengono valori locali per i saldi bancari e periodicamente li confrontano con i valori mantenuti dalle altre filiali. In un sistema di questo tipo, il valore del “saldo del conto” sarebbe indeterminato, eccetto subito dopo la sincronizzazione. Se Pietro deposita denaro in un conto che tiene in comune con Paolo, quando possiamo dire che il saldo del conto è cambiato – quando il saldo nella filiale locale cambia, o non prima della sincronizzazione? E se Paolo accede al conto da una filiale diversa, quali sono le restrizioni ragionevoli da imporre al sistema bancario affinché il comportamento sia “corretto”? L’unico aspetto che potrebbe importare per la correttezza è il comportamento osservato da Pietro e Paolo individualmente e lo “stato” del conto immediatamente dopo la sincronizzazione. Le domande sul “vero” saldo del conto o sull'ordine degli eventi tra le sincronizzazioni possono essere irrilevanti o senza senso.<a class="footnote_link" href="#FOOT178" id="DOCF178"><sup>178</sup></a>
+</p>
+<p>Il fenomeno di base qui è che la sincronizzazione di processi diversi, l'istituzione di uno stato condiviso o l'imposizione di un ordine sugli eventi richiede una comunicazione tra i processi. In sostanza, qualsiasi nozione di tempo nel controllo della concorrenza deve essere strettamente legata alla comunicazione.<a class="footnote_link" href="#FOOT179" id="DOCF179"><sup>179</sup></a> È affascinante che una connessione simile tra tempo e comunicazione si verifichi anche nella teoria della relatività, dove la velocità della luce (il segnale più veloce che può essere utilizzato per sincronizzare gli eventi) è una costante fondamentale che collega tempo e spazio. Le complessità che incontriamo nel trattare il tempo e lo stato nei nostri modelli computazionali potrebbero in realtà riflettere una complessità fondamentale dell'universo fisico.
+</p>
+<div class="footnote">
+<h4 class="footnotes-heading">Note a piè di pagina</h4>
+<div id="FOOT162"><p><a class="footnote_backlink" href="#DOCF162"><sup>162</sup></a> La maggior parte dei processori reali esegue effettivamente alcune operazioni alla volta, seguendo una strategia chiamata <em><a id="index-pipelining"></a>pipelining</em>. Anche se questa tecnica migliora notevolmente l'utilizzo effettivo dell'hardware, viene utilizzata solo per velocizzare l'esecuzione di un'istruzione sequenziale stream, mantenendo il comportamento del programma sequenziale.</p>
+</div>
+<div id="FOOT163"><p><a class="footnote_backlink" href="#DOCF163"><sup>163</sup></a> Per citare alcuni graffiti visti sulla parete di un edificio a Cambridge: "Il tempo è un dispositivo che è stato inventato per impedire che tutto avvenga allo stesso tempo."</p>
+</div>
+<div id="FOOT164"><p><a class="footnote_backlink" href="#DOCF164"><sup>164</sup></a> Un fallimento ancora peggiore per questo sistema potrebbe verificarsi se le due operazioni <code>set!</code> tentassero di modificare il saldo contemporaneamente, in tal caso i dati effettivi presenti in memoria potrebbero finire per essere una combinazione casuale delle informazioni scritte dai due processi. La maggior parte dei computer ha dispositivi di bloccaggio sulle operazioni primitive di scrittura in memoria, che proteggono contro un accesso simultaneo di questo tipo. Anche questo tipo di protezione, apparentemente semplice, presenta però sfide di implementazione nella progettazione di computer multiprocessore, dove sono necessari elaborati protocolli <em><a id="index-cache_002dcoherence"></a>cache-coherence</em> per garantire che i diversi processori mantengano una visione coerente del contenuto della memoria, nonostante il fatto che i dati possano essere replicati (“cached”) tra i diversi processori per aumentare la velocità di accesso alla memoria.</p>
+</div>
+<div id="FOOT165"><p><a class="footnote_backlink" href="#DOCF165"><sup>165</sup></a> Il programma per il fattoriale in <a href="3_002e1.html#g_t3_002e1_002e3">3.1.3</a> illustra questo per un singolo processo sequenziale.</p>
+</div>
+<div id="FOOT166"><p><a class="footnote_backlink" href="#DOCF166"><sup>166</sup></a> Le colonne mostrano il contenuto del portafoglio di Peter, del conto comune (in Bank1), del portafoglio di Paul e del suo conto privato (in Bank2), prima e dopo ogni prelievo (W) e deposito (D). Peter preleva 10 dollari da Bank1; Paul deposita 5 dollari in Bank2, poi preleva 25 dollari da Bank1.</p>
+</div>
+<div id="FOOT167"><p><a class="footnote_backlink" href="#DOCF167"><sup>167</sup></a> <a id="Footnote-167"></a>Un modo più formale per esprimere questa idea è dire che i programmi concorrenti sono per natura <em><a id="index-nondeterministic"></a>nondeterministici</em>. Ciò significa che non sono descritti da funzioni a valore singolo, ma da funzioni i cui risultati sono insiemi di possibili valori. In <a href="4_002e3.html#g_t4_002e3">4.3</a> studieremo un linguaggio per esprimere calcoli nondeterministici.</p>
+</div>
+<div id="FOOT168"><p><a class="footnote_backlink" href="#DOCF168"><sup>168</sup></a> <code>Parallel-execute</code> non fa parte dello standard Scheme, ma può essere implementato in <abbr>MIT</abbr> Scheme. Nella nostra implementazione, i nuovi processi concorrenti vengono eseguiti contemporaneamente con il processo originale Scheme. Inoltre, nella nostra implementazione, il valore restituito da <code>parallel-execute</code> è un oggetto di controllo speciale che può essere utilizzato per fermare i processi appena creati.</p>
+</div>
+<div id="FOOT169"><p><a class="footnote_backlink" href="#DOCF169"><sup>169</sup></a> Abbiamo semplificato <code>exchange</code> sfruttando il fatto che il nostro messaggio <code>deposit</code> accetta importi negativi. (Questo è un grave bug nel nostro sistema bancario!)</p>
+</div>
+<div id="FOOT170"><p><a class="footnote_backlink" href="#DOCF170"><sup>170</sup></a> Se i saldi dei conti iniziano a $10, $20 e $30, allora dopo qualsiasi numero di scambi concorrenti, i saldi dovrebbero ancora essere $10, $20 e $30 in qualche ordine. La serializzazione dei depositi sui singoli conti non è sufficiente a garantire questo. Vedi <a href="#Exercise-3_002e43">Esercizio 3.43</a>.</p>
+</div>
+<div id="FOOT171"><p><a class="footnote_backlink" href="#DOCF171"><sup>171</sup></a> <a href="#Exercise-3_002e45">Esercizio 3.45</a> esplora il motivo per cui i depositi e i prelievi non sono più serializzati automaticamente dal conto.</p>
+</div>
+<div id="FOOT172"><p><a class="footnote_backlink" href="#DOCF172"><sup>172</sup></a> Il termine “mutex” è un acronimo per <em><a id="index-mutual-exclusion"></a>mutual exclusion</em>. Il problema generale di organizzare un meccanismo che permetta ai processi concorrenti di condividere in modo sicuro le risorse viene chiamato problema di esclusione mutua. Il nostro mutex è una variante semplice del meccanismo <em><a id="index-semaphore"></a>semaphore</em> (vedi <a href="#Exercise-3_002e47">Esercizio 3.47</a>), introdotto nel “THE” Multiprogramming System sviluppato presso l’Università Tecnologica di Eindhoven e chiamato così per le iniziali dell’istituto in olandese (<a href="References.html#Dijkstra-1968a">Dijkstra 1968a</a>). Le operazioni di acquisizione e rilascio erano originariamente chiamate P e V, dai termini olandesi <em>passeren</em> (passare) e <em>vrijgeven</em> (rilasciare), in riferimento al semaphores utilizzato nei sistemi ferroviari. L’esposizione classica di Dijkstra (<a href="References.html#g_t1968b">1968b</a>) è stata una delle prime a presentare chiaramente i problemi di controllo della concorrenza, e ha mostrato come utilizzare semaphores per gestire una varietà di problemi di concorrenza.</p>
+</div>
+<div id="FOOT173"><p><a class="footnote_backlink" href="#DOCF173"><sup>173</sup></a> In molti sistemi operativi a condivisione di tempo, i processi bloccati da un mutex non perdono tempo in "attesa attiva" come sopra. Al contrario, il sistema programma un altro processo da eseguire mentre il primo è in attesa, e il processo bloccato viene riattivato quando il mutex diventa disponibile.</p>
+</div>
+<div id="FOOT174"><p><a class="footnote_backlink" href="#DOCF174"><sup>174</sup></a> In <abbr>MIT</abbr> Scheme per un singolo processore, che utilizza un modello di time-slicing, <code>test-and-set!</code> può essere implementato come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">test-and-set! cell</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">without-interrupts
+   </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln">
+     </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> cell</span><span class="clo">)</span><span class="pln">
+         true
+         </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> </span><span class="opn">(</span><span class="pln">set-car! cell true</span><span class="clo">)</span><span class="pln">
+                false</span><span class="clo">)))))</span></pre></div>
+<p><code>Without-interrupts</code> disabilita gli interrupt di time-slicing mentre la sua procedura argomento viene eseguita.</p>
+</div>
+<div id="FOOT175"><p><a class="footnote_backlink" href="#DOCF175"><sup>175</sup></a> Esistono molte varianti di tali istruzioni, tra cui test-and-set, test-and-clear, swap, compare-and-exchange, load-reserve e store-conditional, il cui design deve essere attentamente adattato all'interfaccia processore-memoria della macchina. Un problema che si presenta in questo contesto è determinare cosa accade se due processi tentano di acquisire la stessa risorsa nello stesso momento utilizzando una di queste istruzioni. Ciò richiede un meccanismo per prendere una decisione su quale processo riceva il controllo. Un tale meccanismo viene chiamato <em><a id="index-arbiter"></a>arbiter</em>. Gli arbitri si riducono solitamente a un certo tipo di dispositivo hardware. Purtroppo è possibile dimostrare che non è possibile costruire fisicamente un arbitro equo che funzioni al 100% del tempo, a meno che non si permetta all'arbitro un tempo arbitrariamente lungo per prendere una decisione. Il fenomeno fondamentale qui osservato per la prima volta fu descritto dal filosofo francese Jean Buridan nel XIV secolo, nel suo commento a <i>De caelo</i> di Aristotele. Buridan sosteneva che un cane perfettamente razionale posto tra due fonti di cibo ugualmente attraenti morirà di fame, perché è incapace di decidere a quale andare prima.</p>
+</div>
+<div id="FOOT176"><p><a class="footnote_backlink" href="#DOCF176"><sup>176</sup></a> La tecnica generale per evitare deadlock numerando le risorse condivise e acquisendole in ordine è dovuta a <a href="References.html#Havender-_00281968_0029">Havender (1968)</a>. Le situazioni in cui deadlock non può essere evitato richiedono <em><a id="index-deadlock_002drecovery"></a>deadlock-recupero</em> metodi che prevedono di far uscire i processi dallo stato di blocco e di provare di nuovo. I meccanismi di Deadlock-recupero sono ampiamente utilizzati nei sistemi di gestione dei database, un argomento trattato in modo dettagliato in <a href="References.html#Gray-and-Reuter-1993">Gray and Reuter 1993</a>.</p>
+</div>
+<div id="FOOT177"><p><a class="footnote_backlink" href="#DOCF177"><sup>177</sup></a> Una di queste alternative alla serializzazione si chiama <em><a id="index-barrier-synchronization"></a>sincronizzazione a barriera</em>. Il programmatore consente ai processi concorrenti di eseguire come vogliono, ma stabilisce determinati punti di sincronizzazione (“barriere”) attraverso i quali nessun processo può procedere finché tutti i processi non hanno raggiunto la barriera. I processori moderni offrono istruzioni che consentono ai programmatori di stabilire punti di sincronizzazione in luoghi in cui è richiesta la coerenza. Il <abbr>PowerPC</abbr>, ad esempio, include per questo scopo due istruzioni chiamate <abbr>SYNC</abbr> e <abbr>EIEIO</abbr> (Enforced In-order Execution of Input/Output).</p>
+</div>
+<div id="FOOT178"><p><a class="footnote_backlink" href="#DOCF178"><sup>178</sup></a> Questo può sembrare un punto di vista strano, ma esistono sistemi che funzionano in questo modo. Ad esempio, gli addebiti internazionali sui conti di carta di credito vengono normalmente liquidati per paese, e gli addebiti effettuati in paesi diversi vengono periodicamente conciliati. Pertanto, il saldo del conto può essere diverso in paesi diversi.</p>
+</div>
+<div id="FOOT179"><p><a class="footnote_backlink" href="#DOCF179"><sup>179</sup></a> Per i sistemi distribuiti, questa prospettiva è stata perseguita da <a href="References.html#Lamport-_00281978_0029">Lamport (1978)</a>, che ha mostrato come usare la comunicazione per stabilire “orologi globali” che possono essere usati per stabilire ordinamenti sugli eventi nei sistemi distribuiti.</p>
+</div>
+</div>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="3_002e5.html#g_t3_002e5" rel="next">3.5</a>, Precedente: <a accesskey="p" href="3_002e3.html#g_t3_002e3" rel="prev">3.3</a>, Superiore: <a accesskey="u" href="#g_t3_002e4" rel="prev">3.4</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+</section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
+<footer class="sicp-ita-attribution" style="margin-top:2.5em;padding:1em 0;border-top:1px solid #ccc;font-size:0.85em;color:#444;text-align:center;"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>
+</html>

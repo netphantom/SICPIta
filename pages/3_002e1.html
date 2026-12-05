@@ -1,0 +1,679 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it" xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<!-- Created by GNU Texinfo 5.1, http://www.gnu.org/software/texinfo/ -->
+<head>
+<title>Structure and Interpretation of Computer Programs, 2e: 3.1</title>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 3.1" name="description"/>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 3.1" name="keywords"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="texi2any" name="Generator"/>
+<meta charset="utf-8"/>
+<link href="index.html#Top" rel="start" title="In alto"/>
+<link href="Term-Index.html#Term-Index" rel="index" title="Indice dei termini"/>
+<link href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti"/>
+<link href="Chapter-3.html#Chapter-3" rel="prev" title="Capitolo 3"/>
+<link href="3_002e2.html#g_t3_002e2" rel="next" title="3.2"/>
+<link href="Chapter-3.html#Chapter-3" rel="prev" title="Capitolo 3"/>
+<link href="../assets/style.css" rel="stylesheet" type="text/css"/>
+<link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
+<script src="../assets/jquery.min.js" type="text/javascript"></script>
+<script src="../assets/footnotes.js" type="text/javascript"></script>
+<script src="../assets/browsertest.js" type="text/javascript"></script>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<body>
+<section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t3_002e1"></a>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="3_002e2.html#g_t3_002e2" rel="next">3.2</a>, Precedente: <a accesskey="p" href="Chapter-3.html#Chapter-3" rel="prev">Capitolo 3</a>, Superiore: <a accesskey="u" href="Chapter-3.html#Chapter-3" rel="prev">Capitolo 3</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+<a id="Assignment-and-Local-State"></a>
+<h3 class="section"><span class="secnum">3.1</span><span class="sectitle">Assegnazione e stato locale</span></h3>
+<p>Normalmente consideriamo il mondo popolato da oggetti indipendenti, ognuno dei quali ha uno stato che cambia nel tempo. Un oggetto si dice che “ha uno stato” se il suo comportamento è influenzato dalla sua storia. Un conto bancario, ad esempio, ha uno stato in quanto la risposta alla domanda “Posso prelevare 100 dollari?” dipende dalla storia delle transazioni di deposito e prelievo. Possiamo caratterizzare lo stato di un oggetto con una o più <em><a id="index-state-variables-1"></a>variabili di stato</em>, che tra di loro mantengono abbastanza informazioni sulla storia per determinare il comportamento attuale dell’oggetto. In un semplice sistema bancario, potremmo caratterizzare lo stato di un conto con un saldo corrente piuttosto che ricordando tutta la storia delle transazioni del conto.
+</p>
+<p>In un sistema composto da molti oggetti, gli oggetti sono raramente completamente indipendenti. Ogni oggetto può influenzare lo stato degli altri attraverso interazioni, che servono a collegare le variabili dello stato di un oggetto a quelle di altri oggetti. Infatti, la visione che un sistema sia composto da oggetti separati è più utile quando le variabili dello stato del sistema possono essere aggregate in sottosistemi strettamente collegati che sono solo debolmente collegati ad altri sottosistemi.
+</p>
+<p>Questa visione di un sistema può costituire un potente framework per organizzare i modelli computazionali del sistema. Perché un tale modello sia modulare, deve essere decomposto in oggetti computazionali che modellino gli oggetti effettivi nel sistema. Ogni oggetto computazionale deve avere le proprie variabili di stato <em><a id="index-local-state-variables"></a>locali</em> che descrivono lo stato dell’oggetto effettivo. Poiché lo stato degli oggetti nel sistema modellato cambia nel tempo, le variabili di stato degli oggetti computazionali corrispondenti devono anche cambiare. Se scegliamo di modellare il flusso del tempo nel sistema attraverso il tempo trascorso sul computer, allora dobbiamo avere un modo per costruire oggetti computazionali il cui comportamento cambia mentre i nostri programmi vengono eseguiti. In particolare, se desideriamo modellare le variabili di stato con nomi simbolici ordinari nel linguaggio di programmazione, allora il linguaggio deve fornire un <em><a id="index-assignment-operator"></a>operatore di assegnazione</em> per permetterci di modificare il valore associato a un nome.
+</p>
+<a id="g_t3_002e1_002e1"></a>
+<a id="Local-State-Variables"></a>
+<h4 class="subsection"><span class="secnum">3.1.1</span><span class="sectitle">Variabili di stato locali</span></h4>
+<p>Per illustrare cosa intendiamo per un oggetto computazionale con stato variabile nel tempo, modelliamo la situazione del prelievo di denaro da un conto bancario. Lo faremo utilizzando una procedura <code>withdraw</code>, che prende come argomento un <code>amount</code> da prelevare. Se nel conto ci sono abbastanza fondi per accogliere il prelievo, <code>withdraw</code> deve restituire il saldo rimasto dopo il prelievo. Altrimenti, <code>withdraw</code> deve restituire il messaggio <em>Fondi insufficienti</em>. Ad esempio, se iniziamo con 100 dollari nel conto, dovremmo ottenere la seguente sequenza di risposte utilizzando <code>withdraw</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">withdraw </span><span class="lit">25</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">75</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">withdraw </span><span class="lit">25</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">50</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">withdraw </span><span class="lit">60</span><span class="clo">)</span><span class="pln">
+</span><i><span class="str">"Insufficient funds"</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">withdraw </span><span class="lit">15</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">35</span></i>
+</pre></div>
+<p>Osserva che l'espressione <code>(withdraw 25)</code>, valutata due volte, produce valori diversi. Questo è un nuovo tipo di comportamento per una procedura. Finora, tutte le nostre procedure potevano essere considerate come specifiche per il calcolo di funzioni matematiche. Una chiamata a una procedura calcolava il valore della funzione applicata agli argomenti forniti, e due chiamate alla stessa procedura con gli stessi argomenti producevano sempre lo stesso risultato.<a class="footnote_link" href="#FOOT129" id="DOCF129"><sup>129</sup></a>
+</p>
+<p>Per implementare <code>withdraw</code>, possiamo utilizzare una variabile <code>balance</code> per indicare il saldo di denaro sul conto e definire <code>withdraw</code> come una procedura che accede a <code>balance</code>. La procedura <code>withdraw</code> verifica se <code>balance</code> è almeno pari al valore richiesto <code>amount</code>. Se è così, <code>withdraw</code> decrementa <code>balance</code> di <code>amount</code> e restituisce il nuovo valore di <code>balance</code>. Altrimenti, <code>withdraw</code> restituisce il messaggio <em>Fondi insufficienti</em>. Ecco le definizioni di <code>balance</code> e <code>withdraw</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> balance </span><span class="lit">100</span><span class="clo">)</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">withdraw amount</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;=</span><span class="pln"> balance amount</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+             balance</span><span class="clo">)</span><span class="pln">
+      </span><span class="str">"Insufficient funds"</span><span class="clo">))</span></pre></div>
+<p>La decrementazione di <code>balance</code> viene realizzata dall'espressione
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> balance amount</span><span class="clo">))</span></pre></div>
+<p>Questo utilizza la forma speciale <code>set!</code>, la cui sintassi è
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> ⟨</span><var><span class="pln">name</span></var><span class="pln">⟩ ⟨</span><var><span class="pln">new-value</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>Qui <code>⟨</code><var>name</var><code>⟩</code> è un simbolo e <code>⟨</code><var>new-value</var><code>⟩</code> è qualsiasi espressione. <code>Set!</code> modifica <code>⟨</code><var>name</var><code>⟩</code> in modo che il suo valore sia il risultato ottenuto valutando <code>⟨</code><var>new-value</var><code>⟩</code>. Nel caso in esame, stiamo modificando <code>balance</code> in modo che il suo nuovo valore sia il risultato della sottrazione di <code>amount</code> dal precedente valore di <code>balance</code>.<a class="footnote_link" href="#FOOT130" id="DOCF130"><sup>130</sup></a>
+</p>
+<p><code>Withdraw</code> utilizza anche la forma speciale <code>begin</code> per far valutare due espressioni nel caso in cui il test <code>if</code> sia vero: prima decrementando <code>balance</code> e poi restituendo il valore di <code>balance</code>. In generale, valutare l'espressione
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> ⟨</span><var><span class="pln">exp</span><span class="pun">₁</span></var><span class="pln">⟩ ⟨</span><var><span class="pln">exp</span><span class="pun">₂</span></var><span class="pln">⟩ </span><span class="roman"><span class="pun">…</span></span><span class="pln"> ⟨</span><var><span class="pln">exp</span><span class="pun">ₖ</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>fa in modo che le espressioni <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">⟨</mo>
+<mi>e</mi>
+<mi>x</mi>
+<msub>
+<mi>p</mi>
+<mn>1</mn>
+</msub>
+<mo stretchy="false">⟩</mo>
+</mrow>
+</math> a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">⟨</mo>
+<mi>e</mi>
+<mi>x</mi>
+<msub>
+<mi>p</mi>
+<mi>k</mi>
+</msub>
+<mo stretchy="false">⟩</mo>
+</mrow>
+</math> vengano valutate in sequenza e che il valore dell'espressione finale <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">⟨</mo>
+<mi>e</mi>
+<mi>x</mi>
+<msub>
+<mi>p</mi>
+<mi>k</mi>
+</msub>
+<mo stretchy="false">⟩</mo>
+</mrow>
+</math> venga restituito come valore dell'intera forma <code>begin</code>. <a class="footnote_link" href="#FOOT131" id="DOCF131"><sup>131</sup></a>
+</p>
+<p>Anche se <code>withdraw</code> funziona come desiderato, la variabile <code>balance</code> presenta un problema. Come specificato sopra, <code>balance</code> è un nome definito nell'ambiente globale e accessibile liberamente per essere esaminato o modificato da qualsiasi procedura. Sarebbe molto meglio se potessimo in qualche modo rendere <code>balance</code> interna a <code>withdraw</code>, in modo che <code>withdraw</code> sarebbe la sola procedura che potrebbe accedere a <code>balance</code> direttamente e qualsiasi altra procedura potrebbe accedere a <code>balance</code> solo indirettamente (attraverso chiamate a <code>withdraw</code>). Questo modellerebbe più accuratamente la nozione che <code>balance</code> è una variabile di stato locale utilizzata da <code>withdraw</code> per tenere traccia dello stato del conto.
+</p>
+<p>Possiamo rendere <code>balance</code> interno a <code>withdraw</code> riscrivendo la definizione come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> new-withdraw
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">balance </span><span class="lit">100</span><span class="clo">))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">amount</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;=</span><span class="pln"> balance amount</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance 
+                       </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+                 balance</span><span class="clo">)</span><span class="pln">
+          </span><span class="str">"Insufficient funds"</span><span class="clo">))))</span></pre></div>
+<p>Quello che abbiamo fatto qui è utilizzare <code>let</code> per creare un ambiente con una variabile locale <code>balance</code>, legata al valore iniziale 100. All'interno di questo ambiente locale, utilizziamo <code>lambda</code> per creare una procedura che prende <code>amount</code> come argomento e si comporta come la nostra procedura <code>withdraw</code> precedente. Questa procedura, restituita come risultato della valutazione dell'espressione <code>let</code>, è <code>new-withdraw</code>, che si comporta esattamente allo stesso modo di <code>withdraw</code> ma la cui variabile <code>balance</code> non è accessibile da nessuna altra procedura.<a class="footnote_link" href="#FOOT132" id="DOCF132"><sup>132</sup></a>
+</p>
+<p>Combinare <code>set!</code> con le variabili locali è la tecnica di programmazione generale che useremo per costruire oggetti computazionali con stato locale. Tuttavia, l'uso di questa tecnica solleva un problema serio: quando abbiamo introdotto per la prima volta le procedure, abbiamo anche introdotto il modello di sostituzione della valutazione (<a href="1_002e1.html#g_t1_002e1_002e5">1.1.5</a>) per fornire un'interpretazione di ciò che significa l'applicazione di una procedura. Abbiamo detto che l'applicazione di una procedura deve essere interpretata come la valutazione del corpo della procedura con i parametri formali sostituiti dai loro valori. Il problema è che, non appena introduciamo l'assegnamento nel nostro linguaggio, la sostituzione non è più un modello adeguato di applicazione di procedure. (Vedremo perché in <a href="#g_t3_002e1_002e3">3.1.3</a>). Di conseguenza, a questo punto non abbiamo tecnicamente alcun modo per comprendere perché la procedura <code>new-withdraw</code> si comporta come affermato sopra. Per comprendere davvero una procedura come <code>new-withdraw</code>, dovremo sviluppare un nuovo modello di applicazione di procedure. In <a href="3_002e2.html#g_t3_002e2">3.2</a> introdurremo un tale modello, insieme a una spiegazione di <code>set!</code> e delle variabili locali. Prima, però, esamineremo alcune varianti sul tema stabilito da <code>new-withdraw</code>.
+</p>
+<p>La seguente procedura, <code>make-withdraw</code>, crea “processori di prelievo”. Il parametro formale <code>balance</code> in <code>make-withdraw</code> specifica la quantità iniziale di denaro nel conto.<a class="footnote_link" href="#FOOT133" id="DOCF133"><sup>133</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-withdraw balance</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">amount</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;=</span><span class="pln"> balance amount</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance 
+                     </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+               balance</span><span class="clo">)</span><span class="pln">
+        </span><span class="str">"Insufficient funds"</span><span class="clo">)))</span></pre></div>
+<p><code>Make-withdraw</code> può essere utilizzato nel modo seguente per creare due oggetti <code>W1</code> e <code>W2</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> W1 </span><span class="opn">(</span><span class="pln">make-withdraw </span><span class="lit">100</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> W2 </span><span class="opn">(</span><span class="pln">make-withdraw </span><span class="lit">100</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">W1 </span><span class="lit">50</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">50</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">W2 </span><span class="lit">70</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">30</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">W2 </span><span class="lit">40</span><span class="clo">)</span><span class="pln">
+</span><i><span class="str">"Insufficient funds"</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">W1 </span><span class="lit">40</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">10</span></i>
+</pre></div>
+<p>Osserva che <code>W1</code> e <code>W2</code> sono oggetti completamente indipendenti, ognuno con la propria variabile di stato locale <code>balance</code>. I prelievi da uno non influenzano l'altro.
+</p>
+<p>Possiamo anche creare oggetti che gestiscono depositi e prelievi, e quindi possiamo rappresentare semplici conti bancari. Ecco una procedura che restituisce un "oggetto conto bancario" con un saldo iniziale specificato:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-account balance</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">withdraw amount</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;=</span><span class="pln"> balance amount</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance 
+                     </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+               balance</span><span class="clo">)</span><span class="pln">
+        </span><span class="str">"Insufficient funds"</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">deposit amount</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+    balance</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">dispatch m</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'withdraw</span><span class="clo">)</span><span class="pln"> withdraw</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> m </span><span class="lit">'deposit</span><span class="clo">)</span><span class="pln"> deposit</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown request: 
+                 MAKE-ACCOUNT"</span><span class="pln"> m</span><span class="clo">))))</span><span class="pln">
+  dispatch</span><span class="clo">)</span></pre></div>
+<p>Ogni chiamata a <code>make-account</code> configura un ambiente con una variabile di stato locale <code>balance</code>. All'interno di questo ambiente, <code>make-account</code> definisce le procedure <code>deposit</code> e <code>withdraw</code> che accedono a <code>balance</code> e una procedura aggiuntiva <code>dispatch</code> che prende un “messaggio” come input e restituisce una delle due procedure locali. La procedura <code>dispatch</code> stessa viene restituita come valore che rappresenta l'oggetto conto corrente. Questo è esattamente lo stile di programmazione <em><a id="index-message_002dpassing"></a>message-passing</em> che abbiamo visto in <a href="2_002e4.html#g_t2_002e4_002e3">2.4.3</a>, anche se qui lo stiamo utilizzando in combinazione con la possibilità di modificare le variabili locali.
+</p>
+<p><code>Make-account</code> può essere utilizzato nel modo seguente:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> acc </span><span class="opn">(</span><span class="pln">make-account </span><span class="lit">100</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">((</span><span class="pln">acc </span><span class="lit">'withdraw</span><span class="clo">)</span><span class="pln"> </span><span class="lit">50</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">50</span></i><span class="pln">
+
+</span><span class="opn">((</span><span class="pln">acc </span><span class="lit">'withdraw</span><span class="clo">)</span><span class="pln"> </span><span class="lit">60</span><span class="clo">)</span><span class="pln">
+</span><i><span class="str">"Insufficient funds"</span></i><span class="pln">
+
+</span><span class="opn">((</span><span class="pln">acc </span><span class="lit">'deposit</span><span class="clo">)</span><span class="pln"> </span><span class="lit">40</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">90</span></i><span class="pln">
+
+</span><span class="opn">((</span><span class="pln">acc </span><span class="lit">'withdraw</span><span class="clo">)</span><span class="pln"> </span><span class="lit">60</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">30</span></i>
+</pre></div>
+<p>Ogni chiamata a <code>acc</code> restituisce la procedura localmente definita <code>deposit</code> o <code>withdraw</code>, che viene poi applicata al <code>amount</code> specificato. Come nel caso di <code>make-withdraw</code>, un'altra chiamata a <code>make-account</code>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> acc2 </span><span class="opn">(</span><span class="pln">make-account </span><span class="lit">100</span><span class="clo">))</span></pre></div>
+<p>produrrà un oggetto conto completamente separato, che mantiene il proprio <code>balance</code> locale.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-3_002e1"></a>Esercizio 3.1:</strong> Un <em><a id="index-accumulator-1"></a>accumulator</em> è una procedura che viene chiamata ripetutamente con un singolo argomento numerico e accumula i suoi argomenti in una somma. Ogni volta che viene chiamata, restituisce la somma attualmente accumulata. Scrivi una procedura <code>make-accumulator</code> che genera accumulatori, ognuno dei quali mantiene una somma indipendente. L'input a <code>make-accumulator</code> deve specificare il valore iniziale della somma; ad esempio
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> A </span><span class="opn">(</span><span class="pln">make-accumulator </span><span class="lit">5</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">A </span><span class="lit">10</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">15</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">A </span><span class="lit">10</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">25</span></i>
+</pre></div>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-3_002e2"></a>Esercizio 3.2:</strong> In applicazioni di test del software, è utile essere in grado di contare il numero di volte in cui una determinata procedura viene chiamata durante un calcolo. Scrivi una procedura <code>make-monitored</code> che accetta come input una procedura, <code>f</code>, che prende un input. Il risultato restituito da <code>make-monitored</code> è una terza procedura, diciamo <code>mf</code>, che tiene traccia del numero di volte in cui è stata chiamata mantenendo un contatore interno. Se l'input di <code>mf</code> è il simbolo speciale <code>how-many-calls?</code>, allora <code>mf</code> restituisce il valore del contatore. Se l'input è il simbolo speciale <code>reset-count</code>, allora <code>mf</code> resetta il contatore a zero. Per qualsiasi altro input, <code>mf</code> restituisce il risultato della chiamata di <code>f</code> su quell'input e incrementa il contatore. Ad esempio, potremmo realizzare una versione monitorata della procedura <code>sqrt</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> s </span><span class="opn">(</span><span class="pln">make-monitored sqrt</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">s </span><span class="lit">100</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">10</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">s </span><span class="lit">'how-many-calls?</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">1</span></i>
+</pre></div>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-3_002e3"></a>Esercizio 3.3:</strong> Modificare la procedura <code>make-account</code> in modo che crei account protetti da password. Ciò significa che <code>make-account</code> dovrebbe accettare un simbolo come argomento aggiuntivo, come in
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> acc 
+  </span><span class="opn">(</span><span class="pln">make-account </span><span class="lit">100</span><span class="pln"> </span><span class="lit">'secret-password</span><span class="clo">))</span></pre></div>
+<p>L'oggetto account risultante dovrebbe elaborare una richiesta solo se accompagnata dalla password con cui è stato creato l'account, e altrimenti dovrebbe restituire un reclamo:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">((</span><span class="pln">acc </span><span class="lit">'secret-password</span><span class="pln"> </span><span class="lit">'withdraw</span><span class="clo">)</span><span class="pln"> </span><span class="lit">40</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">60</span></i><span class="pln">
+
+</span><span class="opn">((</span><span class="pln">acc </span><span class="lit">'some-other-password</span><span class="pln"> </span><span class="lit">'deposit</span><span class="clo">)</span><span class="pln"> </span><span class="lit">50</span><span class="clo">)</span><span class="pln">
+</span><i><span class="str">"Incorrect password"</span></i>
+</pre></div>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-3_002e4"></a>Esercizio 3.4:</strong> Modifica la procedura <code>make-account</code> di <a href="#Exercise-3_002e3">Esercizio 3.3</a> aggiungendo un'altra variabile di stato locale in modo che, se un account viene accesso più di sette volte consecutive con una password errata, invochi la procedura <code>call-the-cops</code>.
+</p></blockquote>
+<a id="g_t3_002e1_002e2"></a>
+<a id="The-Benefits-of-Introducing-Assignment"></a>
+<h4 class="subsection"><span class="secnum">3.1.2</span><span class="sectitle">I vantaggi dell'introduzione dell'assegnazione</span></h4>
+<p>Come vedremo, l'introduzione dell'assegnazione nel nostro linguaggio di programmazione ci conduce in un intrico di difficili problemi concettuali. Tuttavia, considerare i sistemi come collezioni di oggetti con stato locale è una tecnica potente per mantenere un design modulare. Come semplice esempio, consideriamo il design di una procedura <code>rand</code> che, ogni volta che viene chiamata, restituisce un intero scelto a caso.
+</p>
+<p>Non è affatto chiaro cosa si intenda per “scelto a caso”. Probabilmente vogliamo che successive chiamate a <code>rand</code> producano una sequenza di numeri che abbia proprietà statistiche di distribuzione uniforme. Non discuteremo qui i metodi per generare sequenze appropriate. Piuttosto, supponiamo di avere una procedura <code>rand-update</code> che abbia la proprietà che, partendo da un dato numero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>x</mi>
+<mn>1</mn>
+</msub>
+</math> e formando
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><var><span class="pln">x</span><span class="pun">₂</span></var><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="opn">(</span><span class="pln">rand-update </span><var><span class="pln">x</span><span class="pun">₁</span></var><span class="clo">)</span><span class="pln">
+</span><var><span class="pln">x</span><span class="pun">₃</span></var><span class="pln"> </span><span class="pun">=</span><span class="pln"> </span><span class="opn">(</span><span class="pln">rand-update </span><var><span class="pln">x</span><span class="pun">₂</span></var><span class="clo">)</span></pre></div>
+<p>in questo caso la sequenza di valori <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>x</mi>
+<mn>1</mn>
+</msub>
+</math>, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>x</mi>
+<mn>2</mn>
+</msub>
+</math>, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>x</mi>
+<mn>3</mn>
+</msub>
+</math>, … avrà le proprietà statistiche desiderate.<a class="footnote_link" href="#FOOT134" id="DOCF134"><sup>134</sup></a>
+</p>
+<p>Possiamo implementare <code>rand</code> come una procedura con una variabile di stato locale <code>x</code> inizializzata a un valore fisso <code>random-init</code>. Ogni chiamata a <code>rand</code> calcola <code>rand-update</code> del valore corrente di <code>x</code>, restituisce questo come numero casuale e lo memorizza anche come nuovo valore di <code>x</code>.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> rand
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">x random-init</span><span class="clo">))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> x </span><span class="opn">(</span><span class="pln">rand-update x</span><span class="clo">))</span><span class="pln"> x</span><span class="clo">)))</span></pre></div>
+<p>Naturalmente, potremmo generare la stessa sequenza di numeri casuali senza utilizzare l'assegnazione semplicemente chiamando <code>rand-update</code> direttamente. Tuttavia, ciò significherebbe che ogni parte del nostro programma che utilizza numeri casuali dovrebbe ricordare esplicitamente il valore corrente di <code>x</code> per passarlo come argomento a <code>rand-update</code>. Per capire quanto sia fastidioso questo, consideriamo l'uso di numeri casuali per implementare una tecnica chiamata <em><a id="index-Monte-Carlo-simulation"></a>simulazione di Monte Carlo</em>.
+</p>
+<p>Il metodo di Monte Carlo consiste nello scegliere esperimenti di campione a caso da un insieme grande e poi fare deduzioni sulla base delle probabilità stimate dalla tabulazione dei risultati di quegli esperimenti. Ad esempio, possiamo approssimare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>π<!-- π --></mi>
+</math> utilizzando il fatto che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>6</mn>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<msup>
+<mi>π<!-- π --></mi>
+<mn>2</mn>
+</msup>
+</mrow>
+</math> è la probabilità che due interi scelti a caso non abbiano fattori in comune; cioè, che il loro massimo comune divisore sia 1.<a class="footnote_link" href="#FOOT135" id="DOCF135"><sup>135</sup></a> Per ottenere l'approssimazione a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>π<!-- π --></mi>
+</math>, eseguiamo un gran numero di esperimenti. In ogni esperimento scegliamo due interi a caso ed eseguiamo un test per verificare se il loro <abbr>GCD</abbr> è 1. La frazione di volte in cui il test è superato ci dà la nostra stima di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>6</mn>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<msup>
+<mi>π<!-- π --></mi>
+<mn>2</mn>
+</msup>
+</mrow>
+</math>, e da qui otteniamo l'approssimazione a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>π<!-- π --></mi>
+</math>.
+</p>
+<p>Il cuore del nostro programma è una procedura <code>monte-carlo</code>, che prende come argomenti il numero di volte in cui provare un esperimento, insieme all'esperimento, rappresentato come una procedura senza argomenti che restituirà vero o falso ogni volta che viene eseguita. <code>Monte-carlo</code> esegue l'esperimento per il numero di tentativi designato e restituisce un numero che indica la frazione dei tentativi in cui l'esperimento è risultato vero.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">estimate-pi trials</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">sqrt </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="lit">6</span><span class="pln"> </span><span class="opn">(</span><span class="pln">monte-carlo trials 
+                          cesaro-test</span><span class="clo">))))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">cesaro-test</span><span class="clo">)</span><span class="pln">
+   </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> </span><span class="opn">(</span><span class="pln">gcd </span><span class="opn">(</span><span class="pln">rand</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">rand</span><span class="clo">))</span><span class="pln"> </span><span class="lit">1</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">monte-carlo trials experiment</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">iter trials-remaining trials-passed</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> trials-remaining </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+           </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> trials-passed trials</span><span class="clo">))</span><span class="pln">
+          </span><span class="opn">((</span><span class="pln">experiment</span><span class="clo">)</span><span class="pln">
+           </span><span class="opn">(</span><span class="pln">iter </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> trials-remaining </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> 
+                 </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> trials-passed </span><span class="lit">1</span><span class="clo">)))</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">else</span><span class="pln">
+           </span><span class="opn">(</span><span class="pln">iter </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> trials-remaining </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> 
+                 trials-passed</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">iter trials </span><span class="lit">0</span><span class="clo">))</span></pre></div>
+<p>Ora proviamo la stessa computazione utilizzando <code>rand-update</code> direttamente anziché <code>rand</code>, come saremmo costretti a fare se non utilizzassimo l'assegnamento per modellare lo stato locale:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">estimate-pi trials</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">sqrt </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="lit">6</span><span class="pln"> </span><span class="opn">(</span><span class="pln">random-gcd-test trials 
+                              random-init</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">random-gcd-test trials initial-x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">iter trials-remaining 
+                trials-passed 
+                x</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">x1 </span><span class="opn">(</span><span class="pln">rand-update x</span><span class="clo">)))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">x2 </span><span class="opn">(</span><span class="pln">rand-update x1</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> trials-remaining </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> trials-passed trials</span><span class="clo">))</span><span class="pln">
+              </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> </span><span class="opn">(</span><span class="pln">gcd x1 x2</span><span class="clo">)</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">iter </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> trials-remaining </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+                     </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> trials-passed </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+                     x2</span><span class="clo">))</span><span class="pln">
+              </span><span class="opn">(</span><span class="kwd">else</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">iter </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> trials-remaining </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+                     trials-passed
+                     x2</span><span class="clo">))))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">iter trials </span><span class="lit">0</span><span class="pln"> initial-x</span><span class="clo">))</span></pre></div>
+<p>Anche se il programma è ancora semplice, mostra alcuni gravi difetti di modularità. Nella nostra prima versione del programma, utilizzando <code>rand</code>, possiamo esprimere il metodo di Monte Carlo direttamente come una procedura <code>monte-carlo</code> generale che prende come argomento una procedura <code>experiment</code> arbitraria. Nella nostra seconda versione del programma, senza uno stato locale per il generatore di numeri casuali, <code>random-gcd-test</code> deve manipolare esplicitamente i numeri casuali <code>x1</code> e <code>x2</code> e riciclare <code>x2</code> attraverso il ciclo iterativo come nuovo input per <code>rand-update</code>. Questa gestione esplicita dei numeri casuali intreccia la struttura di accumulazione dei risultati dei test con il fatto che il nostro particolare esperimento utilizza due numeri casuali, mentre altri esperimenti di Monte Carlo potrebbero utilizzarne uno o tre. Anche la procedura di livello superiore <code>estimate-pi</code> deve occuparsi di fornire un numero casuale iniziale. Il fatto che gli interni del generatore di numeri casuali stiano sfuggendo in altre parti del programma rende difficile per noi isolare l'idea di Monte Carlo in modo che possa essere applicata ad altre attività. Nella prima versione del programma, l'assegnamento racchiude lo stato del generatore di numeri casuali all'interno della procedura <code>rand</code>, in modo che i dettagli della generazione dei numeri casuali rimangano indipendenti dal resto del programma.
+</p>
+<p>Il fenomeno generale illustrato dall'esempio di Monte Carlo è il seguente: dal punto di vista di una parte di un processo complesso, le altre parti sembrano cambiare nel tempo. Hanno uno stato locale variabile nel tempo. Se desideriamo scrivere programmi informatici la cui struttura rifletta questa decomposizione, creiamo oggetti computazionali (come i conti bancari e i generatori di numeri casuali) il cui comportamento cambia nel tempo. Modelliamo lo stato con variabili di stato locali e modelliamo le modifiche dello stato con assegnazioni a tali variabili.
+</p>
+<p>È tentante concludere questa discussione dicendo che, introducendo l'assegnamento e la tecnica di occultamento dello stato nelle variabili locali, siamo in grado di strutturare i sistemi in modo più modulare rispetto al caso in cui lo stato dovesse essere manipolato esplicitamente, passando parametri aggiuntivi. Purtroppo, come vedremo, la storia non è così semplice.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-3_002e5"></a>Esercizio 3.5:</strong> <em><a id="index-Monte-Carlo-integration"></a>L'integrazione di Monte Carlo</em> è un metodo per stimare gli integrali definiti mediante simulazione di Monte Carlo. Consideriamo il calcolo dell'area di una regione dello spazio descritta da un predicato <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>P</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo>,</mo>
+<mi>y</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> che è vero per i punti <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo>,</mo>
+<mi>y</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> nella regione e falso per i punti non nella regione. Ad esempio, la regione contenuta all'interno di un cerchio di raggio 3 centrato in (5, 7) è descritta dal predicato che verifica se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo>−<!-- − --></mo>
+<mn>5</mn>
+<msup>
+<mo stretchy="false">)</mo>
+<mn>2</mn>
+</msup>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>y</mi>
+<mo>−<!-- − --></mo>
+<mn>7</mn>
+<msup>
+<mo stretchy="false">)</mo>
+<mn>2</mn>
+</msup>
+<mo>≤<!-- ≤ --></mo>
+<msup>
+<mn>3</mn>
+<mn>2</mn>
+</msup>
+</mrow>
+</math>. Per stimare l'area della regione descritta da un tale predicato, iniziamo scegliendo un rettangolo che contiene la regione. Ad esempio, un rettangolo con angoli opposti in (2, 4) e (8, 10) contiene il cerchio sopra. L'integrale desiderato è l'area di quella parte del rettangolo che si trova nella regione. Possiamo stimare l'integrale scegliendo, a caso, punti <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo>,</mo>
+<mi>y</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> che si trovano nel rettangolo, e verificando <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>P</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo>,</mo>
+<mi>y</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> per ogni punto per determinare se il punto si trova nella regione. Se proviamo con molti punti, la frazione di punti che cadono nella regione dovrebbe fornire una stima della proporzione del rettangolo che si trova nella regione. Pertanto, moltiplicando questa frazione per l'area dell'intero rettangolo si dovrebbe ottenere una stima dell'integrale.
+</p>
+<p>Implementa l'integrazione di Monte Carlo come una procedura <code>estimate-integral</code> che prende come argomenti un predicato <code>P</code>, i limiti superiori e inferiori <code>x1</code>, <code>x2</code>, <code>y1</code> e <code>y2</code> per il rettangolo, e il numero di prove da eseguire per ottenere la stima. La tua procedura dovrebbe utilizzare la stessa procedura <code>monte-carlo</code> utilizzata sopra per stimare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>π<!-- π --></mi>
+</math>. Utilizza la tua procedura <code>estimate-integral</code> per ottenere una stima di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>π<!-- π --></mi>
+</math> misurando l'area di un cerchio unitario.
+</p>
+<p>Troverai utile avere una procedura che restituisca un numero scelto a caso da un intervallo dato. La seguente procedura <code>random-in-range</code> implementa questa in termini della procedura <code>random</code> utilizzata in <a href="1_002e2.html#g_t1_002e2_002e6">1.2.6</a>, che restituisce un numero non negativo inferiore al suo input.<a class="footnote_link" href="#FOOT136" id="DOCF136"><sup>136</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">random-in-range low high</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">range </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> high low</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> low </span><span class="opn">(</span><span class="pln">random range</span><span class="clo">))))</span></pre></div>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-3_002e6"></a>Esercizio 3.6:</strong> È utile essere in grado di resettare un generatore di numeri casuali per produrre una sequenza partendo da un valore specifico. Progettare una nuova <code>rand</code> procedura che viene chiamata con un argomento che è o il simbolo <code>generate</code> o il simbolo <code>reset</code> e si comporta come segue: <code>(rand 'generate)</code> genera un nuovo numero casuale; <code>((rand
+'reset) ⟨<var>new-value</var>⟩)</code> reimposta la variabile di stato interna al valore designato <code>⟨</code><var>new-value</var><code>⟩</code>. In questo modo, resettando lo stato, è possibile generare sequenze ripetibili. Queste sono molto utili quando si testano e debugging programmi che utilizzano numeri casuali.
+</p></blockquote>
+<a id="g_t3_002e1_002e3"></a>
+<a id="The-Costs-of-Introducing-Assignment"></a>
+<h4 class="subsection"><span class="secnum">3.1.3</span><span class="sectitle">I costi dell'introduzione dell'assegnazione</span></h4>
+<p>Come abbiamo visto, l'operazione <code>set!</code> ci consente di modellare oggetti che hanno uno stato locale. Tuttavia, questo vantaggio ha un prezzo. Il nostro linguaggio di programmazione non può più essere interpretato in termini del modello di sostituzione dell'applicazione di procedure che abbiamo introdotto in <a href="1_002e1.html#g_t1_002e1_002e5">1.1.5</a>. Inoltre, nessun modello semplice con proprietà matematiche "belle" può essere un framework adeguato per gestire gli oggetti e l'assegnazione in linguaggi di programmazione.
+</p>
+<p>Finché non utilizziamo assegnazioni, due valutazioni della stessa procedura con gli stessi argomenti daranno lo stesso risultato, in modo che le procedure possono essere considerate come calcolatrici di funzioni matematiche. La programmazione senza l'uso di assegnazioni, come abbiamo fatto in tutto il primo e il secondo capitolo di questo libro, è pertanto nota come <em><a id="index-functional-programming"></a>programmazione funzionale</em>.
+</p>
+<p>Per capire come l'assegnazione complica le cose, consideriamo una versione semplificata della procedura <code>make-withdraw</code> di <a href="#g_t3_002e1_002e1">3.1.1</a> che non si preoccupa di verificare la quantità insufficiente:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-simplified-withdraw balance</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">amount</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> balance amount</span><span class="clo">))</span><span class="pln">
+    balance</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> W </span><span class="opn">(</span><span class="pln">make-simplified-withdraw </span><span class="lit">25</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">W </span><span class="lit">20</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">5</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">W </span><span class="lit">10</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">-5</span></i>
+</pre></div>
+<p>Confronta questa procedura con la seguente <code>make-decrementer</code> procedura, che non usa <code>set!</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-decrementer balance</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">amount</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> balance amount</span><span class="clo">)))</span></pre></div>
+<p><code>Make-decrementer</code> restituisce una procedura che sottrae il suo input da una quantità designata <code>balance</code>, ma non c'è un effetto accumulato durante successive chiamate, come avviene con <code>make-simplified-withdraw</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> D </span><span class="opn">(</span><span class="pln">make-decrementer </span><span class="lit">25</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">D </span><span class="lit">20</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">5</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">D </span><span class="lit">10</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">15</span></i>
+</pre></div>
+<p>Possiamo utilizzare il modello di sostituzione per spiegare come funziona <code>make-decrementer</code>. Ad esempio, analizziamo la valutazione dell'espressione
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">((</span><span class="pln">make-decrementer </span><span class="lit">25</span><span class="clo">)</span><span class="pln"> </span><span class="lit">20</span><span class="clo">)</span></pre></div>
+<p>Innanzitutto semplifichiamo l'operatore della combinazione sostituendo 25 a <code>balance</code> nel corpo di <code>make-decrementer</code>. Ciò riduce l'espressione a
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">((</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">amount</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="lit">25</span><span class="pln"> amount</span><span class="clo">))</span><span class="pln"> </span><span class="lit">20</span><span class="clo">)</span></pre></div>
+<p>Ora applichiamo l'operatore sostituendo 20 a <code>amount</code> nel corpo dell'espressione <code>lambda</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="lit">25</span><span class="pln"> </span><span class="lit">20</span><span class="clo">)</span></pre></div>
+<p>La risposta finale è 5.
+</p>
+<p>Osserva, tuttavia, cosa accade se tentiamo un'analisi di sostituzione simile con <code>make-simplified-withdraw</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">((</span><span class="pln">make-simplified-withdraw </span><span class="lit">25</span><span class="clo">)</span><span class="pln"> </span><span class="lit">20</span><span class="clo">)</span></pre></div>
+<p>Innanzitutto semplifichiamo l'operatore sostituendo 25 a <code>balance</code> nel corpo di <code>make-simplified-withdraw</code>. Ciò riduce l'espressione a <a class="footnote_link" href="#FOOT137" id="DOCF137"><sup>137</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">((</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">amount</span><span class="clo">)</span><span class="pln"> 
+   </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="lit">25</span><span class="pln"> amount</span><span class="clo">))</span><span class="pln"> </span><span class="lit">25</span><span class="clo">)</span><span class="pln">
+ </span><span class="lit">20</span><span class="clo">)</span></pre></div>
+<p>Ora applichiamo l'operatore sostituendo 20 a <code>amount</code> nel corpo dell'espressione <code>lambda</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> balance </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="lit">25</span><span class="pln"> </span><span class="lit">20</span><span class="clo">))</span><span class="pln"> </span><span class="lit">25</span></pre></div>
+<p>Se ci fossimo attenuti al modello di sostituzione, dovremmo dire che il significato dell'applicazione della procedura è di prima impostare <code>balance</code> a 5 e poi restituire 25 come valore dell'espressione. Questo dà la risposta sbagliata. Per ottenere la risposta corretta, dovremmo distinguere in qualche modo la prima occorrenza di <code>balance</code> (prima dell'effetto di <code>set!</code>) dalla seconda occorrenza di <code>balance</code> (dopo l'effetto di <code>set!</code>), e il modello di sostituzione non può farlo.
+</p>
+<p>Il problema qui è che la sostituzione si basa in ultima analisi sulla nozione che i simboli del nostro linguaggio sono fondamentalmente nomi di valori. Ma appena introduciamo <code>set!</code> e l'idea che il valore di una variabile può cambiare, una variabile non può più essere semplicemente un nome. Ora una variabile si riferisce in qualche modo a un luogo in cui un valore può essere memorizzato, e il valore memorizzato in questo luogo può cambiare. In <a href="3_002e2.html#g_t3_002e2">3.2</a> vedremo come gli ambienti svolgono questo ruolo di "luogo" nel nostro modello computazionale.
+</p>
+<a id="Sameness-and-change"></a>
+<h5 class="subsubheading">Sameness e cambiamento</h5>
+<p>Il problema che emerge qui è più profondo della semplice rottura di un determinato modello di calcolo. Non appena introduciamo il cambiamento nei nostri modelli di calcolo, molte nozioni che erano precedentemente semplici diventano problematiche. Consideriamo il concetto di due cose che sono "lo stesso".
+</p>
+<p>Supponiamo di chiamare <code>make-decrementer</code> due volte con lo stesso argomento per creare due procedure:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> D1 </span><span class="opn">(</span><span class="pln">make-decrementer </span><span class="lit">25</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> D2 </span><span class="opn">(</span><span class="pln">make-decrementer </span><span class="lit">25</span><span class="clo">))</span></pre></div>
+<p>Sono <code>D1</code> e <code>D2</code> uguali? Una risposta accettabile è sì, perché <code>D1</code> e <code>D2</code> hanno lo stesso comportamento computazionale: ognuno è una procedura che sottrae il suo input da 25. In realtà, <code>D1</code> potrebbe essere sostituito con <code>D2</code> in qualsiasi calcolo senza modificare il risultato.
+</p>
+<p>Confrontate questo con due chiamate a <code>make-simplified-withdraw</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> W1 </span><span class="opn">(</span><span class="pln">make-simplified-withdraw </span><span class="lit">25</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> W2 </span><span class="opn">(</span><span class="pln">make-simplified-withdraw </span><span class="lit">25</span><span class="clo">))</span></pre></div>
+<p>Sono <code>W1</code> e <code>W2</code> uguali? Sicuramente no, perché le chiamate a <code>W1</code> e <code>W2</code> hanno effetti distinti, come dimostrato dalla seguente sequenza di interazioni:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">W1 </span><span class="lit">20</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">5</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">W1 </span><span class="lit">20</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">-15</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">W2 </span><span class="lit">20</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">5</span></i>
+</pre></div>
+<p>Anche se <code>W1</code> e <code>W2</code> sono “uguali” nel senso che entrambi sono creati valutando la stessa espressione, <code>(make-simplified-withdraw
+25)</code>, non è vero che <code>W1</code> potrebbe essere sostituito a <code>W2</code> in qualsiasi espressione senza modificare il risultato della valutazione dell’espressione.
+</p>
+<p>Un linguaggio che supporta il concetto che “gli uguali possono essere sostituiti da uguali” in un'espressione senza modificare il valore dell'espressione è detto <em><a id="index-referentially-transparent"></a>referenzialmente trasparente</em>. La trasparenza referenziale viene violata quando includiamo <code>set!</code> nel nostro linguaggio informatico. Questo rende difficile determinare quando possiamo semplificare le espressioni sostituendo espressioni equivalenti. Di conseguenza, ragionare su programmi che utilizzano l'assegnamento diventa drasticamente più difficile.
+</p>
+<p>Una volta che rinunciamo alla trasparenza referenziale, la nozione di cosa significa che due oggetti computazionali siano “lo stesso” diventa difficile da catturare in modo formale. Infatti, il significato di “lo stesso” nel mondo reale che i nostri programmi modellano è di per sé difficile da chiarire. In generale, possiamo determinare che due oggetti apparentemente identici siano effettivamente “lo stesso” solo modificando un oggetto e osservando se l’altro oggetto si è modificato nello stesso modo. Ma come possiamo dire se un oggetto è “cambiato” se non osservando l’oggetto “lo stesso” due volte e verificando se alcune proprietà dell’oggetto differiscono da un’osservazione all’altra? Pertanto, non possiamo determinare il “cambiamento” senza una nozione <em>a priori</em> di “identità”, e non possiamo determinare l’identità senza osservare gli effetti del cambiamento.
+</p>
+<p>A titolo di esempio di come questo problema si presenta nella programmazione, consideriamo la situazione in cui Peter e Paul hanno un conto bancario con 100 dollari. C'è una differenza sostanziale tra modellare questo come
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> peter-acc </span><span class="opn">(</span><span class="pln">make-account </span><span class="lit">100</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> paul-acc </span><span class="opn">(</span><span class="pln">make-account </span><span class="lit">100</span><span class="clo">))</span></pre></div>
+<p>e modellandolo come
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> peter-acc </span><span class="opn">(</span><span class="pln">make-account </span><span class="lit">100</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> paul-acc peter-acc</span><span class="clo">)</span></pre></div>
+<p>Nella prima situazione, i due conti bancari sono distinti. Le transazioni effettuate da Peter non influenzano il conto di Paul, e viceversa. Nella seconda situazione, invece, abbiamo definito <code>paul-acc</code> come <em>la stessa cosa</em> di <code>peter-acc</code>. In effetti, Peter e Paul hanno ora un conto bancario comune, e se Peter effettua un prelievo da <code>peter-acc</code>, Paul noterà meno denaro in <code>paul-acc</code>. Queste due situazioni simili ma distinte possono causare confusione nella costruzione di modelli computazionali. Con il conto condiviso, in particolare, può essere particolarmente confuso che ci sia un oggetto (il conto bancario) che ha due nomi diversi (<code>peter-acc</code> e <code>paul-acc</code>); se stiamo cercando tutti i luoghi nel nostro programma in cui <code>paul-acc</code> può essere modificato, dobbiamo ricordarci di guardare anche le cose che modificano <code>peter-acc</code>.<a class="footnote_link" href="#FOOT138" id="DOCF138"><sup>138</sup></a>
+</p>
+<p>Riferendoci alle considerazioni precedenti su “identità” e “cambiamento”, notiamo che se Pietro e Paolo potessero solo esaminare il saldo del loro conto bancario e non potessero effettuare operazioni che lo modificano, allora la questione se i due conti siano distinti sarebbe irrilevante. In generale, finché non modifichiamo gli oggetti dati, possiamo considerare un oggetto dati composto come esattamente la totalità delle sue parti. Ad esempio, un numero razionale è determinato fornendo il suo numeratore e il suo denominatore. Ma questa visione non è più valida in presenza di cambiamento, dove un oggetto dati composto ha un'“identità” che è qualcosa di diverso dalle parti di cui è composto. Un conto bancario rimane “lo stesso” conto bancario anche se modifichiamo il saldo effettuando un prelievo; al contrario, potremmo avere due conti bancari diversi con le stesse informazioni di stato. Questa complessità è una conseguenza, non del nostro linguaggio di programmazione, ma della nostra percezione di un conto bancario come un oggetto. Non consideriamo normalmente, ad esempio, un numero razionale come un oggetto mutabile con identità, tale da poter modificare il numeratore e avere ancora “lo stesso” numero razionale.
+</p>
+<a id="Pitfalls-of-imperative-programming"></a>
+<h5 class="subsubheading">Insidie della programmazione imperativa</h5>
+<p>A differenza della programmazione funzionale, la programmazione che fa ampio uso di assegnazioni è nota come <em><a id="index-imperative-programming"></a>programmazione imperativa</em>. Oltre a generare complicazioni riguardo ai modelli computazionali, i programmi scritti in stile imperativo sono suscettibili di bug che non possono verificarsi in programmi funzionali. Ad esempio, ricorda il programma iterativo per il fattoriale di <a href="1_002e2.html#g_t1_002e2_002e1">1.2.1</a>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">factorial n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">iter product counter</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;</span><span class="pln"> counter n</span><span class="clo">)</span><span class="pln">
+        product
+        </span><span class="opn">(</span><span class="pln">iter </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> counter product</span><span class="clo">)</span><span class="pln">
+              </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> counter </span><span class="lit">1</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">iter </span><span class="lit">1</span><span class="pln"> </span><span class="lit">1</span><span class="clo">))</span></pre></div>
+<p>Invece di passare argomenti nel ciclo iterativo interno, potremmo adottare uno stile più imperativo utilizzando assegnazioni esplicite per aggiornare i valori delle variabili <code>product</code> e <code>counter</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">factorial n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">product </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">counter </span><span class="lit">1</span><span class="clo">))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">iter</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;</span><span class="pln"> counter n</span><span class="clo">)</span><span class="pln">
+          product
+          </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> product </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> counter 
+                                  product</span><span class="clo">))</span><span class="pln">
+                 </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> counter </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> counter </span><span class="lit">1</span><span class="clo">))</span><span class="pln">
+                 </span><span class="opn">(</span><span class="pln">iter</span><span class="clo">))))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">iter</span><span class="clo">)))</span></pre></div>
+<p>Questo non cambia i risultati prodotti dal programma, ma introduce una trappola sottile. Come decidiamo l'ordine delle assegnazioni? Come accade, il programma è corretto come scritto. Ma scrivere le assegnazioni in ordine inverso
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> counter </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> counter </span><span class="lit">1</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> product </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> counter product</span><span class="clo">))</span></pre></div>
+<p>avrebbe prodotto un risultato diverso, errato. In generale, la programmazione con assegnazione ci costringe a considerare attentamente l'ordine relativo delle assegnazioni per assicurarci che ogni dichiarazione utilizzi la versione corretta delle variabili che sono state modificate. Questo problema non si presenta semplicemente nei programmi funzionali.<a class="footnote_link" href="#FOOT139" id="DOCF139"><sup>139</sup></a>
+</p>
+<p>La complessità dei programmi imperativi diventa ancora più grave se consideriamo applicazioni in cui diversi processi eseguono contemporaneamente. Torneremo a questo argomento in <a href="3_002e4.html#g_t3_002e4">3.4</a>. Prima, però, affronteremo il problema di fornire un modello computazionale per espressioni che coinvolgono l'assegnamento ed esploreremo l'uso degli oggetti con stato locale nella progettazione di simulazioni.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-3_002e7"></a>Esercizio 3.7:</strong> Considerate gli oggetti di conto bancario creati da <code>make-account</code>, con la modifica della password descritta nell'<a href="#Exercise-3_002e3">Esercizio 3.3</a>. Supponiamo che il nostro sistema bancario richieda la possibilità di creare conti congiunti. Definire una procedura <code>make-joint</code> che realizzi questa operazione. <code>Make-joint</code> deve accettare tre argomenti. Il primo è un conto protetto da password. Il secondo argomento deve corrispondere alla password con cui il conto è stato definito per permettere l'operazione <code>make-joint</code>. Il terzo argomento è una nuova password. <code>Make-joint</code> consiste nel creare un accesso aggiuntivo al conto originale utilizzando la nuova password. Ad esempio, se <code>peter-acc</code> è un conto bancario con password <code>open-sesame</code>, allora
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> paul-acc
+  </span><span class="opn">(</span><span class="pln">make-joint peter-acc 
+              </span><span class="lit">'open-sesame</span><span class="pln"> 
+              </span><span class="lit">'rosebud</span><span class="clo">))</span></pre></div>
+<p>consentirà di effettuare transazioni su <code>peter-acc</code> utilizzando il nome <code>paul-acc</code> e la password <code>rosebud</code>. Potresti voler modificare la tua soluzione per l'<a href="#Exercise-3_002e3">Esercizio 3.3</a> per adattarla a questa nuova funzionalità.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-3_002e8"></a>Esercizio 3.8:</strong> Quando abbiamo definito il modello di valutazione in <a href="1_002e1.html#g_t1_002e1_002e3">1.1.3</a>, abbiamo detto che il primo passo nella valutazione di un'espressione è valutare le sue sottoespressioni. Ma non abbiamo mai specificato l'ordine in cui le sottoespressioni devono essere valutate (ad esempio, da sinistra a destra o da destra a sinistra). Quando introduciamo l'assegnamento, l'ordine in cui vengono valutati gli argomenti di una procedura può fare la differenza sul risultato. Definisci una procedura semplice <code>f</code> tale che valutando 
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">f </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">f </span><span class="lit">1</span><span class="clo">))</span></pre></div>
+<p>ritornerà 0 se gli argomenti di <code>+</code> vengono valutati da sinistra a destra, ma ritornerà 1 se gli argomenti vengono valutati da destra a sinistra.
+</p></blockquote>
+<div class="footnote">
+<h4 class="footnotes-heading">Note a piè di pagina</h4>
+<div id="FOOT129"><p><a class="footnote_backlink" href="#DOCF129"><sup>129</sup></a> In realtà, questo non è del tutto vero. Un'eccezione era il generatore di numeri casuali in <a href="1_002e2.html#g_t1_002e2_002e6">1.2.6</a>. Un'altra eccezione riguardava le tabelle di operazioni/tipi che abbiamo introdotto in <a href="2_002e4.html#g_t2_002e4_002e3">2.4.3</a>, dove i valori di due chiamate a <code>get</code> con gli stessi argomenti dipendevano da chiamate intermedie a <code>put</code>. D'altra parte, finché non introduciamo l'assegnamento, non abbiamo modo di creare tali procedure da noi.</p>
+</div>
+<div id="FOOT130"><p><a class="footnote_backlink" href="#DOCF130"><sup>130</sup></a> Il valore di un'espressione <code>set!</code> dipende dall'implementazione. <code>Set!</code> dovrebbe essere utilizzato solo per il suo effetto, non per il suo valore.
+</p>
+<p>Il nome <code>set!</code> riflette una convenzione di denominazione utilizzata in Scheme: le operazioni che modificano i valori delle variabili (o che modificano le strutture dati, come vedremo in <a href="3_002e3.html#g_t3_002e3">3.3</a>) hanno nomi che terminano con un punto esclamativo. Questa convenzione è simile a quella di designare i predicati con nomi che terminano con un punto interrogativo.</p>
+</div>
+<div id="FOOT131"><p><a class="footnote_backlink" href="#DOCF131"><sup>131</sup></a> Abbiamo già utilizzato <code>begin</code> implicitamente nei nostri programmi, perché in Scheme il corpo di una procedura può essere una sequenza di espressioni. Inoltre, la parte <code>⟨</code><var>consequent</var><code>⟩</code> di ogni clausola in un'espressione <code>cond</code> può essere una sequenza di espressioni piuttosto che una singola espressione.</p>
+</div>
+<div id="FOOT132"><p><a class="footnote_backlink" href="#DOCF132"><sup>132</sup></a> Nel gergo dei linguaggi di programmazione, la variabile <code>balance</code> si dice <em><a id="index-encapsulated"></a>incapsulata</em> all'interno della procedura <code>new-withdraw</code>. L'incapsulazione riflette il principio generale di progettazione dei sistemi noto come <em><a id="index-hiding-principle"></a>principio di occultamento</em>: si può rendere un sistema più modulare e robusto proteggendo le sue parti l'una dall'altra; ovvero, fornendo l'accesso alle informazioni solo a quelle parti che hanno "necessità di sapere".</p>
+</div>
+<div id="FOOT133"><p><a class="footnote_backlink" href="#DOCF133"><sup>133</sup></a> A differenza di quanto visto sopra in <code>new-withdraw</code>, non dobbiamo utilizzare <code>let</code> per rendere <code>balance</code> una variabile locale, poiché i parametri formali sono già locali. Questo sarà più chiaro dopo la discussione del modello di ambiente di valutazione in <a href="3_002e2.html#g_t3_002e2">3.2</a>. (Vedi anche <a href="3_002e2.html#Exercise-3_002e10">Esercizio 3.10</a>.)</p>
+</div>
+<div id="FOOT134"><p><a class="footnote_backlink" href="#DOCF134"><sup>134</sup></a> Un modo comune per implementare <code>rand-update</code> è utilizzare la regola per cui <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> viene aggiornato a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mi>x</mi>
+<mo>+</mo>
+<mi>b</mi>
+</mrow>
+</math> modulo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>m</mi>
+</math>, dove <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math>, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>m</mi>
+</math> sono interi scelti in modo appropriato. Il capitolo 3 di <a href="References.html#Knuth-1981">Knuth 1981</a> include un'ampia discussione sulle tecniche per generare sequenze di numeri casuali e stabilirne le proprietà statistiche. Si noti che la procedura <code>rand-update</code> calcola una funzione matematica: dato due volte lo stesso input, produce lo stesso output. Pertanto, la sequenza di numeri prodotta da <code>rand-update</code> certo non è “casuale”, se per “casuale” intendiamo che ogni numero della sequenza non sia correlato al numero precedente. La relazione tra la “vera casualità” e le cosiddette sequenze <em><a id="index-pseudo_002drandom"></a>pseudo-casuali</em>, che sono generate da calcoli ben determinati e tuttavia presentano proprietà statistiche adeguate, è una questione complessa che coinvolge problemi difficili di matematica e di filosofia. Kolmogorov, Solomonoff e Chaitin hanno fatto grandi progressi nel chiarire queste questioni; una discussione si può trovare in <a href="References.html#Chaitin-1975">Chaitin 1975</a>.</p>
+</div>
+<div id="FOOT135"><p><a class="footnote_backlink" href="#DOCF135"><sup>135</sup></a> Questo teorema è dovuto a E. Cesàro. Vedi sezione 4.5.2 di <a href="References.html#Knuth-1981">Knuth 1981</a> per una discussione e una prova.</p>
+</div>
+<div id="FOOT136"><p><a class="footnote_backlink" href="#DOCF136"><sup>136</sup></a> <abbr>MIT</abbr> Scheme fornisce una procedura di questo tipo. Se a <code>random</code> viene fornito un intero esatto (come in <a href="1_002e2.html#g_t1_002e2_002e6">1.2.6</a>) restituisce un intero esatto, ma se viene fornito un valore decimale (come in questo esercizio) restituisce un valore decimale.</p>
+</div>
+<div id="FOOT137"><p><a class="footnote_backlink" href="#DOCF137"><sup>137</sup></a> Non sostituiamo l'occorrenza di <code>balance</code> nell'espressione <code>set!</code> perché il <code>⟨</code><var>name</var><code>⟩</code> in una <code>set!</code> non viene valutato. Se lo sostituissimo, otterremmo <code>(set! 25 (- 25
+amount))</code>, che non ha senso.</p>
+</div>
+<div id="FOOT138"><p><a class="footnote_backlink" href="#DOCF138"><sup>138</sup></a> Il fenomeno in cui un unico oggetto computazionale viene accesso da più di un nome è noto come <em><a id="index-aliasing"></a>aliasing</em>. La situazione di un conto corrente bancario condiviso illustra un esempio molto semplice di alias. In <a href="3_002e3.html#g_t3_002e3">3.3</a> vedremo esempi molto più complessi, come strutture di dati composte “distinte” che condividono parti. Possono verificarsi bug nei nostri programmi se dimentichiamo che una modifica a un oggetto possa anche, come “effetto collaterale”, modificare un altro oggetto perché i due oggetti “distinti” sono in realtà un unico oggetto che appare sotto diversi alias. Questi cosiddetti <em><a id="index-side_002deffect-bugs"></a>bug di effetto collaterale</em> sono così difficili da individuare e analizzare che alcune persone hanno proposto che i linguaggi di programmazione siano progettati in modo da non consentire effetti collaterali o aliasing (<a href="References.html#Lampson-et-al_002e-1981">Lampson et al. 1981</a>; <a href="References.html#Morris-et-al_002e-1980">Morris et al. 1980</a>).</p>
+</div>
+<div id="FOOT139"><p><a class="footnote_backlink" href="#DOCF139"><sup>139</sup></a> In considerazione di ciò, è ironico che la programmazione introduttiva sia spesso insegnata in uno stile altamente imperativo. Questo può essere un vestigio di una convinzione, comune negli anni '60 e '70, secondo cui i programmi che chiamano procedure devono per natura essere meno efficienti rispetto ai programmi che eseguono assegnazioni. (<a href="References.html#Steele-1977">Steele 1977</a> smentisce questo argomento.) In alternativa, potrebbe riflettere l'idea che l'assegnazione passo dopo passo sia più facile da visualizzare per i principianti rispetto alla chiamata di procedure. Qualunque sia il motivo, spesso questo porta i programmatori principianti a preoccuparsi di "devo impostare questa variabile prima o dopo quella", preoccupazioni che possono complicare la programmazione e nascondere le idee importanti.</p>
+</div>
+</div>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="3_002e2.html#g_t3_002e2" rel="next">3.2</a>, Precedente: <a accesskey="p" href="Chapter-3.html#Chapter-3" rel="prev">Capitolo 3</a>, Superiore: <a accesskey="u" href="#g_t3_002e1" rel="prev">3.1</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+</section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
+<footer class="sicp-ita-attribution" style="margin-top:2.5em;padding:1em 0;border-top:1px solid #ccc;font-size:0.85em;color:#444;text-align:center;"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>
+</html>

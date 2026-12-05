@@ -1,0 +1,2487 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it" xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<!-- Created by GNU Texinfo 5.1, http://www.gnu.org/software/texinfo/ -->
+<head>
+<title>Structure and Interpretation of Computer Programs, 2e: 1.3</title>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 1.3" name="description"/>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 1.3" name="keywords"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="texi2any" name="Generator"/>
+<meta charset="utf-8"/>
+<link href="index.html#Top" rel="start" title="In alto"/>
+<link href="Term-Index.html#Term-Index" rel="index" title="Indice dei termini"/>
+<link href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti"/>
+<link href="Chapter-1.html#Chapter-1" rel="prev" title="Capitolo 1"/>
+<link href="Chapter-2.html#Chapter-2" rel="next" title="Capitolo 2"/>
+<link href="1_002e2.html#g_t1_002e2_002e6" rel="prev" title="1.2.6"/>
+<link href="../assets/style.css" rel="stylesheet" type="text/css"/>
+<link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
+<script src="../assets/jquery.min.js" type="text/javascript"></script>
+<script src="../assets/footnotes.js" type="text/javascript"></script>
+<script src="../assets/browsertest.js" type="text/javascript"></script>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<body>
+<section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t1_002e3"></a>
+<nav class="header">
+<p>
+Prossimo: <a accesskey="n" href="Chapter-2.html#Chapter-2" rel="next">Capitolo 2</a>, Precedente: <a accesskey="p" href="1_002e2.html#g_t1_002e2" rel="prev">1.2</a>, Superiore: <a accesskey="u" href="Chapter-1.html#Chapter-1" rel="prev">Capitolo 1</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+<a id="Formulating-Abstractions-with-Higher_002dOrder-Procedures"></a>
+<h3 class="section"><span class="secnum">1.3</span><span class="sectitle">Formulare astrazioni con procedure di ordine superiore</span></h3>
+<p>Abbiamo visto che le procedure sono, in effetti, astrazioni che descrivono operazioni composte su numeri indipendenti dai numeri particolari. Ad esempio, quando
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">cube x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x x x</span><span class="clo">))</span></pre></div>
+<p>non stiamo parlando del cubo di un numero particolare, ma di un metodo per ottenere il cubo di qualsiasi numero. Ovviamente potremmo fare a meno di definire questa procedura, scrivendo sempre espressioni del tipo
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">3</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x x x</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="pun">*</span><span class="pln"> y y y</span><span class="clo">)</span></pre></div>
+<p>E non menzioniamo mai <code>cube</code> esplicitamente. Ci troveremmo in una situazione di grave svantaggio, costretti a lavorare sempre al livello delle operazioni particolari che si rivelano primitive nel linguaggio (la moltiplicazione, in questo caso) piuttosto che in termini di operazioni di livello superiore. I nostri programmi sarebbero in grado di calcolare i cubi, ma il nostro linguaggio mancherebbe della capacità di esprimere il concetto di elevamento al cubo. Una delle cose che dovremmo richiedere a un linguaggio di programmazione potente è la capacità di costruire astrazioni assegnando nomi a pattern comuni e poi di lavorare in termini di queste astrazioni direttamente. Le procedure forniscono questa capacità. Per questo motivo, tutti i linguaggi di programmazione, tranne i più primitivi, includono meccanismi per definire le procedure.
+</p>
+<p>Tuttavia, anche nell'elaborazione numerica saremo severamente limitati nella nostra capacità di creare astrazioni se siamo limitati a procedure i cui parametri devono essere numeri. Spesso lo stesso schema di programmazione viene utilizzato con una serie di procedure diverse. Per esprimere tali schemi come concetti, dovremo costruire procedure che possano accettare procedure come argomenti o restituire procedure come valori. Le procedure che manipolano procedure sono chiamate <em><a id="index-higher_002dorder-procedures"></a>procedure di ordine superiore</em>. Questa sezione mostra come le procedure di ordine superiore possano fungere da potenti meccanismi di astrazione, aumentando notevolmente la potenza espressiva del nostro linguaggio.
+</p>
+<a id="g_t1_002e3_002e1"></a>
+<a id="Procedures-as-Arguments"></a>
+<h4 class="subsection"><span class="secnum">1.3.1</span><span class="sectitle">Procedure come argomenti</span></h4>
+<p>Consideriamo i seguenti tre procedimenti. Il primo calcola la somma degli interi da <code>a</code> a <code>b</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sum-integers a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;</span><span class="pln"> a b</span><span class="clo">)</span><span class="pln"> 
+      </span><span class="lit">0</span><span class="pln"> 
+      </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a </span><span class="opn">(</span><span class="pln">sum-integers </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> b</span><span class="clo">))))</span></pre></div>
+<p>Il secondo calcola la somma dei cubi degli interi nell'intervallo specificato:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sum-cubes a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;</span><span class="pln"> a b</span><span class="clo">)</span><span class="pln"> 
+      </span><span class="lit">0</span><span class="pln"> 
+      </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">cube a</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">sum-cubes </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> b</span><span class="clo">))))</span></pre></div>
+<p>Il terzo calcola la somma di una sequenza di termini nella serie <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mfrac>
+<mn>1</mn>
+<mrow>
+<mn>1</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mn>3</mn>
+</mrow>
+</mfrac>
+<mo>+</mo>
+<mfrac>
+<mn>1</mn>
+<mrow>
+<mn>5</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mn>7</mn>
+</mrow>
+</mfrac>
+<mo>+</mo>
+<mfrac>
+<mn>1</mn>
+<mrow>
+<mn>9</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mn>11</mn>
+</mrow>
+</mfrac>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>…<!-- … --></mo>
+<mo>,</mo>
+</mrow>
+</math> che converge a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>π<!-- π --></mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mn>8</mn>
+</mrow>
+</math> (molto lentamente):<a class="footnote_link" href="#FOOT49" id="DOCF49"><sup>49</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">pi-sum a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;</span><span class="pln"> a b</span><span class="clo">)</span><span class="pln">
+      </span><span class="lit">0</span><span class="pln">
+      </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="lit">1.0</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> a </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a </span><span class="lit">2</span><span class="clo">)))</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">pi-sum </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a </span><span class="lit">4</span><span class="clo">)</span><span class="pln"> b</span><span class="clo">))))</span></pre></div>
+<p>Queste tre procedure condividono chiaramente un modello sottostante comune. Sono per la maggior parte identiche, differendo solo nel nome della procedura, nella funzione di <code>a</code> utilizzata per calcolare il termine da aggiungere e nella funzione che fornisce il valore successivo di <code>a</code>. Potremmo generare ciascuna delle procedure riempiendo gli slot nello stesso modello:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">⟨</span><var><span class="pln">name</span></var><span class="pln">⟩ a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;</span><span class="pln"> a b</span><span class="clo">)</span><span class="pln">
+      </span><span class="lit">0</span><span class="pln">
+      </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">⟨</span><var><span class="pln">term</span></var><span class="pln">⟩ a</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">⟨</span><var><span class="pln">name</span></var><span class="pln">⟩ </span><span class="opn">(</span><span class="pln">⟨</span><var><span class="pln">next</span></var><span class="pln">⟩ a</span><span class="clo">)</span><span class="pln"> b</span><span class="clo">))))</span></pre></div>
+<p>La presenza di un modello comune è una forte prova che esiste un'astrazione utile che attende di essere portata alla luce. Infatti, i matematici identificarono da tempo l'astrazione della <em><a id="index-summation-of-a-series"></a>somma di una serie</em> e inventarono la “notazione sigma”, ad esempio <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<munderover>
+<mo>∑<!-- ∑ --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>=</mo>
+<mi>a</mi>
+</mrow>
+<mi>b</mi>
+</munderover>
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>a</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo>+</mo>
+<mo>⋯<!-- ⋯ --></mo>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>b</mi>
+<mo stretchy="false">)</mo>
+<mo>,</mo>
+</mrow>
+</math> per esprimere questo concetto. Il potere della notazione sigma è che permette ai matematici di occuparsi del concetto di somma in sé piuttosto che solo di somme particolari – ad esempio, di formulare risultati generali sulla somma indipendenti dalla serie particolare che viene sommata.
+</p>
+<p>Analogamente, come progettisti di programmi, vorremmo che il nostro linguaggio fosse abbastanza potente da permetterci di scrivere una procedura che esprima il concetto di somma in sé, piuttosto che solo procedure che calcolano somme specifiche. Possiamo farlo agevolmente nel nostro linguaggio procedurale prendendo il modello comune mostrato sopra e trasformando gli "slot" in parametri formali:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sum term a next b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;</span><span class="pln"> a b</span><span class="clo">)</span><span class="pln">
+      </span><span class="lit">0</span><span class="pln">
+      </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">term a</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">sum term </span><span class="opn">(</span><span class="pln">next a</span><span class="clo">)</span><span class="pln"> next b</span><span class="clo">))))</span></pre></div>
+<p>Notate che <code>sum</code> prende come argomenti i limiti inferiore e superiore <code>a</code> e <code>b</code>, insieme alle procedure <code>term</code> e <code>next</code>. Possiamo utilizzare <code>sum</code> proprio come qualsiasi procedura. Ad esempio, possiamo utilizzarlo (insieme a una procedura <code>inc</code> che incrementa il suo argomento di 1) per definire <code>sum-cubes</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">inc n</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sum-cubes a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">sum cube a inc b</span><span class="clo">))</span></pre></div>
+<p>Utilizzando questo, possiamo calcolare la somma dei cubi degli interi da 1 a 10:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">sum-cubes </span><span class="lit">1</span><span class="pln"> </span><span class="lit">10</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">3025</span></i>
+</pre></div>
+<p>Con l'aiuto di una procedura di identità per calcolare il termine, possiamo definire <code>sum-integers</code> in termini di <code>sum</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">identity x</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">)</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sum-integers a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">sum identity a inc b</span><span class="clo">))</span></pre></div>
+<p>Poi possiamo sommare i numeri interi da 1 a 10:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">sum-integers </span><span class="lit">1</span><span class="pln"> </span><span class="lit">10</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">55</span></i>
+</pre></div>
+<p>Possiamo anche definire <code>pi-sum</code> nello stesso modo:<a class="footnote_link" href="#FOOT50" id="DOCF50"><sup>50</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">pi-sum a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">pi-term x</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="lit">1.0</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">2</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">pi-next x</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">4</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">sum pi-term a pi-next b</span><span class="clo">))</span></pre></div>
+<p>Utilizzando queste procedure, possiamo calcolare un'approssimazione di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>π<!-- π --></mi>
+</math>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">8</span><span class="pln"> </span><span class="opn">(</span><span class="pln">pi-sum </span><span class="lit">1</span><span class="pln"> </span><span class="lit">1000</span><span class="clo">))</span><span class="pln">
+</span><i><span class="lit">3.139592655589783</span></i>
+</pre></div>
+<p>Una volta che abbiamo <code>sum</code>, possiamo utilizzarlo come elemento di costruzione nella formulazione di ulteriori concetti. Ad esempio, l'integrale definito di una funzione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> tra i limiti <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math> può essere approssimato numericamente utilizzando la formula <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msubsup>
+<mo>∫<!-- ∫ --></mo>
+<mi>a</mi>
+<mi>b</mi>
+</msubsup>
+<mspace width="-0.3em"></mspace>
+<mi>f</mi>
+</mrow>
+<mspace width="thickmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thickmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mrow>
+<mo>[</mo>
+<mspace width="thickmathspace"></mspace>
+<mi>f</mi>
+<mrow>
+<mo>(</mo>
+<mi>a</mi>
+<mo>+</mo>
+<mfrac>
+<mrow>
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+<mn>2</mn>
+</mfrac>
+<mo>)</mo>
+</mrow>
+</mrow>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<mo>+</mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mrow>
+<mo>(</mo>
+<mi>a</mi>
+<mo>+</mo>
+<mi>d</mi>
+<mi>x</mi>
+<mo>+</mo>
+<mfrac>
+<mrow>
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+<mn>2</mn>
+</mfrac>
+<mo>)</mo>
+</mrow>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<mo>+</mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mrow>
+<mi>f</mi>
+<mrow>
+<mo>(</mo>
+<mi>a</mi>
+<mo>+</mo>
+<mn>2</mn>
+<mi>d</mi>
+<mi>x</mi>
+<mo>+</mo>
+<mfrac>
+<mrow>
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+<mn>2</mn>
+</mfrac>
+<mo>)</mo>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<mo>+</mo>
+<mspace width="thinmathspace"></mspace>
+<mo>…<!-- … --></mo>
+<mspace width="thickmathspace"></mspace>
+<mo>]</mo>
+</mrow>
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+</math> per valori piccoli di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+</math>. Possiamo esprimerlo direttamente come una procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">integral f a b dx</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">add-dx x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x dx</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sum f </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> dx </span><span class="lit">2.0</span><span class="clo">))</span><span class="pln"> add-dx b</span><span class="clo">)</span><span class="pln"> 
+     dx</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">integral cube </span><span class="lit">0</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">0.01</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">.24998750000000042</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">integral cube </span><span class="lit">0</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">0.001</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">.249999875000001</span></i>
+</pre></div>
+<p>(Il valore esatto dell'integrale di <code>cube</code> tra 0 e 1 è 1/4.)
+</p>
+<blockquote>
+<p><strong><a id="Exercise-1_002e29"></a>Esercizio 1.29:</strong> La regola di Simpson è un metodo di integrazione numerica più preciso rispetto a quello illustrato sopra. Utilizzando la regola di Simpson, l'integrale di una funzione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> tra <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math> viene approssimato come <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mfrac>
+<mi>h</mi>
+<mn>3</mn>
+</mfrac>
+<mo stretchy="false">(</mo>
+<msub>
+<mi>y</mi>
+<mn>0</mn>
+</msub>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>4</mn>
+<msub>
+<mi>y</mi>
+<mn>1</mn>
+</msub>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>2</mn>
+<msub>
+<mi>y</mi>
+<mn>2</mn>
+</msub>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>4</mn>
+<msub>
+<mi>y</mi>
+<mn>3</mn>
+</msub>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>2</mn>
+<msub>
+<mi>y</mi>
+<mn>4</mn>
+</msub>
+</mrow>
+<mo>+</mo>
+<mo>⋯<!-- ⋯ --></mo>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>2</mn>
+<msub>
+<mi>y</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>2</mn>
+</mrow>
+</msub>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>4</mn>
+<msub>
+<mi>y</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msub>
+<mo>+</mo>
+<msub>
+<mi>y</mi>
+<mi>n</mi>
+</msub>
+<mo stretchy="false">)</mo>
+<mo>,</mo>
+</mrow>
+</math> dove <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>h</mi>
+<mo>=</mo>
+<mo stretchy="false">(</mo>
+<mi>b</mi>
+<mo>−<!-- − --></mo>
+<mi>a</mi>
+<mo stretchy="false">)</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>n</mi>
+</mrow>
+</math>, per qualche intero pari <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>, e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>y</mi>
+<mi>k</mi>
+</msub>
+<mo>=</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>a</mi>
+<mo>+</mo>
+<mi>k</mi>
+<mi>h</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. (Aumentare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> aumenta l'accuratezza dell'approssimazione.) Definire una procedura che accetti come argomenti <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math>, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math>, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> e restituisca il valore dell'integrale, calcolato utilizzando la regola di Simpson. Utilizzare la propria procedura per integrare <code>cube</code> tra 0 e 1 (con <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>=</mo>
+<mn>100</mn>
+</mrow>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>=</mo>
+<mn>1000</mn>
+</mrow>
+</math>), e confrontare i risultati con quelli della procedura <code>integral</code> mostrata sopra.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e30"></a>Esercizio 1.30:</strong> La procedura <code>sum</code> sopra genera una ricorsione lineare. La procedura può essere riscritta in modo che la somma venga eseguita iterativamente. Mostra come fare riempiendo le espressioni mancanti nella seguente definizione:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sum term a next b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">iter a result</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> ⟨</span><span class="pun">??</span><span class="pln">⟩
+        ⟨</span><span class="pun">??</span><span class="pln">⟩
+        </span><span class="opn">(</span><span class="pln">iter ⟨</span><span class="pun">??</span><span class="pln">⟩ ⟨</span><span class="pun">??</span><span class="pln">⟩</span><span class="clo">)))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">iter ⟨</span><span class="pun">??</span><span class="pln">⟩ ⟨</span><span class="pun">??</span><span class="pln">⟩</span><span class="clo">))</span></pre></div>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e31"></a>Esercizio 1.31:</strong>
+</p>
+<ol>
+<li> La procedura <code>sum</code> è solo la più semplice di un'enorme quantità di analoghe astrazioni che possono essere rappresentate come procedure di ordine superiore.<a class="footnote_link" href="#FOOT51" id="DOCF51"><sup>51</sup></a> Scrivi una procedura analoga chiamata <code>product</code> che restituisca il prodotto dei valori di una funzione in punti su un intervallo dato. Mostra come definire <code>factorial</code> in termini di <code>product</code>. Usa anche <code>product</code> per calcolare approssimazioni di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>π<!-- π --></mi>
+</math> utilizzando la formula <a class="footnote_link" href="#FOOT52" id="DOCF52"><sup>52</sup></a> <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mfrac>
+<mi>π<!-- π --></mi>
+<mn>4</mn>
+</mfrac>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<mn>2</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mn>4</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mn>4</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mn>6</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mn>6</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mn>8</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mo>⋯<!-- ⋯ --></mo>
+</mrow>
+<mrow>
+<mn>3</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mn>3</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mn>5</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mn>5</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mn>7</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mn>7</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mo>⋯<!-- ⋯ --></mo>
+</mrow>
+</mfrac>
+<mo>.</mo>
+</mrow>
+</math>
+</li><li> Se la tua procedura <code>product</code> genera un processo ricorsivo, scrivi una che genera un processo iterativo. Se genera un processo iterativo, scrivi una che genera un processo ricorsivo.
+
+</li></ol>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e32"></a>Esercizio 1.32:</strong>
+</p>
+<ol>
+<li> Mostra che <code>sum</code> e <code>product</code> (<a href="#Exercise-1_002e31">Esercizio 1.31</a>) sono entrambi casi speciali di una nozione ancora più generale, chiamata <code>accumulate</code>, che combina una collezione di termini, utilizzando una funzione di accumulo generale:
+
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">accumulate 
+ combiner null-value term a next b</span><span class="clo">)</span></pre></div>
+<p><code>Accumulate</code> Accetta come argomenti le stesse specifiche per il termine e il range di <code>sum</code> e <code>product</code>, insieme a una procedura <code>combiner</code> (di due argomenti) che specifica come il termine corrente deve essere combinato con l'accumulo dei termini precedenti e a una <code>null-value</code> che specifica quale valore di base utilizzare quando i termini si esauriscono. Scrivi <code>accumulate</code> e mostra come <code>sum</code> e <code>product</code> possano entrambi essere definiti come semplici chiamate a <code>accumulate</code>.
+</p>
+</li><li> Se la tua procedura <code>accumulate</code> genera un processo ricorsivo, scrivi una che genera un processo iterativo. Se genera un processo iterativo, scrivi una che genera un processo ricorsivo.
+
+</li></ol>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e33"></a>Esercizio 1.33:</strong> Si può ottenere una versione ancora più generale di <code>accumulate</code> (<a href="#Exercise-1_002e32">Esercizio 1.32</a>) introducendo la nozione di un <em><a id="index-filter"></a>filtro</em> sui termini da combinare. Ciò significa combinare solo quei termini derivati da valori nell'intervallo che soddisfano una condizione specificata. L'astrazione <code>filtered-accumulate</code> risultante prende gli stessi argomenti di accumulate, insieme a un predicato aggiuntivo di un argomento che specifica il filtro. Scrivi <code>filtered-accumulate</code> come procedura. Mostra come esprimere il seguente usando <code>filtered-accumulate</code>:
+</p>
+<ol>
+<li> la somma dei quadrati dei numeri primi nell'intervallo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math> (assumendo che abbiate già scritto un predicato <code>prime?</code>).
+
+</li><li> il prodotto di tutti i numeri interi positivi inferiori a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> che sono relativamente primi a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> (cioè, tutti i numeri interi positivi <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>i</mi>
+<mo>&lt;</mo>
+<mi>n</mi>
+</mrow>
+</math> tali che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>GCD</mtext>
+<mo stretchy="false">(</mo>
+<mi>i</mi>
+<mo>,</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+<mo>=</mo>
+<mn>1</mn>
+</mrow>
+</math>).
+
+</li></ol>
+</blockquote>
+<a id="g_t1_002e3_002e2"></a>
+<a id="Constructing-Procedures-Using-Lambda"></a>
+<h4 class="subsection"><span class="secnum">1.3.2</span><span class="sectitle">Costruzione di procedure utilizzando <code>Lambda</code></span></h4>
+<p>Usando <code>sum</code> come in <a href="#g_t1_002e3_002e1">1.3.1</a>, sembra terribilmente scomodo dover definire procedure triviali come <code>pi-term</code> e <code>pi-next</code> solo per poterle usare come argomenti della nostra procedura di ordine superiore. Invece di definire <code>pi-next</code> e <code>pi-term</code>, sarebbe più comodo avere un modo per specificare direttamente “la procedura che restituisce il suo input incrementato di 4” e “la procedura che restituisce il reciproco del suo input moltiplicato per il suo input più 2”. Ciò può essere fatto introducendo la forma speciale <code>lambda</code>, che crea procedure. Usando <code>lambda</code> possiamo descrivere ciò che vogliamo come
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">4</span><span class="clo">))</span></pre></div>
+<p>e
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="lit">1.0</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">2</span><span class="clo">))))</span></pre></div>
+<p>In questo caso, la nostra procedura <code>pi-sum</code> può essere espressa senza definire alcuna procedura ausiliaria come
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">pi-sum a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">sum </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="lit">1.0</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">2</span><span class="clo">))))</span><span class="pln">
+       a
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">4</span><span class="clo">))</span><span class="pln">
+       b</span><span class="clo">))</span></pre></div>
+<p>Usando ancora <code>lambda</code>, possiamo scrivere la procedura <code>integral</code> senza dover definire la procedura ausiliaria <code>add-dx</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">integral f a b dx</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sum f </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> dx </span><span class="lit">2.0</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x dx</span><span class="clo">))</span><span class="pln">
+            b</span><span class="clo">)</span><span class="pln">
+     dx</span><span class="clo">))</span></pre></div>
+<p>In generale, <code>lambda</code> viene utilizzato per creare procedure nello stesso modo di <code>define</code>, tranne che non viene specificato alcun nome per la procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">⟨</span><var><span class="pln">formal-parameters</span></var><span class="pln">⟩</span><span class="clo">)</span><span class="pln"> ⟨</span><var><span class="pln">body</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>Il procedimento risultante è altrettanto una procedura quanto una creata utilizzando <code>define</code>. L'unica differenza è che non è stata associata a nessun nome nell'ambiente. In realtà,
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">plus4 x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">4</span><span class="clo">))</span></pre></div>
+<p>è equivalente a
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> plus4 </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">4</span><span class="clo">)))</span></pre></div>
+<p>Possiamo leggere un'espressione <code>lambda</code> come segue:
+</p>
+<div class="example">
+<pre class="example">(lambda                     (x)     (+   x     4))
+    |                        |       |   |     |
+the procedure of an argument x that adds x and 4
+</pre></div>
+<p>Come qualsiasi espressione che ha una procedura come valore, un'espressione <code>lambda</code> può essere utilizzata come operatore in una combinazione del tipo
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">((</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x y z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x y </span><span class="opn">(</span><span class="pln">square z</span><span class="clo">)))</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">2</span><span class="pln"> </span><span class="lit">3</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">12</span></i>
+</pre></div>
+<p>o, più in generale, in qualsiasi contesto in cui normalmente utilizziamo un nome di procedura.<a class="footnote_link" href="#FOOT53" id="DOCF53"><sup>53</sup></a>
+</p>
+<a id="Using-let-to-create-local-variables"></a>
+<h5 class="subsubheading">Utilizzo di <code>let</code> per creare variabili locali</h5>
+<p>Un altro uso di <code>lambda</code> è nella creazione di variabili locali. Spesso abbiamo bisogno di variabili locali nelle nostre procedure, oltre a quelle legate come parametri formali. Ad esempio, supponiamo di voler calcolare la funzione <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo>,</mo>
+<mi>y</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mo stretchy="false">(</mo>
+<mn>1</mn>
+<mo>+</mo>
+<mi>x</mi>
+<mi>y</mi>
+<msup>
+<mo stretchy="false">)</mo>
+<mn>2</mn>
+</msup>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo stretchy="false">(</mo>
+<mn>1</mn>
+<mo>−<!-- − --></mo>
+<mi>y</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mn>1</mn>
+<mo>+</mo>
+<mi>x</mi>
+<mi>y</mi>
+<mo stretchy="false">)</mo>
+<mo stretchy="false">(</mo>
+<mn>1</mn>
+<mo>−<!-- − --></mo>
+<mi>y</mi>
+<mo stretchy="false">)</mo>
+<mo>,</mo>
+</mrow>
+</math>, che potremmo anche esprimere come <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mtable columnalign="right center left" columnspacing="thickmathspace" rowspacing="3pt">
+<mtr>
+<mtd>
+<mi>a</mi>
+</mtd>
+<mtd>
+<mo>=</mo>
+</mtd>
+<mtd>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>1</mn>
+<mo>+</mo>
+<mi>x</mi>
+<mi>y</mi>
+<mo>,</mo>
+</mrow>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mrow class="MJX-TeXAtom-ORD">
+<mpadded depth="0" height="0">
+<mphantom>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo>,</mo>
+<mi>y</mi>
+<mo stretchy="false">)</mo>
+</mphantom>
+</mpadded>
+</mrow>
+<mi>b</mi>
+</mtd>
+<mtd>
+<mo>=</mo>
+</mtd>
+<mtd>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>1</mn>
+<mo>−<!-- − --></mo>
+<mi>y</mi>
+<mo>,</mo>
+</mrow>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo>,</mo>
+<mi>y</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</mtd>
+<mtd>
+<mo>=</mo>
+</mtd>
+<mtd>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<msup>
+<mi>a</mi>
+<mn>2</mn>
+</msup>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mi>b</mi>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mi>b</mi>
+<mo>.</mo>
+</mrow>
+</mtd>
+</mtr>
+</mtable>
+</math>. Nella scrittura di una procedura per calcolare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math>, vorremmo includere come variabili locali non solo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math>, ma anche i nomi di quantità intermedie come <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math>. Un modo per realizzare questo è utilizzare una procedura ausiliaria per legare le variabili locali:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">f x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">f-helper a b</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x </span><span class="opn">(</span><span class="pln">square a</span><span class="clo">))</span><span class="pln">
+       </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> y b</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> a b</span><span class="clo">)))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">f-helper </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x y</span><span class="clo">))</span><span class="pln"> 
+            </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> y</span><span class="clo">)))</span></pre></div>
+<p>Naturalmente, potremmo utilizzare un'espressione <code>lambda</code> per specificare una procedura anonima per binding le nostre variabili locali. Il corpo di <code>f</code> diventa quindi un'unica chiamata a quella procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">f x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">((</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">a b</span><span class="clo">)</span><span class="pln">
+     </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x </span><span class="opn">(</span><span class="pln">square a</span><span class="clo">))</span><span class="pln"> 
+        </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> y b</span><span class="clo">)</span><span class="pln"> 
+        </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> a b</span><span class="clo">)))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x y</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> y</span><span class="clo">)))</span></pre></div>
+<p>Questa struttura è così utile che esiste una forma speciale chiamata <code>let</code> per rendere il suo utilizzo più conveniente. Utilizzando <code>let</code>, la procedura <code>f</code> potrebbe essere scritta come
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">f x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">a </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x y</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">b </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> y</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x </span><span class="opn">(</span><span class="pln">square a</span><span class="clo">))</span><span class="pln">
+       </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> y b</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> a b</span><span class="clo">))))</span></pre></div>
+<p>La forma generale di un'espressione <code>let</code> è
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">⟨</span><var><span class="pln">var</span><span class="pun">₁</span></var><span class="pln">⟩ ⟨</span><var><span class="pln">exp</span><span class="pun">₁</span></var><span class="pln">⟩</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">⟨</span><var><span class="pln">var</span><span class="pun">₂</span></var><span class="pln">⟩ ⟨</span><var><span class="pln">exp</span><span class="pun">₂</span></var><span class="pln">⟩</span><span class="clo">)</span><span class="pln">
+      </span><span class="roman"><span class="pun">…</span></span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">⟨</span><var><span class="pln">var</span><span class="pun">ₙ</span></var><span class="pln">⟩ ⟨</span><var><span class="pln">exp</span><span class="pun">ₙ</span></var><span class="pln">⟩</span><span class="clo">))</span><span class="pln">
+  ⟨</span><var><span class="pln">body</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>che può essere pensato come dire
+</p>
+<div class="example">
+<pre class="example">let ⟨<var>var₁</var>⟩ <span class="roman">have the value</span> ⟨<var>exp₁</var>⟩ <span class="roman">and</span>
+    ⟨<var>var₂</var>⟩ <span class="roman">have the value</span> ⟨<var>exp₂</var>⟩ <span class="roman">and</span>
+    <span class="roman">…</span>
+    ⟨<var>varₙ</var>⟩ <span class="roman">have the value</span> ⟨<var>expₙ</var>⟩
+  <span class="roman">in</span> ⟨<var>body</var>⟩
+</pre></div>
+<p>La prima parte dell'espressione <code>let</code> è una lista di coppie nome-espressione. Quando viene valutata l'espressione <code>let</code>, ogni nome è associato al valore dell'espressione corrispondente. Il corpo dell'espressione <code>let</code> viene valutato con questi nomi legati come variabili locali. Il modo in cui ciò avviene è che l'espressione <code>let</code> viene interpretata come una sintassi alternativa per
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">((</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">⟨</span><var><span class="pln">var</span><span class="pun">₁</span></var><span class="pln">⟩ </span><span class="roman"><span class="pun">…</span></span><span class="pln"> ⟨</span><var><span class="pln">var</span><span class="pun">ₙ</span></var><span class="pln">⟩</span><span class="clo">)</span><span class="pln">
+   ⟨</span><var><span class="pln">body</span></var><span class="pln">⟩</span><span class="clo">)</span><span class="pln">
+ ⟨</span><var><span class="pln">exp</span><span class="pun">₁</span></var><span class="pln">⟩
+ </span><span class="roman"><span class="pun">…</span></span><span class="pln">
+ ⟨</span><var><span class="pln">exp</span><span class="pun">ₙ</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>Non è necessario alcun nuovo meccanismo nell'interprete per fornire le variabili locali. Un'espressione <code>let</code> è semplicemente zucchero sintattico per l'applicazione sottostante <code>lambda</code>.
+</p>
+<p>Dall'equivalenza di cui sopra possiamo vedere che il scope di una variabile specificata da un'espressione <code>let</code> è il corpo del <code>let</code>. Ciò implica che:
+</p>
+<ul>
+<li> <code>Let</code> consente di legare le variabili il più vicino possibile al luogo in cui devono essere utilizzate. Ad esempio, se il valore di <code>x</code> è 5, il valore dell'espressione
+
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">x </span><span class="lit">3</span><span class="clo">))</span><span class="pln">
+     </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x </span><span class="lit">10</span><span class="clo">)))</span><span class="pln">
+   x</span><span class="clo">)</span></pre></div>
+<p>Qui, il <code>x</code> nel corpo del <code>let</code> è 3, quindi il valore dell'espressione <code>let</code> è 33. D'altra parte, il <code>x</code> che è il secondo argomento del <code>+</code> più esterno è ancora 5.
+</p>
+</li><li> I valori delle variabili vengono calcolati fuori dalla <code>let</code>. Questo è importante quando le espressioni che forniscono i valori per le variabili locali dipendono da variabili che hanno lo stesso nome delle variabili locali stesse. Ad esempio, se il valore di <code>x</code> è 2, l'espressione
+
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">x </span><span class="lit">3</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">y </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">2</span><span class="clo">)))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x y</span><span class="clo">))</span></pre></div>
+<p>avrà il valore 12 perché, all'interno del corpo di <code>let</code>, <code>x</code> sarà 3 e <code>y</code> sarà 4 (che è il <code>x</code> esterno più 2).
+</p>
+</li></ul>
+<p>A volte possiamo usare definizioni interne per ottenere lo stesso effetto di <code>let</code>. Ad esempio, avremmo potuto definire la procedura <code>f</code> sopra come
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">f x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> a 
+    </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x y</span><span class="clo">)))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> b </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> y</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x </span><span class="opn">(</span><span class="pln">square a</span><span class="clo">))</span><span class="pln">
+     </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> y b</span><span class="clo">)</span><span class="pln">
+     </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> a b</span><span class="clo">)))</span></pre></div>
+<p>Preferiamo, tuttavia, utilizzare <code>let</code> in situazioni del genere e riservare le <code>define</code> interne solo per le procedure interne.<a class="footnote_link" href="#FOOT54" id="DOCF54"><sup>54</sup></a>
+</p>
+<blockquote>
+<p><strong><a id="Exercise-1_002e34"></a>Esercizio 1.34:</strong> Supponiamo di definire la procedura
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">f g</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">g </span><span class="lit">2</span><span class="clo">))</span></pre></div>
+<p>Poi abbiamo
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">f square</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">4</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">f </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> z </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> z </span><span class="lit">1</span><span class="clo">))))</span><span class="pln">
+</span><i><span class="lit">6</span></i>
+</pre></div>
+<p>Che cosa accade se chiediamo (in modo perverso) all'interprete di valutare la combinazione <code>(f f)</code>? Spiegare.
+</p></blockquote>
+<a id="g_t1_002e3_002e3"></a>
+<a id="Procedures-as-General-Methods"></a>
+<h4 class="subsection"><span class="secnum">1.3.3</span><span class="sectitle">Procedure come metodi generali</span></h4>
+<p>Abbiamo introdotto le procedure composte in <a href="1_002e1.html#g_t1_002e1_002e4">1.1.4</a> come un meccanismo per astrarre i modelli di operazioni numeriche, in modo da renderle indipendenti dai numeri particolari coinvolti. Con le procedure di ordine superiore, come la procedura <code>integral</code> di <a href="#g_t1_002e3_002e1">1.3.1</a>, abbiamo iniziato a vedere un tipo di astrazione più potente: procedure utilizzate per esprimere metodi generali di calcolo, indipendenti dalle funzioni particolari coinvolte. In questa sezione discutiamo due esempi più elaborati – metodi generali per trovare zeri e punti fissi di funzioni – e mostriamo come questi metodi possano essere espressi direttamente come procedure.
+</p>
+<a id="Finding-roots-of-equations-by-the-half_002dinterval-method"></a>
+<h5 class="subsubheading">Trovare radici di equazioni mediante il metodo degli intervalli a metà</h5>
+<p>Il <em><a id="index-half_002dinterval-method"></a>metodo dell'intervallo a metà</em> è una tecnica semplice ma potente per trovare le radici di un'equazione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+<mo>=</mo>
+<mn>0</mn>
+</mrow>
+</math>, dove <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> è una funzione continua. L'idea è che, se ci vengono dati i punti <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math> tali che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>a</mi>
+<mo stretchy="false">)</mo>
+<mo>&lt;</mo>
+<mn>0</mn>
+<mo>&lt;</mo>
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>b</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>, allora <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> deve avere almeno uno zero tra <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math>. Per individuare uno zero, sia <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> la media di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math>, e calcoliamo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. Se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+<mo>&gt;</mo>
+<mn>0</mn>
+</mrow>
+</math>, allora <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> deve avere uno zero tra <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math>. Se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+<mo>&lt;</mo>
+<mn>0</mn>
+</mrow>
+</math>, allora <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> deve avere uno zero tra <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math>. Continuando in questo modo, possiamo identificare intervalli sempre più piccoli su cui <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> deve avere uno zero. Quando raggiungiamo un punto in cui l'intervallo è abbastanza piccolo, il processo si ferma. Poiché l'intervallo di incertezza viene ridotto della metà a ogni passo del processo, il numero di passi necessari cresce come <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>log</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mo stretchy="false">(</mo>
+<mi>L</mi>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<mi>T</mi>
+<mo stretchy="false">)</mo>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>, dove <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>L</mi>
+</math> è la lunghezza dell'intervallo originale e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>T</mi>
+</math> è la tolleranza di errore (cioè, la dimensione dell'intervallo che considereremo "abbastanza piccolo"). Ecco una procedura che implementa questa strategia:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">search f neg-point pos-point</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">midpoint 
+         </span><span class="opn">(</span><span class="pln">average neg-point pos-point</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">close-enough? neg-point pos-point</span><span class="clo">)</span><span class="pln">
+        midpoint
+        </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">test-value </span><span class="opn">(</span><span class="pln">f midpoint</span><span class="clo">)))</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> 
+           </span><span class="opn">((</span><span class="pln">positive? test-value</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">(</span><span class="pln">search f neg-point midpoint</span><span class="clo">))</span><span class="pln">
+           </span><span class="opn">((</span><span class="pln">negative? test-value</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">(</span><span class="pln">search f midpoint pos-point</span><span class="clo">))</span><span class="pln">
+           </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> midpoint</span><span class="clo">))))))</span></pre></div>
+<p>Supponiamo di avere inizialmente la funzione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> insieme a punti in cui i suoi valori sono negativi e positivi. Calcoliamo prima il punto medio dei due punti dati. Controlliamo quindi se l'intervallo dato è sufficientemente piccolo e, in tal caso, restituiamo semplicemente il punto medio come risposta. Altrimenti, calcoliamo come valore di prova il valore di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> nel punto medio. Se il valore di prova è positivo, continuiamo il processo con un nuovo intervallo che va dal punto negativo originale al punto medio. Se il valore di prova è negativo, continuiamo con l'intervallo dal punto medio al punto positivo. Infine, c'è la possibilità che il valore di prova sia 0, nel qual caso il punto medio è esso stesso la radice che stiamo cercando.
+</p>
+<p>Per verificare se gli estremi sono "sufficientemente vicini" possiamo utilizzare una procedura simile a quella usata in <a href="1_002e1.html#g_t1_002e1_002e7">1.1.7</a> per calcolare le radici quadrate:<a class="footnote_link" href="#FOOT55" id="DOCF55"><sup>55</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">close-enough? x y</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pun">&lt;</span><span class="pln"> </span><span class="opn">(</span><span class="pln">abs </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> x y</span><span class="clo">))</span><span class="pln"> </span><span class="lit">0.001</span><span class="clo">))</span></pre></div>
+<p><code>Search</code> È scomodo usarlo direttamente, perché potremmo fornire accidentalmente punti in cui i valori di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> non hanno il segno richiesto, nel qual caso otterremmo una risposta errata. Useremo invece <code>search</code> tramite la seguente procedura, che verifica quale degli estremi ha un valore della funzione negativo e quale positivo, e chiama la procedura <code>search</code> di conseguenza. Se la funzione ha lo stesso segno nei due punti dati, il metodo dell'intervallo medio non può essere usato, nel qual caso la procedura segnala un errore.<a class="footnote_link" href="#FOOT56" id="DOCF56"><sup>56</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">half-interval-method f a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">a-value </span><span class="opn">(</span><span class="pln">f a</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">b-value </span><span class="opn">(</span><span class="pln">f b</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="kwd">and</span><span class="pln"> </span><span class="opn">(</span><span class="pln">negative? a-value</span><span class="clo">)</span><span class="pln"> 
+                </span><span class="opn">(</span><span class="pln">positive? b-value</span><span class="clo">))</span><span class="pln">
+           </span><span class="opn">(</span><span class="pln">search f a b</span><span class="clo">))</span><span class="pln">
+          </span><span class="opn">((</span><span class="kwd">and</span><span class="pln"> </span><span class="opn">(</span><span class="pln">negative? b-value</span><span class="clo">)</span><span class="pln"> 
+                </span><span class="opn">(</span><span class="pln">positive? a-value</span><span class="clo">))</span><span class="pln">
+           </span><span class="opn">(</span><span class="pln">search f b a</span><span class="clo">))</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">else</span><span class="pln">
+           </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Values are not of 
+                   opposite sign"</span><span class="pln"> a b</span><span class="clo">)))))</span></pre></div>
+<p>L'esempio seguente utilizza il metodo dei semintervalli per approssimare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>π<!-- π --></mi>
+</math> come radice tra 2 e 4 di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>sin</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>x</mi>
+<mo>=</mo>
+<mn>0</mn>
+</mrow>
+</math>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">half-interval-method sin </span><span class="lit">2.0</span><span class="pln"> </span><span class="lit">4.0</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">3.14111328125</span></i>
+</pre></div>
+<p>Ecco un altro esempio, utilizzando il metodo dell'intervallo medio per cercare una radice dell'equazione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msup>
+<mi>x</mi>
+<mn>3</mn>
+</msup>
+<mo>−<!-- − --></mo>
+<mn>2</mn>
+<mi>x</mi>
+<mo>−<!-- − --></mo>
+<mn>3</mn>
+<mo>=</mo>
+<mn>0</mn>
+</mrow>
+</math> compresa tra 1 e 2:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">half-interval-method 
+ </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x x x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">2</span><span class="pln"> x</span><span class="clo">)</span><span class="pln"> </span><span class="lit">3</span><span class="clo">))</span><span class="pln">
+ </span><span class="lit">1.0</span><span class="pln">
+ </span><span class="lit">2.0</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">1.89306640625</span></i>
+</pre></div>
+<a id="Finding-fixed-points-of-functions"></a>
+<h5 class="subsubheading">Trovare punti fissi di funzioni</h5>
+<p>Un numero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> viene chiamato un <em><a id="index-fixed-point"></a>punto fisso</em> di una funzione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> soddisfa l'equazione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+<mo>=</mo>
+<mi>x</mi>
+</mrow>
+</math>. Per alcune funzioni <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> possiamo localizzare un punto fisso partendo da una stima iniziale e applicando <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> ripetutamente, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+<mo>,</mo>
+</mrow>
+<mspace width="1em"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+<mo stretchy="false">)</mo>
+<mo>,</mo>
+</mrow>
+<mspace width="1em"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+<mo stretchy="false">)</mo>
+<mo stretchy="false">)</mo>
+<mo>,</mo>
+</mrow>
+<mspace width="1em"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>…<!-- … --></mo>
+<mo>,</mo>
+</mrow>
+</math> finché il valore non cambia molto. Utilizzando questa idea, possiamo ideare una procedura <code>fixed-point</code> che prende come input una funzione e una stima iniziale e produce un'approssimazione di un punto fisso della funzione. Applichiamo la funzione ripetutamente fino a trovare due valori successivi la cui differenza è inferiore a una certa tolleranza prescritta:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> tolerance </span><span class="lit">0.00001</span><span class="clo">)</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">fixed-point f first-guess</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">close-enough? v1 v2</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pun">&lt;</span><span class="pln"> </span><span class="opn">(</span><span class="pln">abs </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> v1 v2</span><span class="clo">))</span><span class="pln"> 
+       tolerance</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">try guess</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">next </span><span class="opn">(</span><span class="pln">f guess</span><span class="clo">)))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">close-enough? guess next</span><span class="clo">)</span><span class="pln">
+          next
+          </span><span class="opn">(</span><span class="pln">try next</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">try first-guess</span><span class="clo">))</span></pre></div>
+<p>Ad esempio, possiamo utilizzare questo metodo per approssimare il punto fisso della funzione coseno, partendo da 1 come stima iniziale: <a class="footnote_link" href="#FOOT57" id="DOCF57"><sup>57</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">fixed-point cos </span><span class="lit">1.0</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">.7390822985224023</span></i>
+</pre></div>
+<p>In modo simile, possiamo trovare una soluzione all'equazione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo>=</mo>
+<mi>sin</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>y</mi>
+<mo>+</mo>
+<mi>cos</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>y</mi>
+</mrow>
+</math>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">fixed-point </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sin y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">cos y</span><span class="clo">)))</span><span class="pln">
+             </span><span class="lit">1.0</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">1.2587315962971173</span></i>
+</pre></div>
+<p>Il processo a punto fisso ricorda il processo che abbiamo utilizzato per trovare radici quadrate in <a href="1_002e1.html#g_t1_002e1_002e7">1.1.7</a>. Entrambi si basano sull'idea di migliorare ripetutamente una stima fino a quando il risultato soddisfa un certo criterio. In effetti, possiamo facilmente formulare il calcolo della radice quadrata come una ricerca a punto fisso. Per calcolare la radice quadrata di un numero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math>, è necessario trovare un <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> tale che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msup>
+<mi>y</mi>
+<mn>2</mn>
+</msup>
+<mo>=</mo>
+<mi>x</mi>
+</mrow>
+</math>. Trasformando questa equazione nella forma equivalente <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo>=</mo>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>y</mi>
+</mrow>
+</math>, riconosciamo che stiamo cercando un punto fisso della funzione <a class="footnote_link" href="#FOOT58" id="DOCF58"><sup>58</sup></a> <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>y</mi>
+</mrow>
+</math>, e quindi possiamo provare a calcolare le radici quadrate come
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">fixed-point </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> x y</span><span class="clo">))</span><span class="pln">
+               </span><span class="lit">1.0</span><span class="clo">))</span></pre></div>
+<p>Sfortunatamente, questa ricerca a punto fisso non converge. Consideriamo una stima iniziale <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>y</mi>
+<mn>1</mn>
+</msub>
+</math>. La stima successiva è <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msub>
+<mi>y</mi>
+<mn>2</mn>
+</msub>
+<mo>=</mo>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<msub>
+<mi>y</mi>
+<mn>1</mn>
+</msub>
+</mrow>
+</math> e la stima successiva è <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>y</mi>
+<mn>3</mn>
+</msub>
+<mo>=</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<msub>
+<mi>y</mi>
+<mn>2</mn>
+</msub>
+</mrow>
+<mo>=</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<msub>
+<mi>y</mi>
+<mn>1</mn>
+</msub>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo>=</mo>
+<msub>
+<mi>y</mi>
+<mn>1</mn>
+</msub>
+</math>. Ciò porta a un ciclo infinito in cui le due stime <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>y</mi>
+<mn>1</mn>
+</msub>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>y</mi>
+<mn>2</mn>
+</msub>
+</math> si ripetono continuamente, oscillando intorno alla risposta.
+</p>
+<p>Un modo per controllare tali oscillazioni è impedire che le stime cambino troppo. Poiché la risposta è sempre compresa tra la nostra stima <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>y</mi>
+</mrow>
+</math>, possiamo fare una nuova stima che non sia così lontana da <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> quanto <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>y</mi>
+</mrow>
+</math>, facendo la media di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> con <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>y</mi>
+</mrow>
+</math>, in modo che la prossima stima dopo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> sia <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mn>1</mn>
+<mn>2</mn>
+</mfrac>
+</mrow>
+<mo stretchy="false">(</mo>
+<mi>y</mi>
+<mo>+</mo>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>y</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> invece che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>y</mi>
+</mrow>
+</math>. Il processo di realizzazione di una tale sequenza di stime è semplicemente il processo di ricerca di un punto fisso di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mn>1</mn>
+<mn>2</mn>
+</mfrac>
+</mrow>
+<mo stretchy="false">(</mo>
+<mi>y</mi>
+<mo>+</mo>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>y</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>: 
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">fixed-point 
+   </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">average y </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> x y</span><span class="clo">)))</span><span class="pln">
+   </span><span class="lit">1.0</span><span class="clo">))</span></pre></div>
+<p>(Nota che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+<mo>=</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mn>1</mn>
+<mn>2</mn>
+</mfrac>
+</mrow>
+<mo stretchy="false">(</mo>
+<mi>y</mi>
+<mo>+</mo>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>y</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> è una semplice trasformazione dell'equazione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo>=</mo>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>y</mi>
+<mo>;</mo>
+</mrow>
+</math> per derivarla: aggiungi <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> a entrambi i lati dell'equazione e dividi per 2.)
+</p>
+<p>Con questa modifica, la procedura di radice quadrata funziona. Infatti, se sveliamo le definizioni, possiamo vedere che la sequenza di approssimazioni alla radice quadrata generata qui è esattamente la stessa di quella generata dalla nostra procedura di radice quadrata originale di <a href="1_002e1.html#g_t1_002e1_002e7">1.1.7</a>. Questo approccio di mediazione delle successive approssimazioni a una soluzione, una tecnica che chiamiamo <em><a id="index-average-damping"></a>mediazione ponderata</em>, spesso aiuta la convergenza delle ricerche di punti fissi.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-1_002e35"></a>Esercizio 1.35:</strong> Mostra che la sezione aurea <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>φ<!-- φ --></mi>
+</math> (<a href="1_002e2.html#g_t1_002e2_002e2">1.2.2</a>) è un punto fisso della trasformazione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mn>1</mn>
+<mo>+</mo>
+<mn>1</mn>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>x</mi>
+</mrow>
+</math>, e utilizza questo fatto per calcolare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>φ<!-- φ --></mi>
+</math> mediante la procedura <code>fixed-point</code>.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e36"></a>Esercizio 1.36:</strong> Modifica <code>fixed-point</code> in modo che stampi la sequenza di approssimazioni che genera, utilizzando le primitive <code>newline</code> e <code>display</code> mostrate in <a href="1_002e2.html#Exercise-1_002e22">Esercizio 1.22</a>. Poi trova una soluzione a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msup>
+<mi>x</mi>
+<mi>x</mi>
+</msup>
+<mo>=</mo>
+<mn>1000</mn>
+</mrow>
+</math> trovando un punto fisso di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>log</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mo stretchy="false">(</mo>
+<mn>1000</mn>
+<mo stretchy="false">)</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>log</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. (Usa la procedura primitiva <code>log</code> di Scheme, che calcola i logaritmi naturali.) Confronta il numero di passi che richiede questo con e senza smorzamento medio. (Nota che non puoi iniziare <code>fixed-point</code> con una stima di 1, poiché ciò causerebbe la divisione per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>log</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mo stretchy="false">(</mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+<mo>=</mo>
+<mn>0</mn>
+</mrow>
+</math>.)
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e37"></a>Esercizio 1.37:</strong>
+</p>
+<ol>
+<li> Una <em><a id="index-continued-fraction"></a>frazione continua</em> infinita è un'espressione della forma <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<msub>
+<mi>N</mi>
+<mn>1</mn>
+</msub>
+<mrow>
+<msub>
+<mi>D</mi>
+<mn>1</mn>
+</msub>
+<mo>+</mo>
+<mfrac>
+<msub>
+<mi>N</mi>
+<mn>2</mn>
+</msub>
+<mrow>
+<msub>
+<mi>D</mi>
+<mn>2</mn>
+</msub>
+<mo>+</mo>
+<mfrac>
+<msub>
+<mi>N</mi>
+<mn>3</mn>
+</msub>
+<mrow>
+<msub>
+<mi>D</mi>
+<mn>3</mn>
+</msub>
+<mo>+</mo>
+<mo>…<!-- … --></mo>
+</mrow>
+</mfrac>
+</mrow>
+</mfrac>
+</mrow>
+</mfrac>
+<mo>.</mo>
+</mrow>
+</math>. Come esempio, si può dimostrare che l'espansione in frazione continua infinita con <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>N</mi>
+<mi>i</mi>
+</msub>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>D</mi>
+<mi>i</mi>
+</msub>
+</math> tutti uguali a 1 produce <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>1</mn>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>φ<!-- φ --></mi>
+</mrow>
+</math>, dove <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>φ<!-- φ --></mi>
+</math> è la sezione aurea (descritta in <a href="1_002e2.html#g_t1_002e2_002e2">1.2.2</a>). Un modo per approssimare una frazione continua infinita è troncare l'espansione dopo un dato numero di termini. Tale troncamento — una cosiddetta <a id="index-k_002dterm"></a> frazione continua finita <em><i>k</i>-termine frazione continua finita</em> — ha la forma <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<msub>
+<mi>N</mi>
+<mn>1</mn>
+</msub>
+<mrow>
+<msub>
+<mi>D</mi>
+<mn>1</mn>
+</msub>
+<mo>+</mo>
+<mfrac>
+<msub>
+<mi>N</mi>
+<mn>2</mn>
+</msub>
+<mrow>
+<mo>⋱<!-- ⋱ --></mo>
+<mo>+</mo>
+<mfrac>
+<msub>
+<mi>N</mi>
+<mi>k</mi>
+</msub>
+<msub>
+<mi>D</mi>
+<mi>k</mi>
+</msub>
+</mfrac>
+</mrow>
+</mfrac>
+</mrow>
+</mfrac>
+<mo>.</mo>
+</mrow>
+</math>. Supponiamo che <code>n</code> e <code>d</code> siano procedure di un argomento (l'indice del termine <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>i</mi>
+</math>) che restituiscono i <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>N</mi>
+<mi>i</mi>
+</msub>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>D</mi>
+<mi>i</mi>
+</msub>
+</math> dei termini della frazione continua. Definire una procedura <code>cont-frac</code> tale che la valutazione di <code>(cont-frac n d k)</code> calcoli il valore della frazione continua finita a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>k</mi>
+</math> termini. Verificare la procedura approssimando <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>1</mn>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>φ<!-- φ --></mi>
+</mrow>
+</math> utilizzando
+
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">cont-frac </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">i</span><span class="clo">)</span><span class="pln"> </span><span class="lit">1.0</span><span class="clo">)</span><span class="pln">
+           </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">i</span><span class="clo">)</span><span class="pln"> </span><span class="lit">1.0</span><span class="clo">)</span><span class="pln">
+           k</span><span class="clo">)</span></pre></div>
+<p>Per valori successivi di <code>k</code>, quanto deve essere grande <code>k</code> per ottenere un'approssimazione accurata a 4 cifre decimali?
+</p>
+</li><li> Se la tua procedura <code>cont-frac</code> genera un processo ricorsivo, scrivi una che genera un processo iterativo. Se genera un processo iterativo, scrivi una che genera un processo ricorsivo.
+
+</li></ol>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e38"></a>Esercizio 1.38:</strong> Nel 1737, il matematico svizzero Leonhard Euler pubblicò un memoir <cite>De Fractionibus Continuis</cite>, che includeva un'espansione in frazione continua per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>e</mi>
+<mo>−<!-- − --></mo>
+<mn>2</mn>
+</mrow>
+</math>, dove <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>e</mi>
+</math> è la base dei logaritmi naturali. In questa frazione, i <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>N</mi>
+<mi>i</mi>
+</msub>
+</math> sono tutti 1, e i <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>D</mi>
+<mi>i</mi>
+</msub>
+</math> sono successivamente 1, 2, 1, 1, 4, 1, 1, 6, 1, 1, 8, …. Scrivi un programma che utilizzi la tua procedura <code>cont-frac</code> dall'<a href="#Exercise-1_002e37">Esercizio 1.37</a> per approssimare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>e</mi>
+</math>, basandosi sull'espansione di Euler.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e39"></a>Esercizio 1.39:</strong> Una rappresentazione in frazione continua della funzione tangente è stata pubblicata nel 1770 dal matematico tedesco J.H. Lambert: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>tan</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>x</mi>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mi>x</mi>
+<mrow>
+<mn>1</mn>
+<mo>−<!-- − --></mo>
+<mfrac>
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+<mrow>
+<mn>3</mn>
+<mo>−<!-- − --></mo>
+<mfrac>
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+<mrow>
+<mn>5</mn>
+<mo>−<!-- − --></mo>
+<mo>…<!-- … --></mo>
+</mrow>
+</mfrac>
+</mrow>
+</mfrac>
+</mrow>
+</mfrac>
+<mspace width="thinmathspace"></mspace>
+<mo>,</mo>
+</mrow>
+</math> dove <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> è in radianti. Definisci una procedura <code>(tan-cf x k)</code> che calcola un’approssimazione della funzione tangente basata sulla formula di Lambert. <code>k</code> specifica il numero di termini da calcolare, come nell’<a href="#Exercise-1_002e37">Esercizio 1.37</a>.
+</p></blockquote>
+<a id="g_t1_002e3_002e4"></a>
+<a id="Procedures-as-Returned-Values"></a>
+<h4 class="subsection"><span class="secnum">1.3.4</span><span class="sectitle">Procedure come valori restituiti</span></h4>
+<p>I precedenti esempi dimostrano come la capacità di passare procedure come argomenti aumenta notevolmente la potenza espressiva del nostro linguaggio di programmazione. Possiamo ottenere una potenza espressiva ancora maggiore creando procedure i cui valori restituiti siano altre procedure.
+</p>
+<p>Possiamo illustrare questa idea rivedendo l'esempio del punto fisso descritto alla fine di <a href="#g_t1_002e3_002e3">1.3.3</a>. Abbiamo formulato una nuova versione della procedura per la radice quadrata come ricerca di un punto fisso, partendo dall'osservazione che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msqrt>
+<mi>x</mi>
+</msqrt>
+</math> è un punto fisso della funzione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>y</mi>
+</mrow>
+</math>. Poi abbiamo usato lo smorzamento medio per far convergere le approssimazioni. Lo smorzamento medio è di per sé una tecnica generale utile. Vale a dire, data una funzione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math>, consideriamo la funzione il cui valore in <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> è uguale alla media di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>.
+</p>
+<p>Possiamo esprimere l'idea di ammortamento medio mediante la seguente procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">average-damp f</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x</span><span class="clo">)</span><span class="pln"> 
+    </span><span class="opn">(</span><span class="pln">average x </span><span class="opn">(</span><span class="pln">f x</span><span class="clo">))))</span></pre></div>
+<p><code>Average-damp</code> è una procedura che prende come argomento una procedura <code>f</code> e restituisce come valore una procedura (prodotta dalla <code>lambda</code>) che, quando applicata a un numero <code>x</code>, produce la media di <code>x</code> e <code>(f x)</code>. Ad esempio, l'applicazione di <code>average-damp</code> alla procedura <code>square</code> produce una procedura il cui valore per un certo numero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> è la media di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+</math>. L'applicazione di questa procedura risultante a 10 restituisce la media di 10 e 100, ovvero 55:<a class="footnote_link" href="#FOOT59" id="DOCF59"><sup>59</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">((</span><span class="pln">average-damp square</span><span class="clo">)</span><span class="pln"> </span><span class="lit">10</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">55</span></i>
+</pre></div>
+<p>Utilizzando <code>average-damp</code>, possiamo riformulare la procedura di radice quadrata come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">fixed-point 
+   </span><span class="opn">(</span><span class="pln">average-damp 
+    </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> x y</span><span class="clo">)))</span><span class="pln">
+   </span><span class="lit">1.0</span><span class="clo">))</span></pre></div>
+<p>Notate come questa formulazione renda esplicite le tre idee del metodo: ricerca di punti fissi, smorzamento medio e la funzione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>y</mi>
+</mrow>
+</math>. È istruttivo confrontare questa formulazione del metodo della radice quadrata con la versione originale fornita in <a href="1_002e1.html#g_t1_002e1_002e7">1.1.7</a>. Tenete presente che queste procedure esprimono lo stesso processo, e notate quanto l'idea diventi più chiara quando esprimiamo il processo in termini di queste astrazioni. In generale, ci sono molti modi per formulare un processo come procedura. I programmatori esperti sanno come scegliere formulazioni procedurali che siano particolarmente chiare, e dove gli elementi utili del processo siano esposti come entità separate che possono essere riutilizzate in altre applicazioni. Come semplice esempio di riutilizzo, notate che la radice cubica di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> è un punto fisso della funzione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<msup>
+<mi>y</mi>
+<mn>2</mn>
+</msup>
+</mrow>
+</math>, quindi possiamo immediatamente generalizzare la nostra procedura per la radice quadrata in una che estrae le radici cubiche:<a class="footnote_link" href="#FOOT60" id="DOCF60"><sup>60</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">cube-root x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">fixed-point 
+   </span><span class="opn">(</span><span class="pln">average-damp 
+    </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">y</span><span class="clo">)</span><span class="pln"> 
+      </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> x </span><span class="opn">(</span><span class="pln">square y</span><span class="clo">))))</span><span class="pln">
+   </span><span class="lit">1.0</span><span class="clo">))</span></pre></div>
+<a id="Newton_0027s-method"></a>
+<h5 class="subsubheading">Il metodo di Newton</h5>
+<p>Quando abbiamo presentato per la prima volta la procedura della radice quadrata, in <a href="1_002e1.html#g_t1_002e1_002e7">1.1.7</a>, abbiamo menzionato che si trattava di un caso particolare <em><a id="index-Newton_0027s-method"></a>Metodo di Newton</em>. Se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mi>g</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> è una funzione differenziabile, allora una soluzione dell'equazione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>g</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+<mo>=</mo>
+<mn>0</mn>
+</mrow>
+</math> è un punto fisso della funzione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> dove <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mi>x</mi>
+<mo>−<!-- − --></mo>
+<mfrac>
+<mrow>
+<mi>g</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+<mrow>
+<mi>D</mi>
+<mi>g</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</mfrac>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>D</mi>
+<mi>g</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> è la derivata di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>g</mi>
+</math> valutata in <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math>. Il metodo di Newton consiste nell'utilizzare il metodo dei punti fissi visto sopra per approssimare una soluzione dell'equazione mediante la ricerca di un punto fisso della funzione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+</mrow>
+</math>.<a class="footnote_link" href="#FOOT61" id="DOCF61"><sup>61</sup></a>
+</p>
+<p>Per molte funzioni <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>g</mi>
+</math> e per stime iniziali sufficientemente buone per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math>, il metodo di Newton converge molto rapidamente a una soluzione di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>g</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+<mo>=</mo>
+<mn>0</mn>
+</mrow>
+</math>.<a class="footnote_link" href="#FOOT62" id="DOCF62"><sup>62</sup></a>
+</p>
+<p>Per implementare il metodo di Newton come procedura, dobbiamo prima esprimere l’idea di derivata. Osserva che “derivata”, come lo smorzamento medio, è qualcosa che trasforma una funzione in un’altra funzione. Ad esempio, la derivata della funzione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<msup>
+<mi>x</mi>
+<mn>3</mn>
+</msup>
+</mrow>
+</math> è la funzione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mn>3</mn>
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+</mrow>
+</math>. In generale, se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>g</mi>
+</math> è una funzione e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+</math> è un numero piccolo, allora la derivata <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>D</mi>
+<mi>g</mi>
+</mrow>
+</math> di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>g</mi>
+</math> è la funzione il cui valore per qualsiasi numero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> è dato (nel limite di un piccolo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+</math>) da <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>D</mi>
+<mi>g</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<mi>g</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo>+</mo>
+<mi>d</mi>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+<mo>−<!-- − --></mo>
+<mi>g</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+<mrow>
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+</mfrac>
+<mo>.</mo>
+</mrow>
+</math>. Pertanto, possiamo esprimere l’idea di derivata (prendendo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+</math> come, ad esempio, 0,00001) come la procedura
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">deriv g</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">g </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x dx</span><span class="clo">))</span><span class="pln"> </span><span class="opn">(</span><span class="pln">g x</span><span class="clo">))</span><span class="pln">
+       dx</span><span class="clo">)))</span></pre></div>
+<p>insieme alla definizione
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> dx </span><span class="lit">0.00001</span><span class="clo">)</span></pre></div>
+<p>Come <code>average-damp</code>, <code>deriv</code> è una procedura che prende una procedura come argomento e restituisce una procedura come valore. Ad esempio, per approssimare la derivata di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<msup>
+<mi>x</mi>
+<mn>3</mn>
+</msup>
+</mrow>
+</math> in 5 (il cui valore esatto è 75) possiamo valutare
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">cube x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x x x</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">((</span><span class="pln">deriv cube</span><span class="clo">)</span><span class="pln"> </span><span class="lit">5</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">75.00014999664018</span></i>
+</pre></div>
+<p>Con l'aiuto di <code>deriv</code>, possiamo esprimere il metodo di Newton come un processo a punto fisso:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">newton-transform g</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> x </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="opn">(</span><span class="pln">g x</span><span class="clo">)</span><span class="pln"> 
+            </span><span class="opn">((</span><span class="pln">deriv g</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">)))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">newtons-method g guess</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">fixed-point </span><span class="opn">(</span><span class="pln">newton-transform g</span><span class="clo">)</span><span class="pln"> 
+               guess</span><span class="clo">))</span></pre></div>
+<p>La procedura <code>newton-transform</code> esprime la formula all'inizio di questa sezione, e <code>newtons-method</code> è facilmente definita in termini di essa. Accetta come argomenti una procedura che calcola la funzione per la quale vogliamo trovare un zero, insieme a una stima iniziale. Ad esempio, per trovare la radice quadrata di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math>, possiamo utilizzare il metodo di Newton per trovare un zero della funzione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<msup>
+<mi>y</mi>
+<mn>2</mn>
+</msup>
+<mo>−<!-- − --></mo>
+<mi>x</mi>
+</mrow>
+</math> partendo da una stima iniziale di 1.<a class="footnote_link" href="#FOOT63" id="DOCF63"><sup>63</sup></a>
+</p>
+<p>Questo fornisce un'altra forma della procedura di radice quadrata:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">newtons-method 
+   </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">y</span><span class="clo">)</span><span class="pln"> 
+     </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square y</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">))</span><span class="pln"> 
+   </span><span class="lit">1.0</span><span class="clo">))</span></pre></div>
+<a id="Abstractions-and-first_002dclass-procedures"></a>
+<h5 class="subsubheading">Astrazioni e procedure di prima classe</h5>
+<p>Abbiamo visto due modi per esprimere il calcolo della radice quadrata come un esempio di un metodo più generale, una volta come ricerca di punti fissi e una volta utilizzando il metodo di Newton. Poiché il metodo di Newton era stato espresso come un processo di punti fissi, abbiamo visto in realtà due modi per calcolare le radici quadrate come punti fissi. Ogni metodo inizia con una funzione e trova un punto fisso di una trasformazione della funzione. Possiamo esprimere questa idea generale come una procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">fixed-point-of-transform 
+         g transform guess</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">fixed-point </span><span class="opn">(</span><span class="pln">transform g</span><span class="clo">)</span><span class="pln"> guess</span><span class="clo">))</span></pre></div>
+<p>Questa procedura molto generale prende come argomenti una procedura <code>g</code> che calcola una funzione, una procedura che trasforma <code>g</code> e una stima iniziale. Il risultato restituito è un punto fisso della funzione trasformata.
+</p>
+<p>Utilizzando questa astrazione, possiamo ricondurre il primo calcolo della radice quadrata di questa sezione (in cui cerchiamo un punto fisso della versione con smorzamento medio di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>y</mi>
+</mrow>
+</math>) come un esempio di questo metodo generale:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">fixed-point-of-transform 
+   </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> x y</span><span class="clo">))</span><span class="pln">
+   average-damp
+   </span><span class="lit">1.0</span><span class="clo">))</span></pre></div>
+<p>Analogamente, possiamo esprimere il secondo calcolo della radice quadrata di questa sezione (un esempio del metodo di Newton che trova un punto fisso della trasformazione di Newton di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<msup>
+<mi>y</mi>
+<mn>2</mn>
+</msup>
+<mo>−<!-- − --></mo>
+<mi>x</mi>
+</mrow>
+</math>) come
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">fixed-point-of-transform 
+   </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square y</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">))</span><span class="pln">
+   newton-transform
+   </span><span class="lit">1.0</span><span class="clo">))</span></pre></div>
+<p>Abbiamo iniziato la sezione <a href="#g_t1_002e3">1.3</a> con l'osservazione che le procedure composte sono un meccanismo di astrazione cruciale, perché ci permettono di esprimere metodi generali di calcolo come elementi espliciti nel nostro linguaggio di programmazione. Ora abbiamo visto come le procedure di ordine superiore ci permettono di manipolare questi metodi generali per creare ulteriori astrazioni.
+</p>
+<p>Come programmatori, dovremmo essere attenti alle opportunità per identificare le astrazioni sottostanti nei nostri programmi e costruire su di esse, generalizzandole per creare astrazioni più potenti. Questo non significa che si debba sempre scrivere programmi nel modo più astratto possibile; i programmatori esperti sanno come scegliere il livello di astrazione appropriato per il loro compito. Ma è importante essere in grado di pensare in termini di queste astrazioni, in modo da essere pronti ad applicarle in nuovi contesti. Il significato delle procedure di ordine superiore è che ci permettono di rappresentare queste astrazioni esplicitamente come elementi del nostro linguaggio di programmazione, in modo che possano essere gestite allo stesso modo degli altri elementi computazionali.
+</p>
+<p>In generale, i linguaggi di programmazione impongono restrizioni sulle modalità con cui gli elementi computazionali possono essere manipolati. Gli elementi che hanno le minori restrizioni sono considerati di <em><a id="index-first_002dclass"></a>prima classe</em>. Alcuni dei "diritti e privilegi" degli elementi di prima classe sono:<a class="footnote_link" href="#FOOT64" id="DOCF64"><sup>64</sup></a>
+</p>
+<ul>
+<li> Possono essere denominati da variabili.
+
+</li><li> Possono essere passati come argomenti a procedure.
+
+</li><li> Possono essere restituiti come risultati di procedure.
+
+</li><li> Possono essere incluse in strutture di dati.<a class="footnote_link" href="#FOOT65" id="DOCF65"><sup>65</sup></a>
+</li></ul>
+<p>Lisp, a differenza di altri linguaggi di programmazione comuni, conferisce alle procedure lo status di prima classe. Questo pone sfide per un'implementazione efficiente, ma il guadagno risultante in termini di potenza espressiva è enorme.<a class="footnote_link" href="#FOOT66" id="DOCF66"><sup>66</sup></a>
+</p>
+<blockquote>
+<p><strong><a id="Exercise-1_002e40"></a>Esercizio 1.40:</strong> Definire una procedura <code>cubic</code> che possa essere utilizzata insieme alla procedura <code>newtons-method</code> in espressioni della forma
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">newtons-method </span><span class="opn">(</span><span class="pln">cubic a b c</span><span class="clo">)</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span></pre></div>
+<p>per approssimare gli zeri del cubico <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msup>
+<mi>x</mi>
+<mn>3</mn>
+</msup>
+<mo>+</mo>
+<mi>a</mi>
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+<mo>+</mo>
+<mi>b</mi>
+<mi>x</mi>
+<mo>+</mo>
+<mi>c</mi>
+</mrow>
+</math>.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e41"></a>Esercizio 1.41:</strong> Definire una procedura <code>double</code> che accetti come argomento una procedura con un solo argomento e restituisca una procedura che applica la procedura originale due volte. Ad esempio, se <code>inc</code> è una procedura che aggiunge 1 al suo argomento, allora <code>(double inc)</code> dovrebbe essere una procedura che aggiunge 2. Quale valore viene restituito da
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(((</span><span class="pln">double </span><span class="opn">(</span><span class="pln">double double</span><span class="clo">))</span><span class="pln"> inc</span><span class="clo">)</span><span class="pln"> </span><span class="lit">5</span><span class="clo">)</span></pre></div>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e42"></a>Esercizio 1.42:</strong> Supponiamo che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>g</mi>
+</math> siano due funzioni con un solo argomento. La <em><a id="index-composition"></a>composizione</em> <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> dopo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>g</mi>
+</math> è definita come la funzione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>g</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. Definisci una procedura <code>compose</code> che implementa la composizione. Ad esempio, se <code>inc</code> è una procedura che aggiunge 1 al suo argomento,
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">((</span><span class="pln">compose square inc</span><span class="clo">)</span><span class="pln"> </span><span class="lit">6</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">49</span></i>
+</pre></div>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e43"></a>Esercizio 1.43:</strong> Se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> è una funzione numerica e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> è un intero positivo, allora possiamo formare la <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>n</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>th</mtext>
+</mrow>
+</msup>
+</math> applicazione ripetuta di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math>, che è definita come la funzione che ha valore <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mo>…<!-- … --></mo>
+<mo stretchy="false">(</mo>
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+<mo stretchy="false">)</mo>
+<mo>…<!-- … --></mo>
+<mo stretchy="false">)</mo>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math>. Ad esempio, se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> è la funzione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mi>x</mi>
+<mo>+</mo>
+<mn>1</mn>
+</mrow>
+</math>, allora la <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>n</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>th</mtext>
+</mrow>
+</msup>
+</math> applicazione ripetuta di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> è la funzione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mi>x</mi>
+<mo>+</mo>
+<mi>n</mi>
+</mrow>
+</math>. Se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> è l'operazione di elevamento al quadrato di un numero, allora la <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>n</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>th</mtext>
+</mrow>
+</msup>
+</math> applicazione ripetuta di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> è la funzione che alza il suo argomento alla <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msup>
+<mn>2</mn>
+<mi>n</mi>
+</msup>
+<mtext>-th</mtext>
+</mrow>
+</math> potenza. Scrivi una procedura che accetti come input una procedura che calcola <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> e un intero positivo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> e restituisca la procedura che calcola l'<math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>n</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>th</mtext>
+</mrow>
+</msup>
+</math> applicazione ripetuta di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math>. La tua procedura dovrebbe essere in grado di essere utilizzata come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">((</span><span class="pln">repeated square </span><span class="lit">2</span><span class="clo">)</span><span class="pln"> </span><span class="lit">5</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">625</span></i>
+</pre></div>
+<p>Indicazione: Potresti trovare utile utilizzare <code>compose</code> dall'<a href="#Exercise-1_002e42">Esercizio 1.42</a>.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e44"></a>Esercizio 1.44:</strong> L'idea di <em><a id="index-smoothing"></a>smoothing</em> una funzione è un concetto importante nell'elaborazione dei segnali. Se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> è una funzione e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>d</mi>
+<mi>x</mi>
+</mrow>
+</math> è un numero piccolo, allora la versione smussata di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> è la funzione il cui valore in un punto <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> è la media di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo>−<!-- − --></mo>
+<mi>d</mi>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo>+</mo>
+<mi>d</mi>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. Scrivi una procedura <code>smooth</code> che prende in input una procedura che calcola <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> e restituisce una procedura che calcola la funzione smussata <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math>. A volte è utile ripetere il processo di smussatura di una funzione (cioè, smussare la funzione smussata, e così via) per ottenere la funzione <em><a id="index-n_002dfold-smoothed-function"></a><i>n</i>-fold smussata</em>. Mostra come generare la funzione <i>n</i>-fold smussata di una funzione data utilizzando <code>smooth</code> e <code>repeated</code> dall'<a href="#Exercise-1_002e43">Esercizio 1.43</a>.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e45"></a>Esercizio 1.45:</strong> Abbiamo visto in <a href="#g_t1_002e3_002e3">1.3.3</a> che il tentativo di calcolare le radici quadrate trovando ingenuamente un punto fisso di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>y</mi>
+</mrow>
+</math> non converge, e che questo può essere risolto con lo smorzamento medio. Lo stesso metodo funziona per trovare le radici cubiche come punti fissi dello <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<msup>
+<mi>y</mi>
+<mn>2</mn>
+</msup>
+</mrow>
+</math> smorzato in media. Purtroppo, il processo non funziona per le radici quarte: un singolo smorzamento medio non basta a far convergere la ricerca di un punto fisso per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<msup>
+<mi>y</mi>
+<mn>3</mn>
+</msup>
+</mrow>
+</math>. D'altro canto, se smorziamo due volte in media (cioè usiamo lo smorzamento medio dello smorzamento medio di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<msup>
+<mi>y</mi>
+<mn>3</mn>
+</msup>
+</mrow>
+</math>) la ricerca del punto fisso converge. Eseguire alcuni esperimenti per determinare quanti smorzamenti medi sono necessari per calcolare le radici <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>n</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>th</mtext>
+</mrow>
+</msup>
+</math> come ricerca di un punto fisso basata sullo smorzamento medio ripetuto di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<msup>
+<mi>y</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mspace width="0.1em"></mspace>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msup>
+</mrow>
+</math>. Usare questo per implementare una procedura semplice per calcolare le radici <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>n</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>th</mtext>
+</mrow>
+</msup>
+</math> usando <code>fixed-point</code>, <code>average-damp</code> e la procedura <code>repeated</code> di <a href="#Exercise-1_002e43">Esercizio 1.43</a>. Si assuma che tutte le operazioni aritmetiche necessarie siano disponibili come primitive.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e46"></a>Esercizio 1.46:</strong> Alcuni dei metodi numerici descritti in questo capitolo sono esempi di una strategia computazionale estremamente generale nota come <em><a id="index-iterative-improvement"></a>miglioramento iterativo</em>. Il miglioramento iterativo dice che, per calcolare qualcosa, partiamo da una stima iniziale per la risposta, verifichiamo se la stima è abbastanza buona e, in caso contrario, miglioriamo la stima e continuiamo il processo utilizzando la stima migliorata come nuova stima. Scrivi una procedura <code>iterative-improve</code> che accetti due procedure come argomenti: un metodo per dire se una stima è abbastanza buona e un metodo per migliorare una stima. <code>Iterative-improve</code> deve restituire come valore una procedura che accetti una stima come argomento e continui a migliorare la stima fino a quando non è abbastanza buona. Riscrivi la procedura <code>sqrt</code> di <a href="1_002e1.html#g_t1_002e1_002e7">1.1.7</a> e la procedura <code>fixed-point</code> di <a href="#g_t1_002e3_002e3">1.3.3</a> in termini di <code>iterative-improve</code>.
+</p></blockquote>
+<div class="footnote">
+<h4 class="footnotes-heading">Note a piè di pagina</h4>
+<div id="FOOT49"><p><a class="footnote_backlink" href="#DOCF49"><sup>49</sup></a> Questa serie, solitamente scritta nella forma equivalente <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mi>π<!-- π --></mi>
+<mn>4</mn>
+</mfrac>
+</mrow>
+<mo>=</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>1</mn>
+<mo>−<!-- − --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mn>1</mn>
+<mn>3</mn>
+</mfrac>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mn>1</mn>
+<mn>5</mn>
+</mfrac>
+</mrow>
+</mrow>
+<mo>−<!-- − --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mn>1</mn>
+<mn>7</mn>
+</mfrac>
+</mrow>
+<mo>+</mo>
+<mo>…<!-- … --></mo>
+</mrow>
+</math>, è dovuta a Leibniz. Vedremo come utilizzarla come base per alcuni trucchi numerici sofisticati in <a href="3_002e5.html#g_t3_002e5_002e3">3.5.3</a>.</p>
+</div>
+<div id="FOOT50"><p><a class="footnote_backlink" href="#DOCF50"><sup>50</sup></a> Osserva che abbiamo utilizzato la struttura a blocchi (<a href="1_002e1.html#g_t1_002e1_002e8">1.1.8</a>) per incorporare le definizioni di <code>pi-next</code> e <code>pi-term</code> all'interno di <code>pi-sum</code>, poiché è improbabile che queste procedure siano utili per altri scopi. Vedremo come eliminarle completamente in <a href="#g_t1_002e3_002e2">1.3.2</a>.</p>
+</div>
+<div id="FOOT51"><p><a class="footnote_backlink" href="#DOCF51"><sup>51</sup></a> L'intento di <a href="#Exercise-1_002e31">Esercizio 1.31</a> a <a href="#Exercise-1_002e33">Esercizio 1.33</a> è dimostrare la potenza espressiva che si ottiene utilizzando un'adeguata astrazione per consolidare molte operazioni che sembrano disparate. Tuttavia, anche se l'accumulo e il filtraggio sono idee eleganti, le nostre mani sono un po' legate nell'utilizzarle a questo punto, poiché non abbiamo ancora strutture di dati che offrano mezzi adeguati di combinazione per queste astrazioni. Torneremo su queste idee in <a href="2_002e2.html#g_t2_002e2_002e3">2.2.3</a> quando mostreremo come utilizzare <em><a id="index-sequences"></a>sequenze</em> come interfacce per combinare filtri e accumulatori per costruire astrazioni ancora più potenti. Vedremo come questi metodi diventino veramente efficaci come approccio potente ed elegante per progettare programmi.</p>
+</div>
+<div id="FOOT52"><p><a class="footnote_backlink" href="#DOCF52"><sup>52</sup></a> Questa formula è stata scoperta dal matematico inglese John Wallis nel XVII secolo.</p>
+</div>
+<div id="FOOT53"><p><a class="footnote_backlink" href="#DOCF53"><sup>53</sup></a> Sarebbe più chiaro e meno intimidatorio per chi sta imparando Lisp se si utilizzasse un nome più evidente di <code>lambda</code>, come <code>make-procedure</code>. Ma la convenzione è ben radicata. La notazione è stata adottata dal λ-calcolo, un formalismo matematico introdotto dal logico matematico Alonzo <a href="References.html#Church-_00281941_0029">Church (1941)</a>. Church sviluppò il λ-calcolo per fornire una fondazione rigorosa per lo studio delle nozioni di funzione e applicazione di funzione. Il λ-calcolo è diventato uno strumento fondamentale per le indagini matematiche sulla semantica dei linguaggi di programmazione.</p>
+</div>
+<div id="FOOT54"><p><a class="footnote_backlink" href="#DOCF54"><sup>54</sup></a> Comprendere le definizioni interne abbastanza bene da essere sicuri che un programma significhi ciò che intendiamo richiede un modello più elaborato del processo di valutazione di quello presentato in questo capitolo. Le sottigliezze non sorgono con le definizioni interne di procedure, tuttavia. Torneremo su questo argomento in <a href="4_002e1.html#g_t4_002e1_002e6">4.1.6</a>, dopo aver appreso di più sulla valutazione.</p>
+</div>
+<div id="FOOT55"><p><a class="footnote_backlink" href="#DOCF55"><sup>55</sup></a> Abbiamo utilizzato 0,001 come numero “piccolo” rappresentativo per indicare una tolleranza per l’errore accettabile in un calcolo. La tolleranza appropriata per un calcolo reale dipende dal problema da risolvere e dalle limitazioni del computer e dell’algoritmo. Questa è spesso una considerazione molto sottile, che richiede l’aiuto di un analista numerico o di un altro tipo di mago.</p>
+</div>
+<div id="FOOT56"><p><a class="footnote_backlink" href="#DOCF56"><sup>56</sup></a> Questo può essere realizzato utilizzando <code>error</code>, che prende come argomenti una serie di elementi che vengono stampati come messaggi di errore.</p>
+</div>
+<div id="FOOT57"><p><a class="footnote_backlink" href="#DOCF57"><sup>57</sup></a> Prova questo durante una noiosa lezione: imposta il calcolatore in modalità radiani e poi premi ripetutamente il pulsante <code>cos</code> fino a ottenere il punto fisso.</p>
+</div>
+<div id="FOOT58"><p><a class="footnote_backlink" href="#DOCF58"><sup>58</sup></a> <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mo stretchy="false">↦<!-- ↦ --></mo>
+</math> (pronunciato “maps to”) è il modo del matematico di scrivere <code>lambda</code>. <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo stretchy="false">↦<!-- ↦ --></mo>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>y</mi>
+</mrow>
+</math> significa <code>(lambda (y) (/ x y))</code>, ossia la funzione il cui valore per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> è <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>y</mi>
+</mrow>
+</math>.</p>
+</div>
+<div id="FOOT59"><p><a class="footnote_backlink" href="#DOCF59"><sup>59</sup></a> Osserva che si tratta di una combinazione il cui operatore è a sua volta una combinazione. <a href="1_002e1.html#Exercise-1_002e4">L'esercizio 1.4</a> ha già dimostrato la capacità di formare tali combinazioni, ma era solo un esempio giocoso. Qui cominciamo a vedere la reale necessità di tali combinazioni — quando si applica una procedura che viene ottenuta come valore restituito da una procedura di ordine superiore.</p>
+</div>
+<div id="FOOT60"><p><a class="footnote_backlink" href="#DOCF60"><sup>60</sup></a> Per una generalizzazione ulteriore, vedere <a href="#Exercise-1_002e45">Esercizio 1.45</a>.</p>
+</div>
+<div id="FOOT61"><p><a class="footnote_backlink" href="#DOCF61"><sup>61</sup></a> I libri di calcolo elementare descrivono solitamente il metodo di Newton in termini della sequenza di approssimazioni <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>+</mo>
+<mn>1</mn>
+</mrow>
+</msub>
+<mo>=</mo>
+<msub>
+<mi>x</mi>
+<mi>n</mi>
+</msub>
+<mo>−<!-- − --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>g</mi>
+<mo stretchy="false">(</mo>
+<msub>
+<mi>x</mi>
+<mi>n</mi>
+</msub>
+<mo stretchy="false">)</mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>D</mi>
+<mi>g</mi>
+<mo stretchy="false">(</mo>
+<msub>
+<mi>x</mi>
+<mi>n</mi>
+</msub>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. Avendo un linguaggio per parlare di processi e utilizzando l'idea di punti fissi, la descrizione del metodo diventa più semplice.</p>
+</div>
+<div id="FOOT62"><p><a class="footnote_backlink" href="#DOCF62"><sup>62</sup></a> Il metodo di Newton non converge sempre a una risposta, ma si può dimostrare che in casi favorevoli ogni iterazione raddoppia la precisione in numero di cifre dell'approssimazione alla soluzione. In tali casi, il metodo di Newton converge molto più rapidamente del metodo dell'intervallo medio.</p>
+</div>
+<div id="FOOT63"><p><a class="footnote_backlink" href="#DOCF63"><sup>63</sup></a> Per trovare radici quadrate, il metodo di Newton converge rapidamente alla soluzione corretta da qualsiasi punto di partenza.</p>
+</div>
+<div id="FOOT64"><p><a class="footnote_backlink" href="#DOCF64"><sup>64</sup></a> La nozione di status di prima classe degli elementi dei linguaggi di programmazione è dovuta all'informatico britannico Christopher Strachey (1916-1975).</p>
+</div>
+<div id="FOOT65"><p><a class="footnote_backlink" href="#DOCF65"><sup>65</sup></a> Vedremo esempi di questo dopo aver introdotto le strutture di dati nel <a href="Chapter-2.html#Chapter-2">Capitolo 2<!-- /@w --></a>.</p>
+</div>
+<div id="FOOT66"><p><a class="footnote_backlink" href="#DOCF66"><sup>66</sup></a> Il principale costo di implementazione delle procedure di prima classe è che permettere alle procedure di essere restituite come valori richiede di riservare lo spazio di memoria per le variabili libere di una procedura anche quando la procedura non è in esecuzione. Nella Scheme implementazione che studieremo in <a href="4_002e1.html#g_t4_002e1">4.1</a>, queste variabili sono memorizzate nell'ambiente della procedura.</p>
+</div>
+</div>
+<nav class="header">
+<p>
+Prossimo: <a accesskey="n" href="Chapter-2.html#Chapter-2" rel="next">Capitolo 2</a>, Precedente: <a accesskey="p" href="1_002e2.html#g_t1_002e2" rel="prev">1.2</a>, Superiore: <a accesskey="u" href="#g_t1_002e3" rel="prev">1.3</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+</section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
+<footer class="sicp-ita-attribution" style="margin-top:2.5em;padding:1em 0;border-top:1px solid #ccc;font-size:0.85em;color:#444;text-align:center;"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>
+</html>

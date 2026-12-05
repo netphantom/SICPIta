@@ -1,0 +1,650 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it" xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<!-- Created by GNU Texinfo 5.1, http://www.gnu.org/software/texinfo/ -->
+<head>
+<title>Structure and Interpretation of Computer Programs, 2e: 5.1</title>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 5.1" name="description"/>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 5.1" name="keywords"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="texi2any" name="Generator"/>
+<meta charset="utf-8"/>
+<link href="index.html#Top" rel="start" title="In alto"/>
+<link href="Term-Index.html#Term-Index" rel="index" title="Indice dei termini"/>
+<link href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti"/>
+<link href="Chapter-5.html#Chapter-5" rel="prev" title="Capitolo 5"/>
+<link href="5_002e2.html#g_t5_002e2" rel="next" title="5.2"/>
+<link href="Chapter-5.html#Chapter-5" rel="prev" title="Capitolo 5"/>
+<link href="../assets/style.css" rel="stylesheet" type="text/css"/>
+<link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
+<script src="../assets/jquery.min.js" type="text/javascript"></script>
+<script src="../assets/footnotes.js" type="text/javascript"></script>
+<script src="../assets/browsertest.js" type="text/javascript"></script>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<body>
+<section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t5_002e1"></a>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="5_002e2.html#g_t5_002e2" rel="next">5.2</a>, Precedente: <a accesskey="p" href="Chapter-5.html#Chapter-5" rel="prev">Capitolo 5</a>, Superiore: <a accesskey="u" href="Chapter-5.html#Chapter-5" rel="prev">Capitolo 5</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+<a id="Designing-Register-Machines"></a>
+<h3 class="section"><span class="secnum">5.1</span><span class="sectitle">Progettare macchine a registri</span></h3>
+<p>Per progettare una macchina a registri, dobbiamo progettare i suoi <em><a id="index-data-paths"></a>percorsi dati</em> (registri e operazioni) e il <em><a id="index-controller"></a>controllore</em> che sequenzia queste operazioni. Per illustrare il design di una semplice macchina a registri, esaminiamo l'algoritmo di Euclide, che viene utilizzato per calcolare il massimo comun divisore (<abbr>GCD</abbr>) di due interi. Come abbiamo visto in <a href="1_002e2.html#g_t1_002e2_002e5">1.2.5</a>, l'algoritmo di Euclide può essere eseguito tramite un processo iterativo, come specificato dalla seguente procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">gcd a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> b </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+      a
+      </span><span class="opn">(</span><span class="pln">gcd b </span><span class="opn">(</span><span class="pln">remainder a b</span><span class="clo">))))</span></pre></div>
+<p>Una macchina che esegue questo algoritmo deve tenere traccia di due numeri, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math>, quindi supponiamo che questi numeri siano memorizzati in due registri con quei nomi. Le operazioni di base richieste sono il test del contenuto del registro <code>b</code> per verificare se è uguale a zero e il calcolo del resto del contenuto del registro <code>a</code> diviso per il contenuto del registro <code>b</code>. L'operazione di calcolo del resto è un processo complesso, ma supponiamo per il momento che abbiamo un dispositivo primitivo che calcola i resti. In ogni ciclo dell'algoritmo <abbr>GCD</abbr>, il contenuto del registro <code>a</code> deve essere sostituito con il contenuto del registro <code>b</code>, e il contenuto del registro <code>b</code> deve essere sostituito con il resto del vecchio contenuto del registro <code>a</code> diviso per il vecchio contenuto del registro <code>b</code>. Sarebbe conveniente se queste sostituzioni potessero essere effettuate contemporaneamente, ma nel nostro modello di macchine a registri supponiamo che solo un registro possa essere assegnato un nuovo valore in ogni passo. Per effettuare le sostituzioni, la nostra macchina utilizzerà un terzo registro “temporaneo”, che chiamiamo <code>t</code>. (Innanzitutto il resto verrà inserito nel registro <code>t</code>, poi il contenuto del registro <code>b</code> verrà inserito nel registro <code>a</code>, e infine il resto memorizzato nel registro <code>t</code> verrà inserito nel registro <code>b</code>.)
+</p>
+<p>Possiamo illustrare i registri e le operazioni necessarie per questa macchina utilizzando il diagramma del percorso dei dati mostrato nella <a href="#Figure-5_002e1">Figura 5.1</a>. In questo diagramma, i registri (<code>a</code>, <code>b</code> e <code>t</code>) sono rappresentati da rettangoli. Ogni modo per assegnare un valore a un registro è indicato da una freccia con un <code>X</code> dietro la testa, che punta dalla sorgente dei dati al registro. Possiamo pensare al <code>X</code> come a un pulsante che, quando premuto, consente al valore nella sorgente di "fluire" nel registro designato. L'etichetta accanto a ogni pulsante è il nome che utilizzeremo per riferirci al pulsante. I nomi sono arbitrari e possono essere scelti per avere un valore mnemonico (ad esempio, <code>a&lt;-b</code> indica il pulsante che assegna il contenuto del registro <code>b</code> al registro <code>a</code>). La sorgente dei dati per un registro può essere un altro registro (come nell'assegnamento <code>a&lt;-b</code>), un risultato di operazione (come nell'assegnamento <code>t&lt;-r</code>) o una costante (un valore incorporato che non può essere modificato, rappresentato in un diagramma del percorso dei dati da un triangolo che contiene la costante).
+</p>
+<figure class="float">
+<a id="Figure-5_002e1"></a>
+<object data="../assets/Fig5.1a.std.svg" style="width: 37.90ex; height: 26.07ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 5.1:</strong> Percorsi dei dati per una macchina <abbr>GCD</abbr>.</p>
+</figcaption>
+</figure>
+<p>Un'operazione che calcola un valore a partire da costanti e dal contenuto dei registri viene rappresentata in un diagramma del percorso dei dati da un trapezio che contiene un nome per l'operazione. Ad esempio, la casella marcata <code>rem</code> in <a href="#Figure-5_002e1">Figura 5.1</a> rappresenta un'operazione che calcola il resto del contenuto dei registri <code>a</code> e <code>b</code> a cui è collegata. Le frecce (senza pulsanti) puntano dai registri di ingresso e dalle costanti alla casella, e le frecce connettono il valore di uscita dell'operazione ai registri. Un test viene rappresentato da un cerchio che contiene un nome per il test. Ad esempio, la nostra macchina <abbr>GCD</abbr> ha un'operazione che controlla se il contenuto del registro <code>b</code> è zero. Un test ha anche frecce dai suoi registri di ingresso e dalle costanti, ma non ha frecce di uscita; il suo valore viene utilizzato dal controller piuttosto che dai percorsi dei dati. In generale, il diagramma del percorso dei dati mostra i registri e le operazioni necessarie per la macchina e come devono essere collegati. Se consideriamo le frecce come fili e i pulsanti <code>X</code> come interruttori, il diagramma del percorso dei dati è molto simile al diagramma di collegamento di una macchina che potrebbe essere costruita a partire da componenti elettrici.
+</p>
+<p>Perché i percorsi dati possano effettivamente calcolare i <abbr>GCD</abbr>, i pulsanti devono essere premuti nella sequenza corretta. Descriveremo questa sequenza in termini di un diagramma del controller, come illustrato nella <a href="#Figure-5_002e2">Figura 5.2</a>. Gli elementi del diagramma del controller indicano come devono essere azionati i componenti dei percorsi dati. Le caselle rettangolari nel diagramma del controller identificano i pulsanti dei percorsi dati da premere, e le frecce descrivono la sequenza da un passo all'altro. Il diamante nel diagramma rappresenta una decisione. Una delle due frecce di sequenza sarà seguita, a seconda del valore del test dei percorsi dati identificato nel diamante. Possiamo interpretare il controller in termini di un'analogia fisica: pensiamo al diagramma come a un labirinto in cui rotola una sfera. Quando la sfera rotola in una casella, preme il pulsante dei percorsi dati indicato dalla casella. Quando la sfera rotola in un nodo di decisione (come il test per <code>b</code> = 0), esce dal nodo sul percorso determinato dal risultato del test indicato. Presi insieme, i percorsi dati e il controller descrivono completamente una macchina per calcolare i <abbr>GCD</abbr>. Avviamo il controller (la sfera che rotola) nel punto indicato da <code>start</code>, dopo aver inserito i numeri nei registri <code>a</code> e <code>b</code>. Quando il controller raggiunge <code>done</code>, troveremo il valore del <abbr>GCD</abbr> nel registro <code>a</code>.
+</p>
+<figure class="float">
+<a id="Figure-5_002e2"></a>
+<object data="../assets/Fig5.2.std.svg" style="width: 27.46ex; height: 30.74ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 5.2:</strong> Controllore per una macchina <abbr>GCD</abbr>.</p>
+</figcaption>
+</figure>
+<blockquote>
+<p><strong><a id="Exercise-5_002e1"></a>Esercizio 5.1:</strong> Progettare una macchina a registri per calcolare i fattoriali utilizzando l'algoritmo iterativo specificato dalla seguente procedura. Disegnare i diagrammi del percorso dei dati e del controller per questa macchina.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">factorial n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">iter product counter</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;</span><span class="pln"> counter n</span><span class="clo">)</span><span class="pln">
+        product
+        </span><span class="opn">(</span><span class="pln">iter </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> counter product</span><span class="clo">)</span><span class="pln">
+              </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> counter </span><span class="lit">1</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">iter </span><span class="lit">1</span><span class="pln"> </span><span class="lit">1</span><span class="clo">))</span></pre></div>
+</blockquote>
+<a id="g_t5_002e1_002e1"></a>
+<a id="A-Language-for-Describing-Register-Machines"></a>
+<h4 class="subsection"><span class="secnum">5.1.1</span><span class="sectitle">Un linguaggio per descrivere le macchine a registri</span></h4>
+<p>I diagrammi di data-path e di controller sono adeguati per rappresentare macchine semplici, come <abbr>GCD</abbr>, ma sono poco praticabili per descrivere macchine complesse, come un interprete Lisp. Per permettere di gestire macchine complesse, creeremo un linguaggio che presenti, in forma testuale, tutte le informazioni fornite dai diagrammi di data-path e di controller. Cominceremo con una notazione che riflette direttamente i diagrammi.
+</p>
+<p>Definiamo i percorsi dei dati di una macchina descrivendo i registri e le operazioni. Per descrivere un registro, gli diamo un nome e specifichiamo i pulsanti che controllano l'assegnazione a esso. A ciascuno di questi pulsanti diamo un nome e specifichiamo la fonte dei dati che entra nel registro sotto il controllo del pulsante (la fonte può essere un registro, una costante o un'operazione). Per descrivere un'operazione, le diamo un nome e specifichiamo i suoi ingressi (registri o costanti).
+</p>
+<p>Definiamo il controller di una macchina come una sequenza di <em><a id="index-instructions-1"></a>istruzioni</em> insieme a <em><a id="index-labels"></a>etichette</em> che identificano <em><a id="index-entry-points"></a>punti di ingresso</em> nella sequenza. Un'istruzione è una delle seguenti:
+</p>
+<ul>
+<li> Il nome di un pulsante di percorso dati da premere per assegnare un valore a un registro. (Questo corrisponde a una casella nel diagramma del controller.)
+
+</li><li> Un'istruzione <code>test</code>, che esegue un test specificato.
+
+</li><li> Un ramo condizionale (<code>branch</code>) a una posizione indicata da un'etichetta di controllo, in base al risultato del test precedente. (Il test e il ramo insieme corrispondono a un diamante nel diagramma del controller.) Se il test è falso, il controller dovrebbe continuare con l'istruzione successiva nella sequenza. Altrimenti, il controller dovrebbe continuare con l'istruzione successiva all'etichetta.
+
+</li><li> Un ramo incondizionato (<code>goto</code>) che indica un'etichetta di controllo a cui continuare l'esecuzione.
+
+</li></ul>
+<p>La macchina inizia dall'inizio della sequenza di istruzioni del controller e si ferma quando l'esecuzione raggiunge la fine della sequenza. A meno che un salto non cambi il flusso di controllo, le istruzioni vengono eseguite nell'ordine in cui sono elencate.
+</p>
+<p><a href="#Figure-5_002e3">La figura 5.3</a> mostra la macchina <abbr>GCD</abbr> descritta in questo modo. Questo esempio suggerisce solo la generalità di queste descrizioni, poiché la macchina <abbr>GCD</abbr> è un caso molto semplice: ogni registro ha solo un pulsante, e ogni pulsante e test viene utilizzato solo una volta nel controller.
+</p>
+<blockquote>
+<p><strong><a id="Figure-5_002e3"></a>Figura 5.3:</strong> <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mo stretchy="false">↓<!-- ↓ --></mo>
+</math> Specificazione della macchina <abbr>GCD</abbr>.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">data-paths
+ </span><span class="opn">(</span><span class="pln">registers
+  </span><span class="opn">((</span><span class="pln">name a</span><span class="clo">)</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">buttons </span><span class="opn">((</span><span class="pln">name a</span><span class="pun">&lt;-</span><span class="pln">b</span><span class="clo">)</span><span class="pln"> 
+             </span><span class="opn">(</span><span class="pln">source </span><span class="opn">(</span><span class="pln">register b</span><span class="clo">)))))</span><span class="pln">
+  </span><span class="opn">((</span><span class="pln">name b</span><span class="clo">)</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">buttons </span><span class="opn">((</span><span class="pln">name b</span><span class="pun">&lt;-</span><span class="pln">t</span><span class="clo">)</span><span class="pln">
+             </span><span class="opn">(</span><span class="pln">source </span><span class="opn">(</span><span class="pln">register t</span><span class="clo">)))))</span><span class="pln">
+  </span><span class="opn">((</span><span class="pln">name t</span><span class="clo">)</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">buttons </span><span class="opn">((</span><span class="pln">name t</span><span class="pun">&lt;-</span><span class="pln">r</span><span class="clo">)</span><span class="pln">
+             </span><span class="opn">(</span><span class="pln">source </span><span class="opn">(</span><span class="pln">operation rem</span><span class="clo">))))))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">operations
+  </span><span class="opn">((</span><span class="pln">name rem</span><span class="clo">)</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">inputs </span><span class="opn">(</span><span class="pln">register a</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">register b</span><span class="clo">)))</span><span class="pln">
+  </span><span class="opn">((</span><span class="pln">name </span><span class="pun">=</span><span class="clo">)</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">inputs </span><span class="opn">(</span><span class="pln">register b</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">constant </span><span class="lit">0</span><span class="clo">)))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">controller
+ test-b                </span><span class="roman"><span class="com">; label</span></span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">test </span><span class="pun">=</span><span class="clo">)</span><span class="pln">            </span><span class="roman"><span class="com">; test</span></span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">branch 
+    </span><span class="opn">(</span><span class="pln">label gcd-done</span><span class="clo">))</span><span class="pln">  </span><span class="roman"><span class="com">; conditional branch</span></span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">t</span><span class="pun">&lt;-</span><span class="pln">r</span><span class="clo">)</span><span class="pln">              </span><span class="roman"><span class="com">; button push</span></span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">a</span><span class="pun">&lt;-</span><span class="pln">b</span><span class="clo">)</span><span class="pln">              </span><span class="roman"><span class="com">; button push</span></span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">b</span><span class="pun">&lt;-</span><span class="pln">t</span><span class="clo">)</span><span class="pln">              </span><span class="roman"><span class="com">; button push</span></span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">goto 
+    </span><span class="opn">(</span><span class="pln">label test-b</span><span class="clo">))</span><span class="pln">    </span><span class="roman"><span class="com">; unconditional branch</span></span><span class="pln">
+ gcd-done</span><span class="clo">)</span><span class="pln">             </span><span class="roman"><span class="com">; label</span></span>
+</pre></div>
+</blockquote>
+<p>Sfortunatamente, è difficile leggere una descrizione del genere. Per comprendere le istruzioni del controller dobbiamo continuamente fare riferimento alle definizioni dei nomi dei pulsanti e dei nomi delle operazioni, e per capire cosa fanno i pulsanti potremmo dover fare riferimento alle definizioni dei nomi delle operazioni. Trasformeremo quindi la nostra notazione per combinare le informazioni provenienti dalle descrizioni del percorso dei dati e del controller, in modo da vederle tutte insieme.
+</p>
+<p>Per ottenere questa forma di descrizione, sostituiremo i nomi arbitrari dei pulsanti e delle operazioni con le definizioni del loro comportamento. Ciò significa che, anziché dire (nel controller) “Premi il pulsante <code>t&lt;-r</code>” e separatamente dire (nelle vie dei dati) “Il pulsante <code>t&lt;-r</code> assegna al registro <code>rem</code> il valore dell’operazione <code>t</code>” e “Gli input dell’operazione <code>rem</code> sono il contenuto dei registri <code>a</code> e <code>b</code>”, diremo (nel controller) “Premi il pulsante che assegna al registro <code>t</code> il valore dell’operazione <code>rem</code> sul contenuto dei registri <code>a</code> e <code>b</code>”. Analogamente, anziché dire (nel controller) “Effettua il test <code>=</code>” e separatamente dire (nelle vie dei dati) “Il test <code>=</code> opera sul contenuto del registro <code>b</code> e sulla costante 0”, diremo “Effettua il test <code>=</code> sul contenuto del registro <code>b</code> e sulla costante 0”. Omettiamo la descrizione delle vie dei dati, lasciando solo la sequenza del controller. Così, la macchina <abbr>GCD</abbr> è descritta come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">controller
+ test-b
+   </span><span class="opn">(</span><span class="pln">test </span><span class="opn">(</span><span class="pln">op </span><span class="pun">=</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">const </span><span class="lit">0</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">branch </span><span class="opn">(</span><span class="pln">label gcd-done</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">assign t </span><span class="opn">(</span><span class="pln">op rem</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg a</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">assign a </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">assign b </span><span class="opn">(</span><span class="pln">reg t</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label test-b</span><span class="clo">))</span><span class="pln">
+ gcd-done</span><span class="clo">)</span></pre></div>
+<p>Questa forma di descrizione è più facile da leggere di quella illustrata nella <a href="#Figure-5_002e3">Figura 5.3</a>, ma presenta anche svantaggi:
+</p>
+<ul>
+<li> È più verboso per le macchine grandi, perché le descrizioni complete degli elementi del percorso dati vengono ripetute ogni volta che gli elementi vengono menzionati nella sequenza di istruzioni del controller. (Questo non è un problema nell'esempio <abbr>GCD</abbr>, perché ogni operazione e ogni pulsante viene utilizzato solo una volta.) Inoltre, ripetere le descrizioni del percorso dati oscura la struttura effettiva del percorso dati della macchina; non è evidente per una macchina grande quanti registri, operazioni e pulsanti ci siano e come siano interconnessi.
+
+</li><li> Poiché le istruzioni del controller in una definizione di macchina sembrano espressioni Lisp, è facile dimenticare che non sono espressioni Lisp arbitrarie. Possono denotare solo operazioni legali della macchina. Ad esempio, le operazioni possono operare direttamente solo su costanti e sul contenuto dei registri, non sui risultati di altre operazioni.
+
+</li></ul>
+<p>Nonostante questi svantaggi, utilizzeremo questo linguaggio per macchine a registri in tutto il capitolo, perché ci interesseremo di più a comprendere i controllori che a comprendere gli elementi e le connessioni nei percorsi dati. Tuttavia, dobbiamo tenere presente che la progettazione dei percorsi dati è fondamentale nella progettazione di macchine reali.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-5_002e2"></a>Esercizio 5.2:</strong> Usa il linguaggio della macchina a registri per descrivere la macchina iterativa per il fattoriale di <a href="#Exercise-5_002e1">Esercizio 5.1</a>.
+</p></blockquote>
+<a id="Actions"></a>
+<h5 class="subsubheading">Azioni</h5>
+<p>Modifichiamo la macchina <abbr>GCD</abbr> in modo da poter digitare i numeri di cui vogliamo calcolare il <abbr>GCD</abbr> e ottenere la risposta stampata sul terminale. Non discuteremo di come realizzare una macchina che possa leggere e stampare, ma supponiamo (come facciamo quando utilizziamo <code>read</code> e <code>display</code> in Scheme) che siano disponibili come operazioni primitive.<a class="footnote_link" href="#FOOT286" id="DOCF286"><sup>286</sup></a>
+</p>
+<p><code>Read</code> è simile alle operazioni che abbiamo utilizzato, in quanto produce un valore che può essere memorizzato in un registro. Ma <code>read</code> non prende input da alcun registro; il suo valore dipende da qualcosa che avviene fuori dalle parti della macchina che stiamo progettando. Permetteremo alle operazioni della nostra macchina di avere tale comportamento, e quindi disegneremo e noteremo l'uso di <code>read</code> allo stesso modo in cui facciamo per qualsiasi altra operazione che calcola un valore.
+</p>
+<p><code>Print</code>D'altra parte, differisce in modo fondamentale dalle operazioni che abbiamo utilizzato: non produce un valore di uscita da memorizzare in un registro. Anche se ha un effetto, questo effetto non si manifesta su una parte della macchina che stiamo progettando. Ci riferiremo a questo tipo di operazione come un'operazione di <em><a id="index-action"></a>azione</em>. Rappresenteremo un'azione in un diagramma di percorso dati esattamente come rappresentiamo un'operazione che calcola un valore, come un trapezio che contiene il nome dell'azione. Le frecce puntano alla casella dell'azione da qualsiasi input (registri o costanti). Abbiamo anche associato un pulsante all'azione. Premendo il pulsante l'azione si verifica. Per far sì che un controller prema un pulsante di azione utilizziamo un nuovo tipo di istruzione chiamata <code>perform</code>. Pertanto, l'azione di stampare il contenuto del registro <code>a</code> viene rappresentata in una sequenza di controller dall'istruzione
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">perform </span><span class="opn">(</span><span class="pln">op print</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg a</span><span class="clo">))</span></pre></div>
+<p><a href="#Figure-5_002e4">La figura 5.4</a> mostra i percorsi dati e il controller della nuova macchina <abbr>GCD</abbr>. Invece di far fermare la macchina dopo aver stampato la risposta, l'abbiamo fatta ripartire, in modo che legga ripetutamente un paio di numeri, calcoli il loro <abbr>GCD</abbr> e stampi il risultato. Questa struttura è simile ai cicli di controllo che abbiamo utilizzato negli interpreti del <a href="Chapter-4.html#Chapter-4">Capitolo 4</a>.
+</p>
+<figure class="float">
+<a id="Figure-5_002e4"></a>
+<object data="../assets/Fig5.4c.std.svg" style="width: 59.92ex; height: 69.76ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 5.4:</strong> Una macchina <abbr>GCD</abbr> che legge i dati di ingresso e stampa i risultati.</p>
+</figcaption>
+</figure>
+<a id="g_t5_002e1_002e2"></a>
+<a id="Abstraction-in-Machine-Design"></a>
+<h4 class="subsection"><span class="secnum">5.1.2</span><span class="sectitle">Abstrazione nella progettazione delle macchine</span></h4>
+<p>Spesso definiremo una macchina includendo operazioni “primitive” che in realtà sono molto complesse. Ad esempio, in <a href="5_002e4.html#g_t5_002e4">5.4</a> e <a href="5_002e5.html#g_t5_002e5">5.5</a> trattiamo le manipolazioni dell’ambiente di Scheme come primitive. Tale astrazione è preziosa perché ci permette di ignorare i dettagli di parti della macchina, in modo da concentrarci su altri aspetti del design. Il fatto che abbiamo occultato una grande quantità di complessità, tuttavia, non significa che il design della macchina sia irrealistico. Possiamo sempre sostituire le “primitive” complesse con operazioni primitive più semplici.
+</p>
+<p>Consideriamo la macchina <abbr>GCD</abbr>. La macchina ha un'istruzione che calcola il resto del contenuto dei registri <code>a</code> e <code>b</code> e assegna il risultato al registro <code>t</code>. Se vogliamo costruire la macchina <abbr>GCD</abbr> senza utilizzare un'operazione primitiva di resto, dobbiamo specificare come calcolare i resti in termini di operazioni più semplici, come la sottrazione. Infatti, possiamo scrivere una procedura Scheme che trova i resti in questo modo:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">remainder n d</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&lt;</span><span class="pln"> n d</span><span class="clo">)</span><span class="pln"> n </span><span class="opn">(</span><span class="pln">remainder </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> n d</span><span class="clo">)</span><span class="pln"> d</span><span class="clo">)))</span></pre></div>
+<p>In questo modo possiamo sostituire l'operazione di resto nei percorsi dati della macchina <abbr>GCD</abbr> con un'operazione di sottrazione e un test di comparazione. La <a href="#Figure-5_002e5">figura 5.5</a> mostra i percorsi dati e il controller della macchina elaborata. L'istruzione
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">assign t </span><span class="opn">(</span><span class="pln">op rem</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg a</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">))</span></pre></div>
+<p>nella definizione del controller <abbr>GCD</abbr> è sostituito da una sequenza di istruzioni che contiene un ciclo, come mostrato nella <a href="#Figure-5_002e6">Figura 5.6</a>.
+</p>
+<figure class="float">
+<a id="Figure-5_002e5"></a>
+<object data="../assets/Fig5.5b.std.svg" style="width: 44.03ex; height: 70.71ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 5.5:</strong> Percorsi dei dati e controller per la macchina <abbr>GCD</abbr> elaborata.</p>
+</figcaption>
+</figure>
+<blockquote>
+<p><strong><a id="Figure-5_002e6"></a>Figura 5.6:</strong> <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mo stretchy="false">↓<!-- ↓ --></mo>
+</math>Sequenza di istruzioni del controller per la macchina <abbr>GCD</abbr> nella <a href="#Figure-5_002e5">Figura 5.5</a>.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">controller
+ test-b
+   </span><span class="opn">(</span><span class="pln">test </span><span class="opn">(</span><span class="pln">op </span><span class="pun">=</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">const </span><span class="lit">0</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">branch </span><span class="opn">(</span><span class="pln">label gcd-done</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">assign t </span><span class="opn">(</span><span class="pln">reg a</span><span class="clo">))</span><span class="pln">
+ rem-loop
+   </span><span class="opn">(</span><span class="pln">test </span><span class="opn">(</span><span class="pln">op </span><span class="pun">&lt;</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg t</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">branch </span><span class="opn">(</span><span class="pln">label rem-done</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">assign t </span><span class="opn">(</span><span class="pln">op </span><span class="pun">-</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg t</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label rem-loop</span><span class="clo">))</span><span class="pln">
+ rem-done
+   </span><span class="opn">(</span><span class="pln">assign a </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">assign b </span><span class="opn">(</span><span class="pln">reg t</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label test-b</span><span class="clo">))</span><span class="pln">
+ gcd-done</span><span class="clo">)</span></pre></div>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-5_002e3"></a>Esercizio 5.3:</strong> Progettare una macchina per calcolare radici quadrate utilizzando il metodo di Newton, come descritto in <a href="1_002e1.html#Sec_002e1_002e1_002e7">1.1.7</a>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">good-enough? guess</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pun">&lt;</span><span class="pln"> </span><span class="opn">(</span><span class="pln">abs </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square guess</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">))</span><span class="pln"> </span><span class="lit">0.001</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">improve guess</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">average guess </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> x guess</span><span class="clo">)))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt-iter guess</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">good-enough? guess</span><span class="clo">)</span><span class="pln">
+        guess
+        </span><span class="opn">(</span><span class="pln">sqrt-iter </span><span class="opn">(</span><span class="pln">improve guess</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">sqrt-iter </span><span class="lit">1.0</span><span class="clo">))</span></pre></div>
+<p>Iniziare assumendo che le operazioni <code>good-enough?</code> e <code>improve</code> siano disponibili come primitive. Poi mostrare come espanderle in termini di operazioni aritmetiche. Descrivere ogni versione del design della macchina <code>sqrt</code> disegnando un diagramma del percorso dei dati e scrivendo una definizione del controller nel linguaggio della macchina a registri.
+</p></blockquote>
+<a id="g_t5_002e1_002e3"></a>
+<a id="Subroutines"></a>
+<h4 class="subsection"><span class="secnum">5.1.3</span><span class="sectitle">Subroutines</span></h4>
+<p>Quando si progetta una macchina per eseguire un calcolo, spesso preferiamo organizzare i componenti in modo che siano condivisi da diverse parti del calcolo piuttosto che duplicarli. Consideriamo una macchina che include due calcoli <abbr>GCD</abbr> – uno che trova il <abbr>GCD</abbr> del contenuto dei registri <code>a</code> e <code>b</code> e uno che trova il <abbr>GCD</abbr> del contenuto dei registri <code>c</code> e <code>d</code>. Potremmo iniziare assumendo che abbiamo un'operazione primitiva <code>gcd</code>, poi espandere le due istanze di <code>gcd</code> in termini di operazioni più primitive. <a href="#Figure-5_002e7">Figura 5.7</a> mostra solo le parti <abbr>GCD</abbr> dei percorsi dati della macchina risultante, senza mostrare come si connettono al resto della macchina. La figura mostra anche le parti corrispondenti della sequenza del controller della macchina.
+</p>
+<figure class="float">
+<a id="Figure-5_002e7"></a>
+<object data="../assets/Fig5.7b.std.svg" style="width: 56.64ex; height: 63.20ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 5.7:</strong> Parti dei percorsi dati e della sequenza del controller<!-- /@w --> per una macchina con due calcoli <abbr>GCD</abbr>.</p>
+</figcaption>
+</figure>
+<p>Questa macchina ha due caselle per l'operazione di resto e due caselle per verificare l'uguaglianza. Se i componenti duplicati sono complessi, come la casella del resto, questo non sarà un modo economico per costruire la macchina. Possiamo evitare di duplicare i componenti del percorso dei dati utilizzando gli stessi componenti per entrambi i calcoli di <abbr>GCD</abbr>, a condizione che ciò non influisca sul resto del calcolo della macchina più grande. Se i valori nei registri <code>a</code> e <code>b</code> non sono necessari quando il controllore arriva a <code>gcd-2</code> (o se questi valori possono essere spostati in altri registri per conservarli), possiamo modificare la macchina in modo che utilizzi i registri <code>a</code> e <code>b</code>, anziché i registri <code>c</code> e <code>d</code>, per calcolare anche il secondo <abbr>GCD</abbr> oltre al primo. Se facciamo questo, otteniamo la sequenza del controllore mostrata in <a href="#Figure-5_002e8">Figura 5.8</a>.
+</p>
+<blockquote>
+<p><strong><a id="Figure-5_002e8"></a>Figura 5.8:</strong> <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mo stretchy="false">↓<!-- ↓ --></mo>
+</math> Parti della sequenza del controller per una macchina che utilizza gli stessi componenti del percorso dati per due calcoli <abbr>GCD</abbr> diversi.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="pln">gcd-1
+ </span><span class="opn">(</span><span class="pln">test </span><span class="opn">(</span><span class="pln">op </span><span class="pun">=</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">const </span><span class="lit">0</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">branch </span><span class="opn">(</span><span class="pln">label after-gcd-1</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">assign t </span><span class="opn">(</span><span class="pln">op rem</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg a</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">assign a </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">assign b </span><span class="opn">(</span><span class="pln">reg t</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label gcd-1</span><span class="clo">))</span><span class="pln">
+after-gcd-1
+  </span><span class="roman"><span class="pun">…</span></span><span class="pln">
+gcd-2
+ </span><span class="opn">(</span><span class="pln">test </span><span class="opn">(</span><span class="pln">op </span><span class="pun">=</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">const </span><span class="lit">0</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">branch </span><span class="opn">(</span><span class="pln">label after-gcd-2</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">assign t </span><span class="opn">(</span><span class="pln">op rem</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg a</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">assign a </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">assign b </span><span class="opn">(</span><span class="pln">reg t</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label gcd-2</span><span class="clo">))</span><span class="pln">
+after-gcd-2</span></pre></div>
+</blockquote>
+<p>Abbiamo eliminato i componenti del percorso dati duplicati (in modo che i percorsi dati siano nuovamente come nella <a href="#Figure-5_002e1">Figura 5.1</a>), ma il controller ora dispone di due sequenze <abbr>GCD</abbr> che differiscono solo per le etichette dei punti di ingresso. Sarebbe meglio sostituire queste due sequenze con ramificazioni a una singola sequenza—una <code>gcd</code> <em><a id="index-subroutine"></a>subroutine</em>—alla cui fine si torna al punto corretto della sequenza di istruzioni principale. Ciò può essere realizzato come segue: prima di procedere alla ramificazione a <code>gcd</code>, inseriamo un valore distintivo (ad esempio 0 o 1) in un registro speciale, <code>continue</code>. Alla fine della <code>gcd</code> subroutine si torna o a <code>after-gcd-1</code> o a <code>after-gcd-2</code>, a seconda del valore del registro <code>continue</code>. <a href="#Figure-5_002e9">Figura 5.9</a> mostra la parte pertinente della sequenza del controller risultante, che comprende solo una singola copia delle istruzioni <code>gcd</code>.
+</p>
+<blockquote>
+<p><strong><a id="Figure-5_002e9"></a>Figura 5.9:</strong> <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mo stretchy="false">↓<!-- ↓ --></mo>
+</math> Utilizzo di un registro <code>continue</code> per evitare la sequenza di controllo duplicata nella <a href="#Figure-5_002e8">Figura 5.8</a>.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="pln">gcd
+ </span><span class="opn">(</span><span class="pln">test </span><span class="opn">(</span><span class="pln">op </span><span class="pun">=</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">const </span><span class="lit">0</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">branch </span><span class="opn">(</span><span class="pln">label gcd-done</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">assign t </span><span class="opn">(</span><span class="pln">op rem</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg a</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">assign a </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">assign b </span><span class="opn">(</span><span class="pln">reg t</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label gcd</span><span class="clo">))</span><span class="pln">
+gcd-done
+ </span><span class="opn">(</span><span class="pln">test </span><span class="opn">(</span><span class="pln">op </span><span class="pun">=</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg continue</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">const </span><span class="lit">0</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">branch </span><span class="opn">(</span><span class="pln">label after-gcd-1</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label after-gcd-2</span><span class="clo">))</span><span class="pln">
+  </span><span class="roman"><span class="pun">…</span></span><span class="pln">
+</span><span class="roman"><span class="com">;; Before branching to </span><code><span class="com">gcd</span></code><span class="com"> from</span></span><span class="pln">
+</span><span class="roman"><span class="com">;; the first place where it is needed,</span></span><span class="pln">
+</span><span class="roman"><span class="com">;; we place 0 in the </span><code><span class="com">continue</span></code><span class="com"> register</span></span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">assign continue </span><span class="opn">(</span><span class="pln">const </span><span class="lit">0</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label gcd</span><span class="clo">))</span><span class="pln">
+after-gcd-1
+  </span><span class="roman"><span class="pun">…</span></span><span class="pln">
+</span><span class="roman"><span class="com">;; Before the second use of </span><code><span class="com">gcd</span></code><span class="com">,</span></span><span class="com"> </span><span class="pln">
+</span><span class="roman"><span class="com">;; we place 1 in the </span><code><span class="com">continue</span></code><span class="com"> register</span></span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">assign continue </span><span class="opn">(</span><span class="pln">const </span><span class="lit">1</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label gcd</span><span class="clo">))</span><span class="pln">
+after-gcd-2</span></pre></div>
+</blockquote>
+<p>Questo è un approccio ragionevole per gestire problemi di piccole dimensioni, ma sarebbe scomodo se ci fossero molte istanze di calcoli <abbr>GCD</abbr> nella sequenza del controller. Per decidere dove continuare l'esecuzione dopo la sottorutina <code>gcd</code>, avremmo bisogno di test nei percorsi dati e istruzioni di branch nel controller per tutti i luoghi che utilizzano <code>gcd</code>. Un metodo più potente per implementare le sottorutine è fare in modo che il registro <code>continue</code> contenga l'etichetta del punto di ingresso nella sequenza del controller in cui l'esecuzione deve continuare quando la sottorutina è terminata. L'implementazione di questa strategia richiede un nuovo tipo di connessione tra i percorsi dati e il controller di una macchina a registri: deve esserci un modo per assegnare a un registro un'etichetta nella sequenza del controller in modo che questo valore possa essere letto dal registro e utilizzato per continuare l'esecuzione al punto di ingresso designato.
+</p>
+<p>Per riflettere questa capacità, estenderemo l'istruzione <code>assign</code> del linguaggio della macchina a registri per consentire l'assegnazione a un registro come valore di un'etichetta della sequenza del controller (come un tipo speciale di costante). Estenderemo anche l'istruzione <code>goto</code> per consentire all'esecuzione di continuare al punto di ingresso descritto dal contenuto di un registro invece che solo a un punto di ingresso descritto da un'etichetta costante. Utilizzando questi nuovi costrutti, possiamo terminare la sottorutina <code>gcd</code> con un salto alla posizione memorizzata nel registro <code>continue</code>. Ciò porta alla sequenza del controller mostrata in <a href="#Figure-5_002e10">Figura 5.10</a>.
+</p>
+<blockquote>
+<p><strong><a id="Figure-5_002e10"></a>Figura 5.10:</strong> <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mo stretchy="false">↓<!-- ↓ --></mo>
+</math> L'assegnazione di etichette al registro <code>continue</code> semplifica e generalizza la strategia mostrata nella <a href="#Figure-5_002e9">Figura 5.9</a>.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="pln">gcd
+ </span><span class="opn">(</span><span class="pln">test </span><span class="opn">(</span><span class="pln">op </span><span class="pun">=</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">const </span><span class="lit">0</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">branch </span><span class="opn">(</span><span class="pln">label gcd-done</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">assign t </span><span class="opn">(</span><span class="pln">op rem</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg a</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">assign a </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">assign b </span><span class="opn">(</span><span class="pln">reg t</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label gcd</span><span class="clo">))</span><span class="pln">
+gcd-done
+ </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">reg continue</span><span class="clo">))</span><span class="pln">
+  </span><span class="roman"><span class="pun">…</span></span><span class="pln">
+</span><span class="roman"><span class="com">;; Before calling </span><code><span class="com">gcd</span></code><span class="com">,</span></span><span class="com"> </span><span class="pln">
+</span><span class="roman"><span class="com">;; we assign to </span><code><span class="com">continue</span></code><span class="com"> the label</span></span><span class="pln">
+</span><span class="roman"><span class="com">;; to which </span><code><span class="com">gcd</span></code><span class="com"> should return.</span></span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">assign continue </span><span class="opn">(</span><span class="pln">label after-gcd-1</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label gcd</span><span class="clo">))</span><span class="pln">
+after-gcd-1
+  </span><span class="roman"><span class="pun">…</span></span><span class="pln">
+</span><span class="roman"><span class="com">;; Here is the second call to </span><code><span class="com">gcd</span></code><span class="com">,</span></span><span class="pln">
+</span><span class="roman"><span class="com">;; with a different continuation.</span></span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">assign continue </span><span class="opn">(</span><span class="pln">label after-gcd-2</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label gcd</span><span class="clo">))</span><span class="pln">
+after-gcd-2</span></pre></div>
+</blockquote>
+<p>Una macchina con più sottorutine potrebbe utilizzare più registri continuation (ad esempio, <code>gcd-continue</code>, <code>factorial-continue</code>) o potremmo far condividere a tutte le sottorutine un unico registro <code>continue</code>. La condivisione è più economica, ma dobbiamo fare attenzione se abbiamo una sottorutina (<code>sub1</code>) che chiama un'altra sottorutina (<code>sub2</code>). A meno che <code>sub1</code> non salvi il contenuto di <code>continue</code> in un altro registro prima di configurare <code>continue</code> per la chiamata a <code>sub2</code>, <code>sub1</code> non saprà dove andare quando sarà terminata. Il meccanismo sviluppato nella sezione successiva per gestire la ricorsione fornisce anche una soluzione migliore a questo problema delle chiamate di sottorutine annidate.
+</p>
+<a id="g_t5_002e1_002e4"></a>
+<a id="Using-a-Stack-to-Implement-Recursion"></a>
+<h4 class="subsection"><span class="secnum">5.1.4</span><span class="sectitle">Utilizzo di un Stack per implementare la ricorsione</span></h4>
+<p>Con le idee illustrate finora, possiamo implementare qualsiasi processo iterativo specificando una macchina a registri che abbia un registro corrispondente a ciascuna variabile di stato del processo. La macchina esegue ripetutamente un ciclo di controllo, cambiando il contenuto dei registri, fino a quando non viene soddisfatta una condizione di terminazione. A ogni punto della sequenza di controllo, lo stato della macchina (che rappresenta lo stato del processo iterativo) è completamente determinato dal contenuto dei registri (i valori delle variabili di stato).
+</p>
+<p>L'implementazione di processi ricorsivi, tuttavia, richiede un meccanismo aggiuntivo. Consideriamo il seguente metodo ricorsivo per calcolare i fattoriali, che abbiamo esaminato per la prima volta in <a href="1_002e2.html#g_t1_002e2_002e1">1.2.1</a>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">factorial n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> 
+      </span><span class="lit">1</span><span class="pln">
+      </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">factorial </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">))</span><span class="pln"> n</span><span class="clo">)))</span></pre></div>
+<p>Come si può vedere dalla procedura, il calcolo di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>!</mo>
+</mrow>
+</math> richiede il calcolo di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+<mo>!</mo>
+</mrow>
+</math>. La nostra macchina <abbr>GCD</abbr>, modellata sulla procedura
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">gcd a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> b </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> 
+      a
+      </span><span class="opn">(</span><span class="pln">gcd b </span><span class="opn">(</span><span class="pln">remainder a b</span><span class="clo">))))</span></pre></div>
+<p>In modo simile, era necessario calcolare un altro <abbr>GCD</abbr>. Ma c'è una differenza importante tra la procedura <code>gcd</code>, che riduce il calcolo originale a un nuovo calcolo di <abbr>GCD</abbr>, e <code>factorial</code>, che richiede di calcolare un altro fattoriale come sottoproblema. In <abbr>GCD</abbr>, la risposta al nuovo calcolo di <abbr>GCD</abbr> è la risposta al problema originale. Per calcolare il successivo <abbr>GCD</abbr>, è sufficiente posizionare i nuovi argomenti nei registri di ingresso della macchina <abbr>GCD</abbr> e riutilizzare i percorsi dati della macchina eseguendo la stessa sequenza di controllo. Quando la macchina ha finito di risolvere il problema di <abbr>GCD</abbr> finale, ha completato tutto il calcolo.
+</p>
+<p>Nel caso del fattoriale (o di qualsiasi processo ricorsivo), la risposta al nuovo sottoproblema di fattoriale non è la risposta al problema originale. Il valore ottenuto per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+<mo>!</mo>
+</mrow>
+</math> deve essere moltiplicato per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> per ottenere la risposta finale. Se proviamo a imitare la struttura del <abbr>GCD</abbr> e risolviamo il sottoproblema di fattoriale decrementando il registro <code>n</code> e riavviando la macchina di fattoriale, non avremo più a disposizione il vecchio valore di <code>n</code> con cui moltiplicare il risultato. Abbiamo quindi bisogno di una seconda macchina di fattoriale per lavorare sul sottoproblema. Questo secondo calcolo di fattoriale ha un sottoproblema di fattoriale, che richiede una terza macchina di fattoriale, e così via. Poiché ogni macchina di fattoriale contiene dentro di sé un'altra macchina di fattoriale, la macchina totale contiene un'infinità di macchine simili e quindi non può essere costruita a partire da un numero fisso e finito di parti.
+</p>
+<p>Tuttavia, possiamo implementare il processo fattoriale come una macchina a registri se riusciamo a organizzare l'uso degli stessi componenti per ogni istanza annidata della macchina. In particolare, la macchina che calcola <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>!</mo>
+</mrow>
+</math> dovrebbe utilizzare gli stessi componenti per lavorare sul sottoproblema del calcolo di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+<mo>!</mo>
+</mrow>
+</math>, sul sottoproblema di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>2</mn>
+<mo stretchy="false">)</mo>
+<mo>!</mo>
+</mrow>
+</math>, e così via. Questo è plausibile perché, sebbene il processo fattoriale imponga che sia necessario un numero illimitato di copie della stessa macchina per eseguire un calcolo, solo una di queste copie deve essere attiva in un dato momento. Quando la macchina si trova di fronte a un sottoproblema ricorsivo, può sospendere il lavoro sul problema principale, riutilizzare gli stessi componenti fisici per lavorare sul sottoproblema, poi continuare il calcolo sospeso.
+</p>
+<p>Nel sottoproblema, il contenuto dei registri sarà diverso da quello del problema principale. (In questo caso il registro <code>n</code> viene decrementato.) Per poter continuare il calcolo sospeso, la macchina deve salvare il contenuto di eventuali registri che saranno necessari dopo la risoluzione del sottoproblema, in modo da poterli ripristinare per continuare il calcolo sospeso. Nel caso del fattoriale, salveremo il vecchio valore del registro <code>n</code>, da ripristinare quando avremo finito di calcolare il fattoriale del registro decrementato <code>n</code>.<a class="footnote_link" href="#FOOT287" id="DOCF287"><sup>287</sup></a>
+</p>
+<p>Poiché non esiste un limite <em>a priori</em> sulla profondità delle chiamate ricorsive annidate, potremmo dover salvare un numero arbitrario di valori dei registri. Questi valori devono essere ripristinati nell'ordine inverso a quello in cui sono stati salvati, poiché in un annidamento di ricorsioni l'ultimo sottoproblema a essere affrontato è il primo a essere risolto. Questo impone l'uso di una struttura dati <em><a id="index-stack-1"></a>stack</em>, o “last in, first out”, per salvare i valori dei registri. Possiamo estendere il linguaggio della macchina a registri includendo un stack aggiungendo due tipi di istruzioni: i valori vengono posti sul stack utilizzando un'istruzione <code>save</code> e ripristinati dal stack utilizzando un'istruzione <code>restore</code>. Dopo una sequenza di valori che è stata <code>save</code>posta sul stack, una sequenza di <code>restore</code> ripristinerà questi valori in ordine inverso.<a class="footnote_link" href="#FOOT288" id="DOCF288"><sup>288</sup></a>
+</p>
+<p>Con l'aiuto del stack, possiamo riutilizzare una singola copia dei percorsi dati della macchina del fattoriale per ogni sottoproblema. C'è un problema di progettazione simile nel riutilizzare la sequenza del controller che aziona i percorsi dati. Per rieseguire il calcolo del fattoriale, il controller non può semplicemente tornare all'inizio, come avviene in un processo iterativo, perché dopo aver risolto il sottoproblema <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+<mo>!</mo>
+</mrow>
+</math>, la macchina deve ancora moltiplicare il risultato per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. Il controller deve sospendere il suo calcolo di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>!</mo>
+</mrow>
+</math>, risolvere il sottoproblema <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+<mo>!</mo>
+</mrow>
+</math>, poi continuare il suo calcolo di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>!</mo>
+</mrow>
+</math>. Questa visione del calcolo del fattoriale suggerisce l'uso del meccanismo di sottoroutine descritto in <a href="#g_t5_002e1_002e3">5.1.3</a>, in cui il controller usa un registro <code>continue</code> per trasferirsi alla parte della sequenza che risolve un sottoproblema e poi continuare da dove aveva lasciato il problema principale. Possiamo quindi creare una sottoroutine del fattoriale che torna al punto di ingresso memorizzato nel registro <code>continue</code>. In ogni chiamata di sottoroutine, salviamo e ripristiniamo <code>continue</code> proprio come facciamo per il registro <code>n</code>, dato che ogni "livello" del calcolo del fattoriale utilizzerà lo stesso registro <code>continue</code>. In altre parole, la sottoroutine del fattoriale deve inserire un nuovo valore in <code>continue</code> quando chiama se stessa per un sottoproblema, ma avrà bisogno del vecchio valore per tornare al punto che l'ha chiamata per risolvere un sottoproblema.
+</p>
+<p><a href="#Figure-5_002e11">Figura 5.11</a> mostra i percorsi dati e il controller per una macchina che implementa la procedura ricorsiva <code>factorial</code>. La macchina dispone di un stack e di tre registri, chiamati <code>n</code>, <code>val</code> e <code>continue</code>. Per semplificare il diagramma dei percorsi dati, non abbiamo indicato i pulsanti di assegnazione dei registri, ma solo i pulsanti di operazione stack (<code>sc</code> e <code>sn</code> per salvare i registri, <code>rc</code> e <code>rn</code> per ripristinare i registri). Per operare la macchina, inseriamo nel registro <code>n</code> il numero di cui vogliamo calcolare il fattoriale e avviamo la macchina. Quando la macchina raggiunge <code>fact-done</code>, il calcolo è terminato e la risposta si troverà nel registro <code>val</code>. Nella sequenza del controller, <code>n</code> e <code>continue</code> vengono salvati prima di ogni chiamata ricorsiva e ripristinati al ritorno dalla chiamata. Il ritorno da una chiamata viene effettuato con un salto alla posizione memorizzata in <code>continue</code>. <code>Continue</code> viene inizializzato all'avvio della macchina in modo che l'ultimo ritorno vada a <code>fact-done</code>. Il registro <code>val</code>, che contiene il risultato del calcolo del fattoriale, non viene salvato prima della chiamata ricorsiva, perché il contenuto precedente di <code>val</code> non è utile dopo il ritorno dalla sottorutina. È necessario solo il nuovo valore, che è il valore prodotto dalla sottocomputazione.
+</p>
+<figure class="float">
+<a id="Figure-5_002e11"></a>
+<object data="../assets/Fig5.11b.std.svg" style="width: 66.14ex; height: 73.13ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 5.11:</strong> Una macchina fattoriale ricorsiva.</p>
+</figcaption>
+</figure>
+<p>Anche se in linea di principio il calcolo del fattoriale richiede una macchina infinita, la macchina in <a href="#Figure-5_002e11">Figura 5.11</a> è in realtà finita eccetto il stack, che è potenzialmente illimitato. Tuttavia, qualsiasi implementazione fisica di un stack sarà di dimensioni finite, e questo limiterà la profondità delle chiamate ricorsive che la macchina può gestire. Questa implementazione del fattoriale illustra la strategia generale per realizzare algoritmi ricorsivi come normali macchine a registri aumentate da stack. Quando si incontra un sottoproblema ricorsivo, salviamo sullo stack i registri i cui valori correnti saranno richiesti dopo che il sottoproblema è risolto, risolviamo il sottoproblema ricorsivo, poi ripristiniamo i registri salvati e continuiamo l'esecuzione sul problema principale. Il registro <code>continue</code> deve sempre essere salvato. Se ci siano altri registri che devono essere salvati dipende dalla macchina particolare, poiché non tutte le computazioni ricorsive necessitano dei valori originali dei registri che vengono modificati durante la soluzione del sottoproblema (vedi <a href="#Exercise-5_002e4">Esercizio 5.4</a>).
+</p>
+<a id="A-double-recursion"></a>
+<h5 class="subsubheading">Una doppia ricorsione</h5>
+<p>Esaminiamo un processo ricorsivo più complesso, il calcolo ricorsivo ad albero dei numeri di Fibonacci, che abbiamo introdotto in <a href="1_002e2.html#g_t1_002e2_002e2">1.2.2</a>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">fib n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&lt;</span><span class="pln"> n </span><span class="lit">2</span><span class="clo">)</span><span class="pln"> 
+      n 
+      </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">fib </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">))</span><span class="pln"> </span><span class="opn">(</span><span class="pln">fib </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> n </span><span class="lit">2</span><span class="clo">)))))</span></pre></div>
+<p>Come per il fattoriale, possiamo implementare il calcolo ricorsivo di Fibonacci come una macchina a registri con i registri <code>n</code>, <code>val</code> e <code>continue</code>. La macchina è più complessa di quella per il fattoriale, perché ci sono due punti nella sequenza del controller in cui dobbiamo eseguire chiamate ricorsive: una per calcolare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> e l'altra per calcolare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>2</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. Per prepararsi a ciascuna di queste chiamate, salviamo i registri i cui valori saranno necessari successivamente, impostiamo il registro <code>n</code> al numero di cui dobbiamo calcolare ricorsivamente il Fib (<math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</math> o <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>2</mn>
+</mrow>
+</math>, rispettivamente) e assegniamo a <code>continue</code> il punto di ingresso nella sequenza principale a cui tornare (<code>afterfib-n-1</code> o <code>afterfib-n-2</code>, rispettivamente). Successivamente, passiamo a <code>fib-loop</code>. Quando torniamo dalla chiamata ricorsiva, la risposta è in <code>val</code>. <a href="#Figure-5_002e12">La figura 5.12 mostra la sequenza del controller per questa macchina.</a>
+</p>
+<blockquote>
+<p><strong><a id="Figure-5_002e12"></a>Figura 5.12:</strong> <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mo stretchy="false">↓<!-- ↓ --></mo>
+</math> Controllore per una macchina che calcola i numeri di Fibonacci.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">controller
+   </span><span class="opn">(</span><span class="pln">assign continue </span><span class="opn">(</span><span class="pln">label fib-done</span><span class="clo">))</span><span class="pln">
+ fib-loop
+   </span><span class="opn">(</span><span class="pln">test </span><span class="opn">(</span><span class="pln">op </span><span class="pun">&lt;</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg n</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">const </span><span class="lit">2</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">branch </span><span class="opn">(</span><span class="pln">label immediate-answer</span><span class="clo">))</span><span class="pln">
+   </span><span class="roman"><span class="com">;; set up to compute Fib(</span><em><span class="com">n</span></em><span class="com"> − 1)</span></span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">save continue</span><span class="clo">)</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">assign continue </span><span class="opn">(</span><span class="pln">label afterfib-n-1</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">save n</span><span class="clo">)</span><span class="pln">           </span><span class="roman"><span class="com">; save old value of </span><code><span class="com">n</span></code></span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">assign n 
+           </span><span class="opn">(</span><span class="pln">op </span><span class="pun">-</span><span class="clo">)</span><span class="pln">
+           </span><span class="opn">(</span><span class="pln">reg n</span><span class="clo">)</span><span class="pln">
+           </span><span class="opn">(</span><span class="pln">const </span><span class="lit">1</span><span class="clo">))</span><span class="pln"> </span><span class="roman"><span class="com">; clobber </span><code><span class="com">n</span></code><span class="com"> to </span><code><span class="com">n-1</span></code></span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">goto 
+    </span><span class="opn">(</span><span class="pln">label fib-loop</span><span class="clo">))</span><span class="pln"> </span><span class="roman"><span class="com">; perform recursive call</span></span><span class="pln">
+ afterfib-n-1 </span><span class="roman"><span class="com">; upon return, </span><code><span class="com">val</span></code><span class="com"> contains Fib(</span><em><span class="com">n</span></em><span class="com"> − 1)</span></span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">restore n</span><span class="clo">)</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">restore continue</span><span class="clo">)</span><span class="pln">
+   </span><span class="roman"><span class="com">;; set up to compute Fib(</span><em><span class="com">n</span></em><span class="com"> − 2)</span></span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">assign n </span><span class="opn">(</span><span class="pln">op </span><span class="pun">-</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg n</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">const </span><span class="lit">2</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">save continue</span><span class="clo">)</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">assign continue </span><span class="opn">(</span><span class="pln">label afterfib-n-2</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">save val</span><span class="clo">)</span><span class="pln">         </span><span class="roman"><span class="com">; save Fib(</span><em><span class="com">n</span></em><span class="com"> − 1)</span></span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label fib-loop</span><span class="clo">))</span><span class="pln">
+ afterfib-n-2 </span><span class="roman"><span class="com">; upon return, </span><code><span class="com">val</span></code><span class="com"> contains Fib(</span><em><span class="com">n</span></em><span class="com"> − 2)</span></span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">assign n 
+           </span><span class="opn">(</span><span class="pln">reg val</span><span class="clo">))</span><span class="pln"> </span><span class="roman"><span class="com">; </span><code><span class="com">n</span></code><span class="com"> now contains Fib(</span><em><span class="com">n</span></em><span class="com"> − 2)</span></span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">restore val</span><span class="clo">)</span><span class="pln">      </span><span class="roman"><span class="com">; </span><code><span class="com">val</span></code><span class="com"> now contains Fib(</span><em><span class="com">n</span></em><span class="com"> − 1)</span></span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">restore continue</span><span class="clo">)</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">assign val        </span><span class="roman"><span class="com">; Fib(</span><em><span class="com">n</span></em><span class="com"> − 1) + Fib(</span><em><span class="com">n</span></em><span class="com"> − 2)</span></span><span class="pln">
+           </span><span class="opn">(</span><span class="pln">op </span><span class="pun">+</span><span class="clo">)</span><span class="pln"> 
+           </span><span class="opn">(</span><span class="pln">reg val</span><span class="clo">)</span><span class="pln">
+           </span><span class="opn">(</span><span class="pln">reg n</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">goto              </span><span class="roman"><span class="com">; return to caller,</span></span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">reg continue</span><span class="clo">))</span><span class="pln">   </span><span class="roman"><span class="com">; answer is in </span><code><span class="com">val</span></code></span><span class="pln">
+ immediate-answer
+   </span><span class="opn">(</span><span class="pln">assign val 
+           </span><span class="opn">(</span><span class="pln">reg n</span><span class="clo">))</span><span class="pln">   </span><span class="roman"><span class="com">; base case: Fib(</span><em><span class="com">n</span></em><span class="com">) = </span><em><span class="com">n</span></em></span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">reg continue</span><span class="clo">))</span><span class="pln">
+ fib-done</span><span class="clo">)</span></pre></div>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-5_002e4"></a>Esercizio 5.4:</strong> Specificare le macchine a registri che implementano ciascuna delle seguenti procedure. Per ogni macchina, scrivere una sequenza di istruzioni del controller e disegnare un diagramma che mostri i percorsi dei dati.
+</p>
+<ol>
+<li> Esponentiazione ricorsiva:
+
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">expt b n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> n </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+      </span><span class="lit">1</span><span class="pln">
+      </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> b </span><span class="opn">(</span><span class="pln">expt b </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">)))))</span></pre></div>
+</li><li> Esponentiazione iterativa:
+
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">expt b n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">expt-iter counter product</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> counter </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+        product
+        </span><span class="opn">(</span><span class="pln">expt-iter </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> counter </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+                   </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> b product</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">expt-iter n </span><span class="lit">1</span><span class="clo">))</span></pre></div>
+</li></ol>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-5_002e5"></a>Esercizio 5.5:</strong> Simulare a mano le macchine per il fattoriale e per Fibonacci, utilizzando input non banali (che richiedono l'esecuzione di almeno una chiamata ricorsiva). Mostrare il contenuto di stack in ogni punto significativo dell'esecuzione.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-5_002e6"></a>Esercizio 5.6:</strong> Ben Bitdiddle osserva che la sequenza del controller della macchina di Fibonacci ha un <code>save</code> in più e un <code>restore</code> in più, che possono essere rimossi per ottenere una macchina più veloce. Dove si trovano queste istruzioni?
+</p></blockquote>
+<a id="g_t5_002e1_002e5"></a>
+<a id="Instruction-Summary"></a>
+<h4 class="subsection"><span class="secnum">5.1.5</span><span class="sectitle">Riassunto delle istruzioni</span></h4>
+<p>Un'istruzione del controller nel nostro linguaggio di macchina a registri ha una delle seguenti forme, dove ciascun <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">⟨</mo>
+<mspace width="0.06em"></mspace>
+<mi>i</mi>
+<mi>n</mi>
+<mi>p</mi>
+<mi>u</mi>
+<msub>
+<mi>t</mi>
+<mi>i</mi>
+</msub>
+<mo stretchy="false">⟩</mo>
+</mrow>
+</math> è o <code>(reg ⟨<var>register-name</var>⟩)</code> o <code>(const ⟨<var>constant-value</var>⟩)</code>. Queste istruzioni sono state introdotte in <a href="#g_t5_002e1_002e1">5.1.1</a>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">assign ⟨</span><var><span class="pln">register-name</span></var><span class="pln">⟩ </span><span class="opn">(</span><span class="pln">reg ⟨</span><var><span class="pln">register-name</span></var><span class="pln">⟩</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">assign ⟨</span><var><span class="pln">register-name</span></var><span class="pln">⟩ 
+        </span><span class="opn">(</span><span class="pln">const ⟨</span><var><span class="pln">constant-value</span></var><span class="pln">⟩</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">assign ⟨</span><var><span class="pln">register-name</span></var><span class="pln">⟩ 
+        </span><span class="opn">(</span><span class="pln">op ⟨</span><var><span class="pln">operation-name</span></var><span class="pln">⟩</span><span class="clo">)</span><span class="pln"> 
+        ⟨</span><var><span class="pln">input</span><span class="pun">₁</span></var><span class="pln">⟩ </span><span class="roman"><span class="pun">…</span></span><span class="pln"> ⟨</span><var><span class="pln">input</span><span class="pun">ₙ</span></var><span class="pln">⟩</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">perform </span><span class="opn">(</span><span class="pln">op ⟨</span><var><span class="pln">operation-name</span></var><span class="pln">⟩</span><span class="clo">)</span><span class="pln"> 
+         ⟨</span><var><span class="pln">input</span><span class="pun">₁</span></var><span class="pln">⟩ 
+         </span><span class="roman"><span class="pun">…</span></span><span class="pln"> 
+         ⟨</span><var><span class="pln">input</span><span class="pun">ₙ</span></var><span class="pln">⟩</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">test </span><span class="opn">(</span><span class="pln">op ⟨</span><var><span class="pln">operation-name</span></var><span class="pln">⟩</span><span class="clo">)</span><span class="pln"> 
+      ⟨</span><var><span class="pln">input</span><span class="pun">₁</span></var><span class="pln">⟩ 
+      </span><span class="roman"><span class="pun">…</span></span><span class="pln"> 
+      ⟨</span><var><span class="pln">input</span><span class="pun">ₙ</span></var><span class="pln">⟩</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">branch </span><span class="opn">(</span><span class="pln">label ⟨</span><var><span class="pln">label-name</span></var><span class="pln">⟩</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label ⟨</span><var><span class="pln">label-name</span></var><span class="pln">⟩</span><span class="clo">))</span></pre></div>
+<p>L'uso dei registri per contenere etichette è stato introdotto in <a href="#g_t5_002e1_002e3">5.1.3</a>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">assign ⟨</span><var><span class="pln">register-name</span></var><span class="pln">⟩ </span><span class="opn">(</span><span class="pln">label ⟨</span><var><span class="pln">label-name</span></var><span class="pln">⟩</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">reg ⟨</span><var><span class="pln">register-name</span></var><span class="pln">⟩</span><span class="clo">))</span></pre></div>
+<p>Le istruzioni per l'uso di stack sono state introdotte in <a href="#g_t5_002e1_002e4">5.1.4</a>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">save ⟨</span><var><span class="pln">register-name</span></var><span class="pln">⟩</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">restore ⟨</span><var><span class="pln">register-name</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>Il solo tipo di <code>⟨</code><var>constant-value</var><code>⟩</code> che abbiamo visto finora è un numero, ma più avanti utilizzeremo stringhe, simboli e liste. Ad esempio, <br/> <code>(const "abc")</code> è la stringa <code>"abc"</code>, <br/> <code>(const abc)</code> è il simbolo <code>abc</code>, <br/> <code>(const (a b c))</code> è la lista <code>(a b c)</code>, <br/> e <code>(const ())</code> è la lista vuota.
+</p>
+<div class="footnote">
+<h4 class="footnotes-heading">Note a piè di pagina</h4>
+<div id="FOOT286"><p><a class="footnote_backlink" href="#DOCF286"><sup>286</sup></a> Questa ipotesi nasconde una grande complessità. Di solito una grande parte dell'implementazione di un sistema Lisp è dedicata a far funzionare la lettura e la stampa.</p>
+</div>
+<div id="FOOT287"><p><a class="footnote_backlink" href="#DOCF287"><sup>287</sup></a> Si potrebbe sostenere che non abbiamo bisogno di salvare il vecchio <code>n</code>; dopo averlo decrementato e risolto il sottoproblema, potremmo semplicemente incrementarlo per recuperare il vecchio valore. Anche se questa strategia funziona per il fattoriale, non può funzionare in generale, poiché il vecchio valore di un registro non può sempre essere calcolato dal nuovo.</p>
+</div>
+<div id="FOOT288"><p><a class="footnote_backlink" href="#DOCF288"><sup>288</sup></a> In <a href="5_002e3.html#g_t5_002e3">5.3</a> vedremo come implementare un stack in termini di operazioni più primitive.</p>
+</div>
+</div>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="5_002e2.html#g_t5_002e2" rel="next">5.2</a>, Precedente: <a accesskey="p" href="Chapter-5.html#Chapter-5" rel="prev">Capitolo 5</a>, Superiore: <a accesskey="u" href="#g_t5_002e1" rel="prev">5.1</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+</section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
+<footer class="sicp-ita-attribution" style="margin-top:2.5em;padding:1em 0;border-top:1px solid #ccc;font-size:0.85em;color:#444;text-align:center;"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>
+</html>

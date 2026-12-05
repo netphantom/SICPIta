@@ -1,0 +1,898 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it" xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<!-- Created by GNU Texinfo 5.1, http://www.gnu.org/software/texinfo/ -->
+<head>
+<title>Structure and Interpretation of Computer Programs, 2e: 2.1</title>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 2.1" name="description"/>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 2.1" name="keywords"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="texi2any" name="Generator"/>
+<meta charset="utf-8"/>
+<link href="index.html#Top" rel="start" title="In alto"/>
+<link href="Term-Index.html#Term-Index" rel="index" title="Indice dei termini"/>
+<link href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti"/>
+<link href="Chapter-2.html#Chapter-2" rel="prev" title="Capitolo 2"/>
+<link href="2_002e2.html#g_t2_002e2" rel="next" title="2.2"/>
+<link href="Chapter-2.html#Chapter-2" rel="prev" title="Capitolo 2"/>
+<link href="../assets/style.css" rel="stylesheet" type="text/css"/>
+<link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
+<script src="../assets/jquery.min.js" type="text/javascript"></script>
+<script src="../assets/footnotes.js" type="text/javascript"></script>
+<script src="../assets/browsertest.js" type="text/javascript"></script>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<body>
+<section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t2_002e1"></a>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="2_002e2.html#g_t2_002e2" rel="next">2.2</a>, Precedente: <a accesskey="p" href="Chapter-2.html#Chapter-2" rel="prev">Capitolo 2</a>, Superiore: <a accesskey="u" href="Chapter-2.html#Chapter-2" rel="prev">Capitolo 2</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+<a id="Introduction-to-Data-Abstraction"></a>
+<h3 class="section"><span class="secnum">2.1</span><span class="sectitle">Introduzione all'astrazione dei dati</span></h3>
+<p>In <a href="1_002e1.html#g_t1_002e1_002e8">1.1.8</a>, abbiamo notato che una procedura utilizzata come elemento nella creazione di una procedura più complessa poteva essere considerata non solo come una collezione di operazioni particolari, ma anche come un'astrazione procedurale. Ciò significa che i dettagli del modo in cui la procedura è stata implementata potrebbero essere nascosti, e la procedura stessa potrebbe essere sostituita da qualsiasi altra procedura con lo stesso comportamento generale. In altre parole, potremmo fare un'astrazione che separa il modo in cui la procedura viene utilizzata dai dettagli del modo in cui è implementata in termini di procedure più primitive. La nozione analoga per i dati composti viene chiamata <em><a id="index-data-abstraction-1"></a>astrazione dei dati</em>. L'astrazione dei dati è una metodologia che ci permette di isolare il modo in cui un oggetto di dati composto viene utilizzato dai dettagli del modo in cui è costruito da oggetti di dati più primitivi.
+</p>
+<p>L'idea di base dell'astrazione dei dati è strutturare i programmi che devono utilizzare oggetti di dati composti in modo che operino su “dati astratti”. Ciò significa che i nostri programmi dovrebbero utilizzare i dati in modo tale da non fare ipotesi sui dati che non sono strettamente necessari per svolgere l'attività in corso. Al tempo stesso, una rappresentazione “concreta” dei dati viene definita indipendentemente dai programmi che utilizzano i dati. L'interfaccia tra queste due parti del nostro sistema sarà un insieme di procedure, chiamate <em><a id="index-selectors"></a>selettori</em> e <em><a id="index-constructors"></a>costruttori</em>, che implementano i dati astratti in termini della rappresentazione concreta. Per illustrare questa tecnica, esamineremo come progettare un insieme di procedure per manipolare i numeri razionali.
+</p>
+<a id="g_t2_002e1_002e1"></a>
+<a id="Example_003a-Arithmetic-Operations-for-Rational-Numbers"></a>
+<h4 class="subsection"><span class="secnum">2.1.1</span><span class="sectitle">Esempio: Operazioni aritmetiche per numeri razionali</span></h4>
+<p>Supponiamo di voler fare aritmetica con numeri razionali. Vogliamo essere in grado di sommare, sottrarre, moltiplicare e dividere questi numeri e di verificare se due numeri razionali sono uguali.
+</p>
+<p>Iniziamo supponendo che abbiamo già un modo per costruire un numero razionale a partire da un numeratore e un denominatore. Supponiamo anche che, dato un numero razionale, abbiamo un modo per estrarre (o selezionare) il suo numeratore e il suo denominatore. Supponiamo inoltre che il costruttore e i selezionatori siano disponibili come procedure:
+</p>
+<ul>
+<li> <code>(make-rat ⟨<var>n</var>⟩ ⟨<var>d</var>⟩)</code> restituisce il numero razionale il cui numeratore è l'intero <code>⟨<var>n</var>⟩</code> e il cui denominatore è l'intero <code>⟨<var>d</var>⟩</code>.
+
+</li><li> <code>(numer ⟨<var>x</var>⟩)</code> restituisce il numeratore del numero razionale <code>⟨<var>x</var>⟩</code>.
+
+</li><li> <code>(denom ⟨<var>x</var>⟩)</code> restituisce il denominatore del numero razionale <code>⟨<var>x</var>⟩</code>.
+
+</li></ul>
+<p>Stiamo utilizzando qui una potente strategia di sintesi: <em><a id="index-wishful-thinking"></a>wishful thinking</em>. Non abbiamo ancora detto come viene rappresentato un numero razionale, o come dovrebbero essere implementate le procedure <code>numer</code>, <code>denom</code> e <code>make-rat</code>. Anche così, se avessimo queste tre procedure, potremmo poi sommare, sottrarre, moltiplicare, dividere e verificare l'uguaglianza utilizzando le seguenti relazioni: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mtable columnalign="right center left" columnspacing="thickmathspace" rowspacing="3pt">
+<mtr>
+<mtd>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<msub>
+<mi>n</mi>
+<mn>1</mn>
+</msub>
+<msub>
+<mi>d</mi>
+<mn>1</mn>
+</msub>
+</mfrac>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<msub>
+<mi>n</mi>
+<mn>2</mn>
+</msub>
+<msub>
+<mi>d</mi>
+<mn>2</mn>
+</msub>
+</mfrac>
+</mrow>
+</mtd>
+<mtd>
+<mo>=</mo>
+</mtd>
+<mtd>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<msub>
+<mi>n</mi>
+<mn>1</mn>
+</msub>
+<msub>
+<mi>d</mi>
+<mn>2</mn>
+</msub>
+<mo>+</mo>
+<msub>
+<mi>n</mi>
+<mn>2</mn>
+</msub>
+<msub>
+<mi>d</mi>
+<mn>1</mn>
+</msub>
+</mrow>
+<mrow>
+<msub>
+<mi>d</mi>
+<mn>1</mn>
+</msub>
+<msub>
+<mi>d</mi>
+<mn>2</mn>
+</msub>
+</mrow>
+</mfrac>
+</mrow>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<msub>
+<mi>n</mi>
+<mn>1</mn>
+</msub>
+<msub>
+<mi>d</mi>
+<mn>1</mn>
+</msub>
+</mfrac>
+</mrow>
+<mo>−<!-- − --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<msub>
+<mi>n</mi>
+<mn>2</mn>
+</msub>
+<msub>
+<mi>d</mi>
+<mn>2</mn>
+</msub>
+</mfrac>
+</mrow>
+</mtd>
+<mtd>
+<mo>=</mo>
+</mtd>
+<mtd>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<msub>
+<mi>n</mi>
+<mn>1</mn>
+</msub>
+<msub>
+<mi>d</mi>
+<mn>2</mn>
+</msub>
+<mo>−<!-- − --></mo>
+<msub>
+<mi>n</mi>
+<mn>2</mn>
+</msub>
+<msub>
+<mi>d</mi>
+<mn>1</mn>
+</msub>
+</mrow>
+<mrow>
+<msub>
+<mi>d</mi>
+<mn>1</mn>
+</msub>
+<msub>
+<mi>d</mi>
+<mn>2</mn>
+</msub>
+</mrow>
+</mfrac>
+</mrow>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<msub>
+<mi>n</mi>
+<mn>1</mn>
+</msub>
+<msub>
+<mi>d</mi>
+<mn>1</mn>
+</msub>
+</mfrac>
+</mrow>
+<mo>×<!-- × --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<msub>
+<mi>n</mi>
+<mn>2</mn>
+</msub>
+<msub>
+<mi>d</mi>
+<mn>2</mn>
+</msub>
+</mfrac>
+</mrow>
+</mtd>
+<mtd>
+<mo>=</mo>
+</mtd>
+<mtd>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<msub>
+<mi>n</mi>
+<mn>1</mn>
+</msub>
+<msub>
+<mi>n</mi>
+<mn>2</mn>
+</msub>
+</mrow>
+<mrow>
+<msub>
+<mi>d</mi>
+<mn>1</mn>
+</msub>
+<msub>
+<mi>d</mi>
+<mn>2</mn>
+</msub>
+</mrow>
+</mfrac>
+</mrow>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mfrac>
+<mrow class="MJX-TeXAtom-ORD">
+<msub>
+<mi>n</mi>
+<mn>1</mn>
+</msub>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<msub>
+<mi>d</mi>
+<mn>1</mn>
+</msub>
+</mrow>
+<mrow class="MJX-TeXAtom-ORD">
+<msub>
+<mi>n</mi>
+<mn>2</mn>
+</msub>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<msub>
+<mi>d</mi>
+<mn>2</mn>
+</msub>
+</mrow>
+</mfrac>
+</mtd>
+<mtd>
+<mo>=</mo>
+</mtd>
+<mtd>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<msub>
+<mi>n</mi>
+<mn>1</mn>
+</msub>
+<msub>
+<mi>d</mi>
+<mn>2</mn>
+</msub>
+</mrow>
+<mrow>
+<msub>
+<mi>d</mi>
+<mn>1</mn>
+</msub>
+<msub>
+<mi>n</mi>
+<mn>2</mn>
+</msub>
+</mrow>
+</mfrac>
+</mrow>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<msub>
+<mi>n</mi>
+<mn>1</mn>
+</msub>
+<msub>
+<mi>d</mi>
+<mn>1</mn>
+</msub>
+</mfrac>
+</mrow>
+</mtd>
+<mtd>
+<mo>=</mo>
+</mtd>
+<mtd>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<msub>
+<mi>n</mi>
+<mn>2</mn>
+</msub>
+<msub>
+<mi>d</mi>
+<mn>2</mn>
+</msub>
+</mfrac>
+</mrow>
+<mspace width="1em"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext> </mtext>
+<mi mathvariant="normal">i</mi>
+<mi mathvariant="normal">f</mi>
+<mtext> </mtext>
+<mi mathvariant="normal">a</mi>
+<mi mathvariant="normal">n</mi>
+<mi mathvariant="normal">d</mi>
+<mtext> </mtext>
+<mi mathvariant="normal">o</mi>
+<mi mathvariant="normal">n</mi>
+<mi mathvariant="normal">l</mi>
+<mi mathvariant="normal">y</mi>
+<mtext> </mtext>
+<mi mathvariant="normal">i</mi>
+<mi mathvariant="normal">f</mi>
+<mspace width="1em"></mspace>
+</mrow>
+<msub>
+<mi>n</mi>
+<mn>1</mn>
+</msub>
+<msub>
+<mi>d</mi>
+<mn>2</mn>
+</msub>
+<mo>=</mo>
+<msub>
+<mi>n</mi>
+<mn>2</mn>
+</msub>
+<msub>
+<mi>d</mi>
+<mn>1</mn>
+</msub>
+<mo>.</mo>
+</mtd>
+</mtr>
+</mtable>
+</math> Possiamo esprimere queste regole come procedure:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">add-rat x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">make-rat </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom y</span><span class="clo">))</span><span class="pln">
+               </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom x</span><span class="clo">)))</span><span class="pln">
+            </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom y</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sub-rat x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">make-rat </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom y</span><span class="clo">))</span><span class="pln">
+               </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom x</span><span class="clo">)))</span><span class="pln">
+            </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom y</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">mul-rat x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">make-rat </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer y</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom y</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">div-rat x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">make-rat </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom y</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer y</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">equal-rat? x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom y</span><span class="clo">))</span><span class="pln">
+     </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom x</span><span class="clo">))))</span></pre></div>
+<p>Ora abbiamo le operazioni sui numeri razionali definite in termini delle procedure selezionatrice e costruttrice <code>numer</code>, <code>denom</code> e <code>make-rat</code>. Ma non le abbiamo ancora definite. Ci serve un modo per unire un numeratore e un denominatore per formare un numero razionale.
+</p>
+<a id="Pairs"></a>
+<h5 class="subsubheading">Coppie</h5>
+<p>Per permetterci di implementare il livello concreto dell'astrazione dei dati, il nostro linguaggio fornisce una struttura composta chiamata <em><a id="index-pair"></a>pair</em>, che può essere costruita con la procedura primitiva <code>cons</code>. Questa procedura prende due argomenti e restituisce un oggetto di dati composto che contiene i due argomenti come parti. Dato un paio, possiamo estrarre le parti utilizzando le procedure primitive <code>car</code> e <code>cdr</code>.<a class="footnote_link" href="#FOOT68" id="DOCF68"><sup>68</sup></a> Pertanto, possiamo utilizzare <code>cons</code>, <code>car</code> e <code>cdr</code> come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> x </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">2</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> x</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">1</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> x</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">2</span></i>
+</pre></div>
+<p>Osserva che un paio è un oggetto di dati che può essere dato un nome e manipolato, proprio come un oggetto di dati primitivo. Inoltre, <code>cons</code> può essere utilizzato per formare paia i cui elementi sono paia, e così via:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> x </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">2</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> y </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">4</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> z </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> x y</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> z</span><span class="clo">))</span><span class="pln">
+</span><i><span class="lit">1</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> z</span><span class="clo">))</span><span class="pln">
+</span><i><span class="lit">3</span></i>
+</pre></div>
+<p>In <a href="2_002e2.html#g_t2_002e2">2.2</a> vedremo come questa capacità di combinare coppie significa che le coppie possono essere utilizzate come blocchi di costruzione di uso generale per creare ogni sorta di strutture di dati complesse. La primitiva di dati composti <em><a id="index-pair-1"></a>pair</em>, implementata dalle procedure <code>cons</code>, <code>car</code> e <code>cdr</code>, è l'unico elemento di collegamento di cui abbiamo bisogno. Gli oggetti di dati costruiti a partire da coppie vengono chiamati <em><a id="index-list_002dstructured"></a>dati strutturati in lista</em>.
+</p>
+<a id="Representing-rational-numbers"></a>
+<h5 class="subsubheading">Rappresentare i numeri razionali</h5>
+<p>Le coppie offrono un modo naturale per completare il sistema dei numeri razionali. Basta rappresentare un numero razionale come una coppia di due interi: il numeratore e il denominatore. Poi <code>make-rat</code>, <code>numer</code> e <code>denom</code> possono essere implementati facilmente come segue:<a class="footnote_link" href="#FOOT69" id="DOCF69"><sup>69</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-rat n d</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> n d</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> x</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> x</span><span class="clo">))</span></pre></div>
+<p>Per visualizzare i risultati dei nostri calcoli, possiamo stampare i numeri razionali stampando il numeratore, una barra e il denominatore: <a class="footnote_link" href="#FOOT70" id="DOCF70"><sup>70</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">print-rat x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">newline</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">display </span><span class="opn">(</span><span class="pln">numer x</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">display </span><span class="str">"/"</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">display </span><span class="opn">(</span><span class="pln">denom x</span><span class="clo">)))</span></pre></div>
+<p>Ora possiamo provare le nostre procedure per numeri razionali:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> one-half </span><span class="opn">(</span><span class="pln">make-rat </span><span class="lit">1</span><span class="pln"> </span><span class="lit">2</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">print-rat one-half</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">1/2</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> one-third </span><span class="opn">(</span><span class="pln">make-rat </span><span class="lit">1</span><span class="pln"> </span><span class="lit">3</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">print-rat
+ </span><span class="opn">(</span><span class="pln">add-rat one-half one-third</span><span class="clo">))</span><span class="pln">
+</span><i><span class="lit">5/6</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">print-rat
+ </span><span class="opn">(</span><span class="pln">mul-rat one-half one-third</span><span class="clo">))</span><span class="pln">
+</span><i><span class="lit">1/6</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">print-rat
+ </span><span class="opn">(</span><span class="pln">add-rat one-third one-third</span><span class="clo">))</span><span class="pln">
+</span><i><span class="lit">6/9</span></i>
+</pre></div>
+<p>Come mostra l'esempio finale, la nostra implementazione di numeri razionali non riduce i numeri razionali ai minimi termini. Possiamo rimediare cambiando <code>make-rat</code>. Se abbiamo una procedura <code>gcd</code> come quella in <a href="1_002e2.html#g_t1_002e2_002e5">1.2.5</a> che produce il massimo comun divisore di due interi, possiamo usare <code>gcd</code> per ridurre il numeratore e il denominatore ai minimi termini prima di costruire la coppia:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-rat n d</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">g </span><span class="opn">(</span><span class="pln">gcd n d</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> n g</span><span class="clo">)</span><span class="pln"> 
+          </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> d g</span><span class="clo">))))</span></pre></div>
+<p>Ora abbiamo
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">print-rat 
+ </span><span class="opn">(</span><span class="pln">add-rat one-third one-third</span><span class="clo">))</span><span class="pln">
+</span><i><span class="lit">2/3</span></i>
+</pre></div>
+<p>Come desiderato. Questa modifica è stata realizzata modificando il costruttore <code>make-rat</code> senza modificare alcuna delle procedure (come <code>add-rat</code> e <code>mul-rat</code>) che implementano le operazioni effettive.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-2_002e1"></a>Esercizio 2.1:</strong> Definire una versione migliore di <code>make-rat</code> che gestisca sia argomenti positivi che negativi. <code>Make-rat</code> dovrebbe normalizzare il segno in modo che, se il numero razionale è positivo, sia il numeratore che il denominatore siano positivi, e se il numero razionale è negativo, solo il numeratore sia negativo.
+</p></blockquote>
+<a id="g_t2_002e1_002e2"></a>
+<a id="Abstraction-Barriers"></a>
+<h4 class="subsection"><span class="secnum">2.1.2</span><span class="sectitle">Barriere di astrazione</span></h4>
+<p>Prima di continuare con ulteriori esempi di dati composti e di astrazione dei dati, consideriamo alcuni dei problemi sollevati dall'esempio dei numeri razionali. Abbiamo definito le operazioni sui numeri razionali in termini di un costruttore <code>make-rat</code> e di selezionatori <code>numer</code> e <code>denom</code>. In generale, l'idea sottostante dell'astrazione dei dati consiste nell'identificare per ogni tipo di oggetto di dati un insieme di base di operazioni in termini delle quali saranno espresse tutte le manipolazioni degli oggetti di dati di quel tipo, e poi di utilizzare solo quelle operazioni nella manipolazione dei dati.
+</p>
+<p>Possiamo immaginare la struttura del sistema dei numeri razionali come mostrata nella <a href="#Figure-2_002e1">Figura 2.1</a>. Le linee orizzontali rappresentano <em><a id="index-abstraction-barriers-1"></a>barriere di astrazione</em> che isolano diversi “livelli” del sistema. A ogni livello, la barriera separa i programmi (in alto) che utilizzano l’astrazione dei dati dai programmi (in basso) che implementano l’astrazione dei dati. I programmi che utilizzano i numeri razionali li manipolano esclusivamente in termini delle procedure fornite “a uso pubblico” dal pacchetto dei numeri razionali: <code>add-rat</code>, <code>sub-rat</code>, <code>mul-rat</code>, <code>div-rat</code>, e <code>equal-rat?</code>. Queste, a loro volta, sono implementate esclusivamente in termini del costruttore e dei selezionatori <code>make-rat</code>, <code>numer</code>, e <code>denom</code>, che sono implementati a loro volta in termini di coppie. I dettagli di come le coppie siano implementate sono irrilevanti per il resto del pacchetto dei numeri razionali, a condizione che le coppie possano essere manipolate utilizzando <code>cons</code>, <code>car</code>, e <code>cdr</code>. In effetti, le procedure a ogni livello sono le interfacce che definiscono le barriere di astrazione e connettono i diversi livelli.
+</p>
+<figure class="float">
+<a id="Figure-2_002e1"></a>
+<object data="../assets/Fig2.1d.std.svg" style="width: 48.87ex; height: 38.08ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 2.1:</strong> Barriere di astrazione dei dati nel pacchetto di numeri razionali.</p>
+</figcaption>
+</figure>
+<p>Questa semplice idea ha molti vantaggi. Uno di essi è che rende molto più facili la manutenzione e la modifica dei programmi. Qualsiasi struttura dati complessa può essere rappresentata in vari modi con le strutture dati primitive fornite da un linguaggio di programmazione. Ovviamente, la scelta della rappresentazione influenza i programmi che operano su di essa; quindi, se la rappresentazione dovesse essere cambiata in un momento successivo, tutti questi programmi potrebbero dover essere modificati di conseguenza. Questa operazione potrebbe essere lunga e costosa nel caso di programmi di grandi dimensioni, a meno che la dipendenza dalla rappresentazione non sia limitata per progettazione a un numero molto ridotto di moduli del programma.
+</p>
+<p>Ad esempio, un modo alternativo per affrontare il problema della riduzione dei numeri razionali a termini minimi è eseguire la riduzione ogni volta che accediamo alle parti di un numero razionale, anziché quando lo costruiamo. Questo porta a procedure di costruzione e selezione diverse:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-rat n d</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> n d</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">g </span><span class="opn">(</span><span class="pln">gcd </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> x</span><span class="clo">))))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> x</span><span class="clo">)</span><span class="pln"> g</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">g </span><span class="opn">(</span><span class="pln">gcd </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> x</span><span class="clo">))))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> x</span><span class="clo">)</span><span class="pln"> g</span><span class="clo">)))</span></pre></div>
+<p>La differenza tra questa implementazione e quella precedente risiede nel momento in cui calcoliamo <code>gcd</code>. Se nel nostro tipico utilizzo dei numeri razionali accediamo più volte ai numeratori e ai denominatori degli stessi numeri razionali, sarebbe preferibile calcolare <code>gcd</code> quando i numeri razionali vengono costruiti. Altrimenti, potrebbe essere meglio attendere fino al momento dell'accesso per calcolare <code>gcd</code>. In ogni caso, quando passiamo da una rappresentazione all'altra, le procedure <code>add-rat</code>, <code>sub-rat</code>, e così via, non devono essere modificate in alcun modo.
+</p>
+<p>Limitare la dipendenza dalla rappresentazione a poche procedure di interfaccia ci aiuta a progettare i programmi e a modificarli, perché ci permette di mantenere la flessibilità di considerare implementazioni alternative. Continuando con il nostro semplice esempio, supponiamo di essere in fase di progettazione di un pacchetto di numeri razionali e non possiamo decidere inizialmente se eseguire la <code>gcd</code> al momento della costruzione o al momento della selezione. La metodologia di astrazione dei dati ci offre un modo per rimandare questa decisione senza perdere la capacità di progredire sul resto del sistema.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-2_002e2"></a>Esercizio 2.2:</strong> Considera il problema della rappresentazione di segmenti di linea in un piano. Ogni segmento è rappresentato come un paio di punti: un punto di partenza e un punto di arrivo. Definisci un costruttore <code>make-segment</code> e selezionatori <code>start-segment</code> e <code>end-segment</code> che definiscono la rappresentazione dei segmenti in termini di punti. Inoltre, un punto può essere rappresentato come un paio di numeri: la <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> coordinata e la <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> coordinata. Di conseguenza, specifica un costruttore <code>make-point</code> e selezionatori <code>x-point</code> e <code>y-point</code> che definiscono questa rappresentazione. Infine, utilizzando i tuoi selezionatori e costruttori, definisci una procedura <code>midpoint-segment</code> che prende un segmento di linea come argomento e restituisce il suo punto medio (il punto le cui coordinate sono la media delle coordinate degli estremi). Per provare le tue procedure, avrai bisogno di un modo per stampare i punti:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">print-point p</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">newline</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">display </span><span class="str">"("</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">display </span><span class="opn">(</span><span class="pln">x-point p</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">display </span><span class="str">","</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">display </span><span class="opn">(</span><span class="pln">y-point p</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">display </span><span class="str">")"</span><span class="clo">))</span></pre></div>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e3"></a>Esercizio 2.3:</strong> Implementa una rappresentazione per i rettangoli in un piano. (Indizio: potresti voler utilizzare l'<a href="#Exercise-2_002e2">Esercizio 2.2</a>.) In termini dei tuoi costruttori e selezionatori, crea procedure che calcolano il perimetro e l'area di un rettangolo dato. Ora implementa una rappresentazione diversa per i rettangoli. Puoi progettare il tuo sistema con barriere di astrazione appropriate, in modo che le stesse procedure di perimetro e area funzionino utilizzando entrambe le rappresentazioni?
+</p></blockquote>
+<a id="g_t2_002e1_002e3"></a>
+<a id="What-Is-Meant-by-Data_003f"></a>
+<h4 class="subsection"><span class="secnum">2.1.3</span><span class="sectitle">Che cosa si intende per dati?</span></h4>
+<p>Abbiamo iniziato l'implementazione dei numeri razionali in <a href="#g_t2_002e1_002e1">2.1.1</a> implementando le operazioni <code>add-rat</code>, <code>sub-rat</code> e così via in termini di tre procedure non specificate: <code>make-rat</code>, <code>numer</code> e <code>denom</code>. A quel punto, potevamo pensare alle operazioni come definite in termini di oggetti dati – numeratori, denominatori e numeri razionali – il cui comportamento era specificato dalle ultime tre procedure.
+</p>
+<p>Ma cosa si intende esattamente per <em><a id="index-data-1"></a>data</em>? Non basta dire “quello che è implementato dai selezionatori e costruttori dati”. È chiaro che non ogni insieme arbitrario di tre procedure può servire da base adeguata per l'implementazione dei numeri razionali. Dobbiamo garantire che, se costruiamo un numero razionale <code>x</code> da una coppia di interi <code>n</code> e <code>d</code>, l'estrazione del <code>numer</code> e del <code>denom</code> di <code>x</code> e la loro divisione dovrebbe dare lo stesso risultato della divisione di <code>n</code> per <code>d</code>. In altre parole, <code>make-rat</code>, <code>numer</code>, e <code>denom</code> devono soddisfare la condizione che, per qualsiasi intero <code>n</code> e qualsiasi intero non zero <code>d</code>, se <code>x</code> è <code>(make-rat n d)</code>, allora <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mtext>(numer x)</mtext>
+<mtext>(denom x)</mtext>
+</mfrac>
+</mrow>
+<mo>=</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mtext>n</mtext>
+<mtext>d</mtext>
+</mfrac>
+</mrow>
+<mo>.</mo>
+</mrow>
+</math> In realtà, questa è la sola condizione che <code>make-rat</code>, <code>numer</code>, e <code>denom</code> devono soddisfare per formare una base adeguata per una rappresentazione dei numeri razionali. In generale, possiamo pensare ai dati come definiti da una collezione di selezionatori e costruttori, insieme a condizioni specificate che queste procedure devono soddisfare per essere una rappresentazione valida.<a class="footnote_link" href="#FOOT71" id="DOCF71"><sup>71</sup></a>
+</p>
+<p>Questo punto di vista può servire a definire non solo oggetti dati di "alto livello", come i numeri razionali, ma anche oggetti di livello inferiore. Consideriamo la nozione di coppia, che abbiamo utilizzato per definire i nostri numeri razionali. Non abbiamo mai detto esattamente cosa fosse una coppia, ma solo che il linguaggio fornisce le procedure <code>cons</code>, <code>car</code> e <code>cdr</code> per operare sulle coppie. Ma l'unica cosa che dobbiamo sapere su queste tre operazioni è che, se uniamo due oggetti utilizzando <code>cons</code>, possiamo recuperare gli oggetti utilizzando <code>car</code> e <code>cdr</code>. In altre parole, le operazioni soddisfano la condizione che, per qualsiasi oggetto <code>x</code> e <code>y</code>, se <code>z</code> è <code>(cons x y)</code>, allora <code>(car
+z)</code> è <code>x</code> e <code>(cdr z)</code> è <code>y</code>. Infatti, abbiamo menzionato che queste tre procedure sono incluse come primitive nel nostro linguaggio. Tuttavia, qualsiasi terzina di procedure che soddisfi la condizione sopra citata può essere utilizzata come base per implementare le coppie. Questo punto è illustrato in modo sorprendente dal fatto che potremmo implementare <code>cons</code>, <code>car</code> e <code>cdr</code> senza utilizzare alcuna struttura dati, ma solo utilizzando procedure. Ecco le definizioni:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">dispatch m</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> m </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> m </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> y</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> 
+           </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Argument not 0 or 1:
+                   CONS"</span><span class="pln"> m</span><span class="clo">))))</span><span class="pln">
+  dispatch</span><span class="clo">)</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">z </span><span class="lit">0</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">z </span><span class="lit">1</span><span class="clo">))</span></pre></div>
+<p>Questa utilizzazione delle procedure non corrisponde in alcun modo alla nostra concezione intuitiva di cosa dovrebbero essere i dati. Tuttavia, tutto ciò che dobbiamo fare per dimostrare che questo è un modo valido per rappresentare le coppie è verificare che queste procedure soddisfino la condizione data sopra.
+</p>
+<p>Il punto sottile da notare è che il valore restituito da <code>(cons x y)</code> è una procedura—in particolare la procedura internamente definita <code>dispatch</code>, che prende un argomento e restituisce <code>x</code> o <code>y</code> a seconda che l’argomento sia 0 o 1. Analogamente, <code>(car z)</code> è definito per applicare <code>z</code> a 0. Pertanto, se <code>z</code> è la procedura formata da <code>(cons x
+y)</code>, allora <code>z</code> applicato a 0 restituirà <code>x</code>. Quindi, abbiamo dimostrato che <code>(car (cons x y))</code> restituisce <code>x</code>, come desiderato. Analogamente, <code>(cdr
+(cons x y))</code> applica la procedura restituita da <code>(cons x y)</code> a 1, che restituisce <code>y</code>. Pertanto, questa implementazione procedurale di coppie è una implementazione valida, e se accediamo a coppie utilizzando solo <code>cons</code>, <code>car</code> e <code>cdr</code>, non possiamo distinguerla da una implementazione che utilizza strutture di dati “veri”.
+</p>
+<p>Il punto di esporre la rappresentazione procedurale delle coppie non è che il nostro linguaggio funzioni in questo modo (i sistemi Scheme e Lisp in generale implementano le coppie direttamente, per ragioni di efficienza), ma che potrebbe funzionare in questo modo. La rappresentazione procedurale, sebbene oscura, è un modo perfettamente adeguato per rappresentare le coppie, in quanto soddisfa le uniche condizioni che le coppie devono soddisfare. Questo esempio dimostra anche che la capacità di manipolare le procedure come oggetti fornisce automaticamente la capacità di rappresentare i dati composti. Questo può sembrare una curiosità ora, ma le rappresentazioni procedurali dei dati svolgeranno un ruolo centrale nel nostro repertorio di programmazione. Questo stile di programmazione viene spesso chiamato <em><a id="index-message-passing"></a>message passing</em>, e lo useremo come strumento di base nel <a href="Chapter-3.html#Chapter-3">Capitolo 3</a> quando affronteremo i problemi di modellazione e simulazione.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-2_002e4"></a>Esercizio 2.4:</strong> Ecco una rappresentazione procedurale alternativa delle coppie. Per questa rappresentazione, verifica che <code>(car (cons
+x y))</code> restituisce <code>x</code> per qualsiasi oggetto <code>x</code> e <code>y</code>.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> x y</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">m</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">m x y</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> z</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pln">z </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">p q</span><span class="clo">)</span><span class="pln"> p</span><span class="clo">)))</span></pre></div>
+<p>Qual è la definizione corrispondente di <code>cdr</code>? (Indizio: per verificare che questo funzioni, utilizza il modello di sostituzione di <a href="1_002e1.html#g_t1_002e1_002e5">1.1.5</a>.)
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e5"></a>Esercizio 2.5:</strong> Mostra che possiamo rappresentare coppie di interi non negativi utilizzando solo numeri e operazioni aritmetiche se rappresentiamo la coppia <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math> come l'intero che è il prodotto <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msup>
+<mn>2</mn>
+<mi>a</mi>
+</msup>
+<msup>
+<mn>3</mn>
+<mi>b</mi>
+</msup>
+</mrow>
+</math>. Fornisci le definizioni corrispondenti delle procedure <code>cons</code>, <code>car</code> e <code>cdr</code>.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e6"></a>Esercizio 2.6:</strong> Se rappresentare le coppie come procedure non fosse già abbastanza complicato, consideriamo che, in un linguaggio che può manipolare le procedure, possiamo fare a meno dei numeri (almeno per quanto riguarda gli interi non negativi) implementando 0 e l'operazione di aggiunta di 1 come
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> zero </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">f</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">add-1 n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">f</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">f </span><span class="opn">((</span><span class="pln">n f</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">)))))</span></pre></div>
+<p>Questa rappresentazione è nota come <em><a id="index-Church-numerals"></a>numeri di Church</em>, in onore del suo inventore, Alonzo Church, il logico che ha inventato il calcolo λ.
+</p>
+<p>Definisci <code>one</code> e <code>two</code> direttamente (non in termini di <code>zero</code> e <code>add-1</code>). (Indizio: utilizza la sostituzione per valutare <code>(add-1 zero)</code>). Dai una definizione diretta della procedura di somma <code>+</code> (non in termini di ripetuta applicazione di <code>add-1</code>).
+</p></blockquote>
+<a id="g_t2_002e1_002e4"></a>
+<a id="Extended-Exercise_003a-Interval-Arithmetic"></a>
+<h4 class="subsection"><span class="secnum">2.1.4</span><span class="sectitle">Esercizio esteso: aritmetica degli intervalli</span></h4>
+<p>Alyssa P. Hacker sta progettando un sistema per aiutare le persone a risolvere problemi di ingegneria. Una delle funzionalità che desidera fornire nel suo sistema è la capacità di manipolare quantità imprecise (come i parametri misurati di dispositivi fisici) con una precisione nota, in modo che quando si effettuano calcoli con tali quantità approssimative, i risultati siano numeri di precisione nota.
+</p>
+<p>Gli ingegneri elettrici useranno il sistema di Alyssa per calcolare le quantità elettriche. A volte è necessario calcolare il valore di una resistenza equivalente in parallelo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>R</mi>
+<mi>p</mi>
+</msub>
+</math> di due resistenze <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>R</mi>
+<mn>1</mn>
+</msub>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>R</mi>
+<mn>2</mn>
+</msub>
+</math> utilizzando la formula <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>R</mi>
+<mi>p</mi>
+</msub>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mn>1</mn>
+<mrow>
+<mn>1</mn>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<msub>
+<mi>R</mi>
+<mn>1</mn>
+</msub>
+<mo>+</mo>
+<mn>1</mn>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<msub>
+<mi>R</mi>
+<mn>2</mn>
+</msub>
+</mrow>
+</mfrac>
+</mrow>
+<mo>.</mo>
+</mrow>
+</math>. I valori delle resistenze sono solitamente conosciuti solo fino a una certa tolleranza garantita dal produttore della resistenza. Ad esempio, se acquisti una resistenza etichettata “6,8 ohm con tolleranza del 10%”, puoi essere sicuro solo che la resistenza abbia una resistenza compresa tra 6,8 <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mo>−<!-- − --></mo>
+</math> 0,68 = 6,12 e 6,8 + 0,68 = 7,48 ohm. Pertanto, se hai una resistenza di 6,8 ohm con una tolleranza del 10% in parallelo con una resistenza di 4,7 ohm con una tolleranza del 5%, la resistenza della combinazione può variare da circa 2,58 ohm (se le due resistenze sono ai limiti inferiori) a circa 2,97 ohm (se le due resistenze sono ai limiti superiori).
+</p>
+<p>L'idea di Alyssa è quella di implementare l'"aritmetica degli intervalli" come un insieme di operazioni aritmetiche per combinare "intervalli" (oggetti che rappresentano l'intervallo di possibili valori di una quantità imprecisa). Il risultato dell'addizione, della sottrazione, della moltiplicazione o della divisione di due intervalli è un intervallo, che rappresenta l'intervallo del risultato.
+</p>
+<p>Alyssa postula l'esistenza di un oggetto astratto chiamato "intervallo" che ha due estremi: un limite inferiore e un limite superiore. Assume anche che, dati i due estremi di un intervallo, possa costruirlo utilizzando il costruttore di dati <code>make-interval</code>. Alyssa scrive prima una procedura per sommare due intervalli. Ragiona che il valore minimo che la somma potrebbe assumere è la somma dei due limiti inferiori e il valore massimo che potrebbe assumere è la somma dei due limiti superiori:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">add-interval x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">make-interval </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">lower-bound x</span><span class="clo">)</span><span class="pln"> 
+                    </span><span class="opn">(</span><span class="pln">lower-bound y</span><span class="clo">))</span><span class="pln">
+                 </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">upper-bound x</span><span class="clo">)</span><span class="pln"> 
+                    </span><span class="opn">(</span><span class="pln">upper-bound y</span><span class="clo">))))</span></pre></div>
+<p>Alyssa calcola anche il prodotto di due intervalli trovando il minimo e il massimo dei prodotti dei limiti e utilizzandoli come limiti dell'intervallo risultante. (<code>Min</code> e <code>max</code> sono primitive che trovano il minimo o il massimo di qualsiasi numero di argomenti.)
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">mul-interval x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">p1 </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">lower-bound x</span><span class="clo">)</span><span class="pln"> 
+               </span><span class="opn">(</span><span class="pln">lower-bound y</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">p2 </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">lower-bound x</span><span class="clo">)</span><span class="pln"> 
+               </span><span class="opn">(</span><span class="pln">upper-bound y</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">p3 </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">upper-bound x</span><span class="clo">)</span><span class="pln"> 
+               </span><span class="opn">(</span><span class="pln">lower-bound y</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">p4 </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">upper-bound x</span><span class="clo">)</span><span class="pln"> 
+               </span><span class="opn">(</span><span class="pln">upper-bound y</span><span class="clo">))))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">make-interval </span><span class="opn">(</span><span class="pln">min p1 p2 p3 p4</span><span class="clo">)</span><span class="pln">
+                   </span><span class="opn">(</span><span class="pln">max p1 p2 p3 p4</span><span class="clo">))))</span></pre></div>
+<p>Per dividere due intervalli, Alyssa moltiplica il primo per il reciproco del secondo. Osserva che i limiti dell'intervallo reciproco sono il reciproco del limite superiore e il reciproco del limite inferiore, in tale ordine.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">div-interval x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">mul-interval x 
+                </span><span class="opn">(</span><span class="pln">make-interval 
+                 </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="lit">1.0</span><span class="pln"> </span><span class="opn">(</span><span class="pln">upper-bound y</span><span class="clo">))</span><span class="pln"> 
+                 </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="lit">1.0</span><span class="pln"> </span><span class="opn">(</span><span class="pln">lower-bound y</span><span class="clo">)))))</span></pre></div>
+<blockquote>
+<p><strong><a id="Exercise-2_002e7"></a>Esercizio 2.7:</strong> Il programma di Alyssa è incompleto perché non ha specificato l'implementazione dell'astrazione dell'intervallo. Ecco una definizione del costruttore dell'intervallo:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-interval a b</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> a b</span><span class="clo">))</span></pre></div>
+<p>Definisci i selezionatori <code>upper-bound</code> e <code>lower-bound</code> per completare l'implementazione.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e8"></a>Esercizio 2.8:</strong> Usando un ragionamento analogo a quello di Alyssa, descrivi come si può calcolare la differenza di due intervalli. Definisci una procedura di sottrazione corrispondente, chiamata <code>sub-interval</code>.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e9"></a>Esercizio 2.9:</strong> La <em><a id="index-width"></a>larghezza</em> di un intervallo è la metà della differenza tra il suo limite superiore e il suo limite inferiore. La larghezza è una misura dell'incertezza del numero specificato dall'intervallo. Per alcune operazioni aritmetiche, la larghezza del risultato della combinazione di due intervalli è una funzione solo delle larghezze degli intervalli argomento, mentre per altre la larghezza della combinazione non è una funzione delle larghezze degli intervalli argomento. Mostra che la larghezza della somma (o della differenza) di due intervalli è una funzione solo delle larghezze degli intervalli che vengono sommati (o sottratti). Fornisci esempi per dimostrare che questo non è vero per la moltiplicazione o la divisione.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e10"></a>Esercizio 2.10:</strong> Ben Bitdiddle, un programmatore esperto di sistemi, guarda sopra la spalla di Alyssa e commenta che non è chiaro cosa significhi dividere per un intervallo che include lo zero. Modificare il codice di Alyssa per controllare questa condizione e segnalare un errore se si verifica.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e11"></a>Esercizio 2.11:</strong> In un passaggio, Ben commenta anche in modo enigmatico: “Testando i segni degli estremi degli intervalli, è possibile dividere <code>mul-interval</code> in nove casi, solo uno dei quali richiede più di due moltiplicazioni.” Riscrivi questa procedura utilizzando la proposta di Ben.
+</p>
+<p>Dopo debugging il suo programma, Alyssa lo mostra a un potenziale utente, che si lamenta che il suo programma risolve il problema sbagliato. Vuole un programma che possa gestire i numeri rappresentati come valore centrale e una tolleranza additiva; ad esempio, desidera lavorare con intervalli come 3,5 <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mo>±<!-- ± --></mo>
+</math> 0,15 invece che [3,35, 3,65]. Alyssa torna al suo computer e risolve il problema fornendo un costruttore alternativo e selezionatori alternativi:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-center-width c w</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">make-interval </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> c w</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> c w</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">center i</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">lower-bound i</span><span class="clo">)</span><span class="pln"> 
+        </span><span class="opn">(</span><span class="pln">upper-bound i</span><span class="clo">))</span><span class="pln"> 
+     </span><span class="lit">2</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">width i</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">upper-bound i</span><span class="clo">)</span><span class="pln"> 
+        </span><span class="opn">(</span><span class="pln">lower-bound i</span><span class="clo">))</span><span class="pln"> 
+     </span><span class="lit">2</span><span class="clo">))</span></pre></div>
+<p>Sfortunatamente, la maggior parte degli utenti di Alyssa sono ingegneri. Le situazioni di ingegneria reale solitamente prevedono misurazioni con una piccola incertezza, misurata come rapporto tra la larghezza dell'intervallo e il punto medio dell'intervallo. Gli ingegneri solitamente specificano tolleranze percentuali sui parametri dei dispositivi, come nelle specifiche dei resistori fornite precedentemente.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e12"></a>Esercizio 2.12:</strong> Definire un costruttore <code>make-center-percent</code> che prende un centro e una tolleranza percentuale e produce l'intervallo desiderato. Bisogna anche definire un selezionatore <code>percent</code> che produce la tolleranza percentuale per un dato intervallo. Il selezionatore <code>center</code> è lo stesso di quello mostrato sopra.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e13"></a>Esercizio 2.13:</strong> Mostra che, sotto l'ipotesi di piccole tolleranze percentuali, esiste una semplice formula per la tolleranza percentuale approssimativa del prodotto di due intervalli in termini delle tolleranze dei fattori. Puoi semplificare il problema assumendo che tutti i numeri siano positivi.
+</p>
+<p>Dopo un lavoro considerevole, Alyssa P. Hacker consegna il suo sistema finito. Alcuni anni dopo, dopo averlo dimenticato tutto, riceve una telefonata frenetica da un utente arrabbiato, Lem E. Tweakit. Pare che Lem abbia notato che la formula per i resistori paralleli può essere scritta in due modi algebricamente equivalenti: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<msub>
+<mi>R</mi>
+<mn>1</mn>
+</msub>
+<msub>
+<mi>R</mi>
+<mn>2</mn>
+</msub>
+</mrow>
+<mrow>
+<msub>
+<mi>R</mi>
+<mn>1</mn>
+</msub>
+<mo>+</mo>
+<msub>
+<mi>R</mi>
+<mn>2</mn>
+</msub>
+</mrow>
+</mfrac>
+</mrow>
+</math> e <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mn>1</mn>
+<mrow>
+<mn>1</mn>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<msub>
+<mi>R</mi>
+<mn>1</mn>
+</msub>
+<mo>+</mo>
+<mn>1</mn>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<msub>
+<mi>R</mi>
+<mn>2</mn>
+</msub>
+</mrow>
+</mfrac>
+</mrow>
+<mo>.</mo>
+</mrow>
+</math> Ha scritto i seguenti due programmi, ognuno dei quali calcola la formula per i resistori paralleli in modo diverso:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">par1 r1 r2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">div-interval 
+   </span><span class="opn">(</span><span class="pln">mul-interval r1 r2</span><span class="clo">)</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">add-interval r1 r2</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">par2 r1 r2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">one </span><span class="opn">(</span><span class="pln">make-interval </span><span class="lit">1</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">div-interval 
+     one
+     </span><span class="opn">(</span><span class="pln">add-interval 
+      </span><span class="opn">(</span><span class="pln">div-interval one r1</span><span class="clo">)</span><span class="pln"> 
+      </span><span class="opn">(</span><span class="pln">div-interval one r2</span><span class="clo">)))))</span></pre></div>
+<p>Lem si lamenta che il programma di Alyssa fornisce risposte diverse per i due modi di calcolare. Questa è una grave lamentela.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e14"></a>Esercizio 2.14:</strong> Dimostra che Lem ha ragione. Indaga il comportamento del sistema su una varietà di espressioni aritmetiche. Crea alcuni intervalli <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>A</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>B</mi>
+</math>, e usali per calcolare le espressioni <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>A</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>A</mi>
+</mrow>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>A</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>B</mi>
+</mrow>
+</math>. Otterrai maggiori informazioni utilizzando intervalli la cui larghezza è una piccola percentuale del valore centrale. Esamina i risultati del calcolo nella forma centro-percentuale (vedi <a href="#Exercise-2_002e12">Esercizio 2.12</a>).
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e15"></a>Esercizio 2.15:</strong> Eva Lu Ator, un’altra utente, ha notato anche i diversi intervalli calcolati da espressioni diverse ma algebricamente equivalenti. Dice che una formula per calcolare con intervalli utilizzando il sistema di Alyssa darà limiti di errore più stretti se può essere scritta in una forma in cui nessuna variabile che rappresenta un numero incerto sia ripetuta. Pertanto, dice, <code>par2</code> è un programma “migliore” per le resistenze parallele di <code>par1</code>. Ha ragione? Perché?
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e16"></a>Esercizio 2.16:</strong> Spiegare, in generale, perché espressioni algebriche equivalenti possono portare a risposte diverse. Si può progettare un pacchetto di aritmetica intervallare che non abbia questo difetto, o questo compito è impossibile? (Avvertenza: questo problema è molto difficile.)
+</p></blockquote>
+<div class="footnote">
+<h4 class="footnotes-heading">Note a piè di pagina</h4>
+<div id="FOOT68"><p><a class="footnote_backlink" href="#DOCF68"><sup>68</sup></a> Il nome <code>cons</code> sta per “costruzione”. I nomi <code>car</code> e <code>cdr</code> derivano dall'implementazione originale di Lisp sull'IBM 704. Tale macchina aveva un modo di indirizzamento scheme che permetteva di riferirsi alle parti “indirizzo” e “decremento” di una posizione di memoria. <code>Car</code> sta per “Contenuto della parte indirizzo del registro” e <code>cdr</code> (pronunciato “could-er”) sta per “Contenuto della parte decremento del registro”.</p>
+</div>
+<div id="FOOT69"><p><a class="footnote_backlink" href="#DOCF69"><sup>69</sup></a> Un altro modo per definire i selezionatori e il costruttore è
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> make-rat </span><span class="kwd">cons</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> numer </span><span class="kwd">car</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> denom </span><span class="kwd">cdr</span><span class="clo">)</span></pre></div>
+<p>La prima definizione associa il nome <code>make-rat</code> al valore dell'espressione <code>cons</code>, che è la procedura primitiva che costruisce coppie. Quindi <code>make-rat</code> e <code>cons</code> sono nomi per lo stesso costruttore primitivo.
+</p>
+<p>Definire selezionatori e costruttori in questo modo è efficiente: invece di <code>make-rat</code> <em>chiamare</em> <code>cons</code>, <code>make-rat</code> <em>è</em> <code>cons</code>, quindi viene chiamata solo una procedura, non due, quando viene chiamata <code>make-rat</code>. D'altra parte, fare questo vanifica gli ausili di debugging che tracciano le chiamate di procedura o impostano punti di interruzione sulle chiamate di procedura: potresti voler osservare <code>make-rat</code> essere chiamata, ma sicuramente non vuoi osservare ogni chiamata a <code>cons</code>.
+</p>
+<p>Abbiamo scelto di non utilizzare questo stile di definizione in questo libro.</p>
+</div>
+<div id="FOOT70"><p><a class="footnote_backlink" href="#DOCF70"><sup>70</sup></a> <code>Display</code> è la primitiva Scheme per stampare i dati. La primitiva Scheme <code>newline</code> inizia una nuova riga per la stampa. Nessuna di queste procedure restituisce un valore utile, quindi negli usi di <code>print-rat</code> qui sotto mostriamo solo ciò che <code>print-rat</code> stampa, non ciò che l'interprete stampa come valore restituito da <code>print-rat</code>.</p>
+</div>
+<div id="FOOT71"><p><a class="footnote_backlink" href="#DOCF71"><sup>71</sup></a> Sorprendentemente, questa idea è molto difficile da formulare in modo rigoroso. Esistono due approcci per fornire una tale formulazione. Uno, introdotto da C. A. R. <a href="References.html#Hoare-_00281972_0029">Hoare (1972)</a>, è noto come il metodo dei <em><a id="index-abstract-models"></a>modelli astratti</em>. Formalizza la specificazione “procedure più condizioni” come descritta nell’esempio dei numeri razionali sopra. Osservate che la condizione sulla rappresentazione dei numeri razionali è stata espressa in termini di fatti sui numeri interi (uguaglianza e divisione). In generale, i modelli astratti definiscono nuovi tipi di oggetti dati in termini di tipi di oggetti dati precedentemente definiti. Le affermazioni sugli oggetti dati possono quindi essere verificate riducendole ad affermazioni sugli oggetti dati precedentemente definiti. Un altro approccio, introdotto da Zilles al <abbr>MIT</abbr>, da Goguen, Thatcher, Wagner e Wright presso IBM (vedi <a href="References.html#Thatcher-et-al_002e-1978">Thatcher et al. 1978</a>) e da Guttag a Toronto (vedi <a href="References.html#Guttag-1977">Guttag 1977</a>), è noto come <em><a id="index-algebraic-specification"></a>specificazione algebraica</em>. Considera le “procedure” come elementi di un sistema algebraico astratto il cui comportamento è specificato da assiomi che corrispondono alle nostre “condizioni”, e utilizza le tecniche dell’algebra astratta per verificare le affermazioni sugli oggetti dati. Entrambi i metodi sono esaminati nel lavoro di <a href="References.html#Liskov-and-Zilles-_00281975_0029">Liskov and Zilles (1975)</a>.</p>
+</div>
+</div>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="2_002e2.html#g_t2_002e2" rel="next">2.2</a>, Precedente: <a accesskey="p" href="Chapter-2.html#Chapter-2" rel="prev">Capitolo 2</a>, Superiore: <a accesskey="u" href="#g_t2_002e1" rel="prev">2.1</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+</section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
+<footer class="sicp-ita-attribution" style="margin-top:2.5em;padding:1em 0;border-top:1px solid #ccc;font-size:0.85em;color:#444;text-align:center;"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>
+</html>

@@ -1,0 +1,472 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it" xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<!-- Created by GNU Texinfo 5.1, http://www.gnu.org/software/texinfo/ -->
+<head>
+<title>Structure and Interpretation of Computer Programs, 2e: 4.2</title>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 4.2" name="description"/>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 4.2" name="keywords"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="texi2any" name="Generator"/>
+<meta charset="utf-8"/>
+<link href="index.html#Top" rel="start" title="In alto"/>
+<link href="Term-Index.html#Term-Index" rel="index" title="Indice dei termini"/>
+<link href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti"/>
+<link href="Chapter-4.html#Chapter-4" rel="prev" title="Capitolo 4"/>
+<link href="4_002e3.html#g_t4_002e3" rel="next" title="4.3"/>
+<link href="4_002e1.html#g_t4_002e1_002e7" rel="prev" title="4.1.7"/>
+<link href="../assets/style.css" rel="stylesheet" type="text/css"/>
+<link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
+<script src="../assets/jquery.min.js" type="text/javascript"></script>
+<script src="../assets/footnotes.js" type="text/javascript"></script>
+<script src="../assets/browsertest.js" type="text/javascript"></script>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<body>
+<section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t4_002e2"></a>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="4_002e3.html#g_t4_002e3" rel="next">4.3</a>, Precedente: <a accesskey="p" href="4_002e1.html#g_t4_002e1" rel="prev">4.1</a>, In alto: <a accesskey="u" href="Chapter-4.html#Chapter-4" rel="prev">Capitolo 4</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+<a id="Variations-on-a-Scheme-_002d_002d_002d-Lazy-Evaluation"></a>
+<h3 class="section"><span class="secnum">4.2</span><span class="sectitle">Varianti su un Scheme — Lazy Evaluation</span></h3>
+<p>Ora che abbiamo un valutatore espresso come un programma Lisp, possiamo sperimentare con scelte alternative nella progettazione del linguaggio semplicemente modificando il valutatore. Infatti, i nuovi linguaggi sono spesso inventati scrivendo prima un valutatore che incorpora il nuovo linguaggio all'interno di un linguaggio di alto livello esistente. Ad esempio, se vogliamo discutere un aspetto di una proposta di modifica a Lisp con un altro membro della comunità Lisp, possiamo fornire un valutatore che incorpora la modifica. Il destinatario può quindi sperimentare con il nuovo valutatore e inviare commenti come ulteriori modifiche. Non solo la base di implementazione ad alto livello rende più facile testare e debug il valutatore; inoltre, l'incorporamento consente al progettista di snarf<a class="footnote_link" href="#FOOT235" id="DOCF235"><sup>235</sup></a> caratteristiche dal linguaggio sottostante, proprio come il nostro valutatore Lisp incorporato usa primitive e struttura di controllo dal Lisp sottostante. Solo più tardi (se mai) il progettista dovrà affrontare il compito di costruire un'implementazione completa in un linguaggio di basso livello o in hardware. In questa sezione e nella successiva esploreremo alcune varianti di Scheme che forniscono un significativo potere espressivo aggiuntivo.
+</p>
+<a id="g_t4_002e2_002e1"></a>
+<a id="Normal-Order-and-Applicative-Order"></a>
+<h4 class="subsection"><span class="secnum">4.2.1</span><span class="sectitle">Ordine normale e ordine applicativo</span></h4>
+<p>In <a href="1_002e1.html#g_t1_002e1">1.1</a>, dove abbiamo iniziato la nostra discussione sui modelli di valutazione, abbiamo notato che Scheme è un linguaggio <em><a id="index-applicative_002dorder"></a>ad ordine applicativo</em>, ossia che tutti gli argomenti delle procedure Scheme vengono valutati quando la procedura viene applicata. In contrasto, i linguaggi <em><a id="index-normal_002dorder"></a>ad ordine normale</em> ritardano la valutazione degli argomenti delle procedure fino a quando non sono necessari i valori effettivi degli argomenti. Ritardare la valutazione degli argomenti delle procedure fino all'ultimo momento possibile (ad esempio, fino a quando non sono richiesti da un'operazione primitiva) si chiama <em><a id="index-lazy-evaluation"></a>lazy evaluation</em>.<a class="footnote_link" href="#FOOT236" id="DOCF236"><sup>236</sup></a> Consideriamo la procedura
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">try a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> a </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> b</span><span class="clo">))</span></pre></div>
+<p>La valutazione di <code>(try 0 (/ 1 0))</code> genera un errore in Scheme. Con lazy evaluation, non ci sarebbe alcun errore. La valutazione dell'espressione restituirebbe 1, perché l'argomento <code>(/ 1 0)</code> non sarebbe mai valutato.
+</p>
+<p>Un esempio che sfrutta lazy evaluation è la definizione di una procedura <code>unless</code>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">unless condition 
+                usual-value 
+                exceptional-value</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> condition 
+      exceptional-value 
+      usual-value</span><span class="clo">))</span></pre></div>
+<p>che possono essere utilizzate in espressioni come
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">unless </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> b </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> a b</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> 
+          </span><span class="opn">(</span><span class="pln">display </span><span class="str">"exception: returning 0"</span><span class="clo">)</span><span class="pln">
+          </span><span class="lit">0</span><span class="clo">))</span></pre></div>
+<p>Questo non funzionerà in un linguaggio a ordine applicativo perché sia il valore normale che il valore eccezionale saranno valutati prima che <code>unless</code> venga chiamato (vedi <a href="1_002e1.html#Exercise-1_002e6">Esercizio 1.6</a>). Un vantaggio di lazy evaluation è che alcune procedure, come <code>unless</code>, possono eseguire calcoli utili anche se la valutazione di alcuni dei loro argomenti dovesse generare errori o non dovesse terminare.
+</p>
+<p>Se il corpo di una procedura viene eseguito prima che un argomento sia stato valutato, diciamo che la procedura è <em><a id="index-non_002dstrict"></a>non-strict</em> in quell'argomento. Se l'argomento viene valutato prima che il corpo della procedura venga eseguito, diciamo che la procedura è <em><a id="index-strict"></a>strict</em> in quell'argomento.<a class="footnote_link" href="#FOOT237" id="DOCF237"><sup>237</sup></a> In un linguaggio a ordine puramente applicativo, tutte le procedure sono strict in ogni argomento. In un linguaggio a ordine puramente normale, tutte le procedure composte sono non-strict in ogni argomento, e le procedure primitive possono essere sia strict che non-strict. Esistono anche linguaggi (vedi <a href="#Exercise-4_002e31">Esercizio 4.31</a>) che offrono ai programmatori un controllo dettagliato sulla strictness delle procedure che definiscono.
+</p>
+<p>Un esempio significativo di una procedura che può essere utilemente resa non stretta è <code>cons</code> (o, in generale, quasi qualsiasi costruttore per strutture di dati). È possibile effettuare calcoli utili, combinando elementi per formare strutture di dati e operando sulle strutture di dati risultanti, anche se i valori degli elementi non sono conosciuti. Ha perfetto senso, ad esempio, calcolare la lunghezza di una lista senza conoscere i valori degli elementi individuali nella lista. Esploreremo questa idea in <a href="#g_t4_002e2_002e3">4.2.3</a> per implementare il streams del <a href="Chapter-3.html#Chapter-3">Capitolo 3</a> come liste formate da coppie non strette <code>cons</code>.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-4_002e25"></a>Esercizio 4.25:</strong> Supponiamo che (in un ordinario Scheme ad ordine applicativo) definiamo <code>unless</code> come mostrato sopra e poi definiamo <code>factorial</code> in termini di <code>unless</code> come
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">factorial n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">unless </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> n </span><span class="opn">(</span><span class="pln">factorial </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">)))</span><span class="pln">
+          </span><span class="lit">1</span><span class="clo">))</span></pre></div>
+<p>Che cosa accade se tentiamo di valutare <code>(factorial 5)</code>? Le nostre definizioni funzioneranno in un linguaggio a ordine normale?
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e26"></a>Esercizio 4.26:</strong> Ben Bitdiddle e Alyssa P. Hacker non sono d'accordo sull'importanza di lazy evaluation per implementare cose come <code>unless</code>. Ben fa notare che è possibile implementare <code>unless</code> in ordine applicativo come forma speciale. Alyssa ribatte che, se si facesse così, <code>unless</code> sarebbe solo sintassi, non una procedura che potrebbe essere usata in combinazione con procedure di ordine superiore. Completa i dettagli per entrambi i lati dell'argomento. Mostra come implementare <code>unless</code> come espressione derivata (come <code>cond</code> o <code>let</code>), e fornisci un esempio di una situazione in cui potrebbe essere utile avere <code>unless</code> disponibile come procedura, piuttosto che come forma speciale.
+</p></blockquote>
+<a id="g_t4_002e2_002e2"></a>
+<a id="An-Interpreter-with-Lazy-Evaluation"></a>
+<h4 class="subsection"><span class="secnum">4.2.2</span><span class="sectitle">Un interprete con Lazy Evaluation</span></h4>
+<p>In questa sezione implementeremo un linguaggio a ordine normale che è lo stesso di Scheme eccetto che le procedure composte sono non-strict in ciascun argomento. Le procedure primitive saranno ancora strict. Non è difficile modificare il valutatore di <a href="4_002e1.html#g_t4_002e1_002e1">4.1.1</a> in modo che il linguaggio che interpreta si comporti in questo modo. Quasi tutte le modifiche richieste si concentrano sull'applicazione delle procedure.
+</p>
+<p>L'idea di base è che, quando si applica una procedura, l'interprete deve determinare quali argomenti devono essere valutati e quali devono essere ritardati. Gli argomenti ritardati non vengono valutati; invece, vengono trasformati in oggetti chiamati <em><a id="index-thunks"></a>thunks</em>.<a class="footnote_link" href="#FOOT238" id="DOCF238"><sup>238</sup></a> Il thunk deve contenere le informazioni necessarie per produrre il valore dell'argomento quando necessario, come se fosse stato valutato al momento dell'applicazione. Pertanto, il thunk deve contenere l'espressione dell'argomento e l'ambiente in cui viene valutata l'applicazione della procedura.
+</p>
+<p>Il processo di valutazione dell'espressione in un thunk viene chiamato <em><a id="index-forcing"></a>forzatura</em>.<a class="footnote_link" href="#FOOT239" id="DOCF239"><sup>239</sup></a> In generale, un thunk sarà forzato solo quando il suo valore è necessario: quando viene passato a una procedura primitiva che utilizzerà il valore del thunk; quando è il valore di un predicato di una condizione; e quando è il valore di un operatore che sta per essere applicato come procedura. Una scelta di progettazione a nostra disposizione è se <em><a id="index-memoize"></a>memoize</em> thunks, come abbiamo fatto con gli oggetti ritardati in <a href="3_002e5.html#g_t3_002e5_002e1">3.5.1</a>. Con memoization, la prima volta che un thunk viene forzato, memorizza il valore calcolato. Successive forzature restituiscono semplicemente il valore memorizzato senza ripetere il calcolo. Renderemo il nostro interprete memoize, perché è più efficiente per molte applicazioni. Tuttavia, ci sono considerazioni complesse in questo contesto.<a class="footnote_link" href="#FOOT240" id="DOCF240"><sup>240</sup></a>
+</p>
+<a id="Modifying-the-evaluator"></a>
+<h5 class="subsubheading">Modificare il valutatore</h5>
+<p>La principale differenza tra il valutatore leno e quello di <a href="4_002e1.html#g_t4_002e1">4.1</a> risiede nella gestione delle applicazioni di procedure in <code>eval</code> e <code>apply</code>.
+</p>
+<p>La clausola <code>application?</code> di <code>eval</code> diventa
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">((</span><span class="pln">application? exp</span><span class="clo">)</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">apply </span><span class="opn">(</span><span class="pln">actual-value </span><span class="opn">(</span><span class="pln">operator exp</span><span class="clo">)</span><span class="pln"> env</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">operands exp</span><span class="clo">)</span><span class="pln">
+        env</span><span class="clo">))</span></pre></div>
+<p>Questo è praticamente lo stesso della clausola <code>application?</code> di <code>eval</code> in <a href="4_002e1.html#g_t4_002e1_002e1">4.1.1</a>. Per lazy evaluation, tuttavia, chiamiamo <code>apply</code> con le espressioni operando, piuttosto che con gli argomenti prodotti dalla loro valutazione. Poiché avremo bisogno dell'ambiente per costruire thunks se gli argomenti devono essere ritardati, dobbiamo passarlo anche. Continuiamo a valutare l'operatore, perché <code>apply</code> ha bisogno della procedura effettiva da applicare per dispatch sul suo tipo (primitiva versus composta) e applicarla.
+</p>
+<p>Ogni volta che abbiamo bisogno del valore effettivo di un'espressione, utilizziamo
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">actual-value exp env</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">force-it </span><span class="opn">(</span><span class="pln">eval exp env</span><span class="clo">)))</span></pre></div>
+<p>invece di solo <code>eval</code>, in modo che se il valore dell'espressione è un thunk, venga forzato.
+</p>
+<p>La nostra nuova versione di <code>apply</code> è quasi identica alla versione di <a href="4_002e1.html#g_t4_002e1_002e1">4.1.1</a>. La differenza è che <code>eval</code> ha passato espressioni operandi non valutate: per le procedure primitive (che sono rigorose), valutiamo tutti gli argomenti prima di applicare la primitiva; per le procedure composte (che non sono rigorose), ritardiamo tutti gli argomenti prima di applicare la procedura.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">apply procedure arguments env</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">primitive-procedure? procedure</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">apply-primitive-procedure
+          procedure
+          </span><span class="opn">(</span><span class="pln">list-of-arg-values 
+           arguments 
+           env</span><span class="clo">)))</span><span class="pln">  </span><span class="roman"><span class="com">; changed</span></span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">compound-procedure? procedure</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">eval-sequence
+          </span><span class="opn">(</span><span class="pln">procedure-body procedure</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">extend-environment
+           </span><span class="opn">(</span><span class="pln">procedure-parameters procedure</span><span class="clo">)</span><span class="pln">
+           </span><span class="opn">(</span><span class="pln">list-of-delayed-args 
+            arguments 
+            env</span><span class="clo">)</span><span class="pln">   </span><span class="roman"><span class="com">; changed</span></span><span class="pln">
+           </span><span class="opn">(</span><span class="pln">procedure-environment procedure</span><span class="clo">))))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown procedure 
+                      type: APPLY"</span><span class="pln"> 
+                     procedure</span><span class="clo">))))</span></pre></div>
+<p>Le procedure che elaborano gli argomenti sono identiche a quelle di <code>list-of-values</code> di <a href="4_002e1.html#g_t4_002e1_002e1">4.1.1</a>, a meno che <code>list-of-delayed-args</code> ritardi gli argomenti anziché valutarli, e <code>list-of-arg-values</code> utilizzi <code>actual-value</code> anziché <code>eval</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">list-of-arg-values exps env</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">no-operands? exps</span><span class="clo">)</span><span class="pln">
+      </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="opn">(</span><span class="pln">actual-value 
+             </span><span class="opn">(</span><span class="pln">first-operand exps</span><span class="clo">)</span><span class="pln"> 
+             env</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">(</span><span class="pln">list-of-arg-values 
+             </span><span class="opn">(</span><span class="pln">rest-operands exps</span><span class="clo">)</span><span class="pln">
+             env</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">list-of-delayed-args exps env</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">no-operands? exps</span><span class="clo">)</span><span class="pln">
+      </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="opn">(</span><span class="pln">delay-it 
+             </span><span class="opn">(</span><span class="pln">first-operand exps</span><span class="clo">)</span><span class="pln"> 
+             env</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">(</span><span class="pln">list-of-delayed-args 
+             </span><span class="opn">(</span><span class="pln">rest-operands exps</span><span class="clo">)</span><span class="pln">
+             env</span><span class="clo">))))</span></pre></div>
+<p>L'altro luogo in cui dobbiamo modificare il valutatore è nella gestione di <code>if</code>, dove dobbiamo utilizzare <code>actual-value</code> invece di <code>eval</code> per ottenere il valore dell'espressione predicato prima di verificare se è vera o falsa:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">eval-if exp env</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">true? </span><span class="opn">(</span><span class="pln">actual-value </span><span class="opn">(</span><span class="pln">if-predicate exp</span><span class="clo">)</span><span class="pln"> 
+                           env</span><span class="clo">))</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">eval </span><span class="opn">(</span><span class="pln">if-consequent exp</span><span class="clo">)</span><span class="pln"> env</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">eval </span><span class="opn">(</span><span class="pln">if-alternative exp</span><span class="clo">)</span><span class="pln"> env</span><span class="clo">)))</span></pre></div>
+<p>Infine, dobbiamo modificare la procedura <code>driver-loop</code> (<a href="4_002e1.html#g_t4_002e1_002e4">4.1.4</a>) per utilizzare <code>actual-value</code> invece di <code>eval</code>, in modo che se un valore ritardato viene propagato indietro al read-eval-print loop, venga forzato prima di essere stampato. Modifichiamo anche i prompt per indicare che questo è il valutatore pigro:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> input-prompt  </span><span class="str">";;; L-Eval input:"</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> output-prompt </span><span class="str">";;; L-Eval value:"</span><span class="clo">)</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">driver-loop</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">prompt-for-input input-prompt</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">input </span><span class="opn">(</span><span class="pln">read</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">output </span><span class="opn">(</span><span class="pln">actual-value 
+                   input 
+                   the-global-environment</span><span class="clo">)))</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">announce-output output-prompt</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">user-print output</span><span class="clo">)))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">driver-loop</span><span class="clo">))</span></pre></div>
+<p>Con queste modifiche effettuate, possiamo avviare il valutatore e testarlo. La valutazione positiva dell'espressione <code>try</code> discussa in <a href="#g_t4_002e2_002e1">4.2.1</a> indica che l'interprete sta eseguendo lazy evaluation:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> the-global-environment 
+  </span><span class="opn">(</span><span class="pln">setup-environment</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">driver-loop</span><span class="clo">)</span><span class="pln">
+
+</span><i><span class="com">;;; L-Eval input:</span></i><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">try a b</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> a </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> b</span><span class="clo">))</span><span class="pln">
+
+</span><i><span class="com">;;; L-Eval value:</span></i><span class="pln">
+</span><i><span class="pln">ok</span></i><span class="pln">
+
+</span><i><span class="com">;;; L-Eval input:</span></i><span class="pln">
+</span><span class="opn">(</span><span class="pln">try </span><span class="lit">0</span><span class="pln"> </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">0</span><span class="clo">))</span><span class="pln">
+
+</span><i><span class="com">;;; L-Eval value:</span></i><span class="pln">
+</span><i><span class="lit">1</span></i>
+</pre></div>
+<a id="Representing-thunks"></a>
+<h5 class="subsubheading">Rappresentare thunks</h5>
+<p>Il nostro valutatore deve organizzarsi per creare thunks quando le procedure vengono applicate ad argomenti e per forzare questi thunks in seguito. Un thunk deve incapsulare un'espressione insieme all'ambiente, in modo che l'argomento possa essere prodotto successivamente. Per forzare il thunk, estraiamo semplicemente l'espressione e l'ambiente dal thunk e valutiamo l'espressione nell'ambiente. Utilizziamo <code>actual-value</code> piuttosto che <code>eval</code> in modo che, nel caso in cui il valore dell'espressione sia esso stesso un thunk, lo forziamo, e così via, fino a raggiungere qualcosa che non è un thunk:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">force-it obj</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">thunk? obj</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">actual-value </span><span class="opn">(</span><span class="pln">thunk-exp obj</span><span class="clo">)</span><span class="pln"> 
+                    </span><span class="opn">(</span><span class="pln">thunk-env obj</span><span class="clo">))</span><span class="pln">
+      obj</span><span class="clo">))</span></pre></div>
+<p>Un modo semplice per incapsulare un'espressione con un ambiente è creare una lista che contenga l'espressione e l'ambiente. In questo modo, creiamo un thunk come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">delay-it exp env</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'thunk</span><span class="pln"> exp env</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">thunk? obj</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tagged-list? obj </span><span class="lit">'thunk</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">thunk-exp thunk</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> thunk</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">thunk-env thunk</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">caddr</span><span class="pln"> thunk</span><span class="clo">))</span></pre></div>
+<p>In realtà, ciò che vogliamo per il nostro interprete non è proprio questo, ma piuttosto thunks che sono stati memoized. Quando un thunk è forzato, lo trasformiamo in un thunk valutato sostituendo l'espressione memorizzata con il suo valore e modificando il tag <code>thunk</code> in modo che possa essere riconosciuto come già valutato.<a class="footnote_link" href="#FOOT241" id="DOCF241"><sup>241</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">evaluated-thunk? obj</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">tagged-list? obj </span><span class="lit">'evaluated-thunk</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">thunk-value evaluated-thunk</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> evaluated-thunk</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">force-it obj</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">thunk? obj</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">result
+                </span><span class="opn">(</span><span class="pln">actual-value 
+                 </span><span class="opn">(</span><span class="pln">thunk-exp obj</span><span class="clo">)</span><span class="pln">
+                 </span><span class="opn">(</span><span class="pln">thunk-env obj</span><span class="clo">))))</span><span class="pln">
+           </span><span class="opn">(</span><span class="pln">set-car! obj </span><span class="lit">'evaluated-thunk</span><span class="clo">)</span><span class="pln">
+           </span><span class="com">;; </span><span class="roman"><span class="com">replace </span><code><span class="com">exp</span></code><span class="com"> with its value:</span></span><span class="pln">
+           </span><span class="opn">(</span><span class="pln">set-car! </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> obj</span><span class="clo">)</span><span class="pln"> result</span><span class="clo">)</span><span class="pln"> 
+           </span><span class="com">;; </span><span class="roman"><span class="com">forget unneeded </span><code><span class="com">env</span></code><span class="com">:</span></span><span class="pln">
+           </span><span class="opn">(</span><span class="pln">set-cdr! </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> obj</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="clo">))</span><span class="pln"> 
+           result</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">evaluated-thunk? obj</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">thunk-value obj</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> obj</span><span class="clo">)))</span></pre></div>
+<p>Osserva che la stessa procedura <code>delay-it</code> funziona sia con che senza memoization.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-4_002e27"></a>Esercizio 4.27:</strong> Supponiamo di digitare le seguenti definizioni nel valutatore lento:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> count </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">id x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> count </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> count </span><span class="lit">1</span><span class="clo">))</span><span class="pln"> x</span><span class="clo">)</span></pre></div>
+<p>Dai i valori mancanti nella seguente sequenza di interazioni e spiega le tue risposte.<a class="footnote_link" href="#FOOT242" id="DOCF242"><sup>242</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> w </span><span class="opn">(</span><span class="pln">id </span><span class="opn">(</span><span class="pln">id </span><span class="lit">10</span><span class="clo">)))</span><span class="pln">
+
+</span><i><span class="com">;;; L-Eval input:</span></i><span class="pln">
+count
+
+</span><i><span class="com">;;; L-Eval value:</span></i><span class="pln">
+⟨</span><var><span class="pln">response</span></var><span class="pln">⟩
+
+</span><i><span class="com">;;; L-Eval input:</span></i><span class="pln">
+w
+
+</span><i><span class="com">;;; L-Eval value:</span></i><span class="pln">
+⟨</span><var><span class="pln">response</span></var><span class="pln">⟩
+
+</span><i><span class="com">;;; L-Eval input:</span></i><span class="pln">
+count
+
+</span><i><span class="com">;;; L-Eval value:</span></i><span class="pln">
+⟨</span><var><span class="pln">response</span></var><span class="pln">⟩</span></pre></div>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e28"></a>Esercizio 4.28:</strong> <code>Eval</code> usa <code>actual-value</code> invece di <code>eval</code> per valutare l'operatore prima di passarlo a <code>apply</code>, in modo da forzare il valore dell'operatore. Date un esempio che dimostri la necessità di questa forzatura.
+</p>
+<p><strong><a id="Exercise-4_002e29"></a>Esercizio 4.29:</strong> Mostri un programma che si aspetterebbe di eseguire molto più lentamente senza memoization che con memoization. Inoltre, consideri la seguente interazione, in cui la procedura <code>id</code> è definita come in <a href="#Exercise-4_002e27">Esercizio 4.27</a> e <code>count</code> inizia a 0:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x x</span><span class="clo">))</span><span class="pln">
+
+</span><i><span class="com">;;; L-Eval input:</span></i><span class="pln">
+</span><span class="opn">(</span><span class="pln">square </span><span class="opn">(</span><span class="pln">id </span><span class="lit">10</span><span class="clo">))</span><span class="pln">
+
+</span><i><span class="com">;;; L-Eval value:</span></i><span class="pln">
+⟨</span><var><span class="pln">response</span></var><span class="pln">⟩
+
+</span><i><span class="com">;;; L-Eval input:</span></i><span class="pln">
+count
+
+</span><i><span class="com">;;; L-Eval value:</span></i><span class="pln">
+⟨</span><var><span class="pln">response</span></var><span class="pln">⟩</span></pre></div>
+<p>Dai le risposte sia quando il valutatore memorizza sia quando non lo fa.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e30"></a>Esercizio 4.30:</strong> Cy D. Fect, un programmatore C riformato, è preoccupato che alcuni effetti collaterali possano non verificarsi mai, perché il valutatore pigro non forza le espressioni in una sequenza. Poiché il valore di un'espressione in una sequenza diversa dall'ultima non viene utilizzato (l'espressione è presente solo per il suo effetto, come l'assegnazione a una variabile o la stampa), non può esserci un successivo utilizzo di questo valore (ad esempio, come argomento di una procedura primitiva) che lo forzi. Cy pensa quindi che, quando si valutano le sequenze, dobbiamo forzare tutte le espressioni nella sequenza eccetto l'ultima. Propone di modificare <code>eval-sequence</code> da <a href="4_002e1.html#g_t4_002e1_002e1">4.1.1</a> per utilizzare <code>actual-value</code> invece che <code>eval</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">eval-sequence exps env</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">last-exp? exps</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">eval </span><span class="opn">(</span><span class="pln">first-exp exps</span><span class="clo">)</span><span class="pln"> env</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">actual-value </span><span class="opn">(</span><span class="pln">first-exp exps</span><span class="clo">)</span><span class="pln"> 
+                       env</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">eval-sequence </span><span class="opn">(</span><span class="pln">rest-exps exps</span><span class="clo">)</span><span class="pln"> 
+                        env</span><span class="clo">))))</span></pre></div>
+<ol>
+<li> Ben Bitdiddle pensa che Cy si sbagli. Mostra a Cy la procedura <code>for-each</code> descritta in <a href="2_002e2.html#Exercise-2_002e23">Esercizio 2.23</a>, che fornisce un importante esempio di una sequenza con effetti collaterali:
+
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">for-each proc items</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? items</span><span class="clo">)</span><span class="pln">
+      </span><span class="lit">'done</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> </span><span class="opn">(</span><span class="pln">proc </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> items</span><span class="clo">))</span><span class="pln">
+             </span><span class="opn">(</span><span class="pln">for-each proc 
+                       </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> items</span><span class="clo">)))))</span></pre></div>
+<p>Afferma che il valutatore nel testo (con l'originale <code>eval-sequence</code>) gestisce questa situazione correttamente:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><i><span class="com">;;; L-Eval input:</span></i><span class="pln">
+</span><span class="opn">(</span><span class="pln">for-each
+ </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">newline</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">display x</span><span class="clo">))</span><span class="pln">
+ </span><span class="opn">(</span><span class="pln">list </span><span class="lit">57</span><span class="pln"> </span><span class="lit">321</span><span class="pln"> </span><span class="lit">88</span><span class="clo">))</span><span class="pln">
+</span><i><span class="lit">57</span></i><span class="pln">
+</span><i><span class="lit">321</span></i><span class="pln">
+</span><i><span class="lit">88</span></i><span class="pln">
+
+</span><i><span class="com">;;; L-Eval value:</span></i><span class="pln">
+</span><i><span class="pln">done</span></i>
+</pre></div>
+<p>Spiega perché Ben ha ragione riguardo al comportamento di <code>for-each</code>.
+</p>
+</li><li> Cy è d’accordo che Ben ha ragione riguardo all’esempio di <code>for-each</code>, ma dice che non è il tipo di programma a cui pensava quando propose la sua modifica a <code>eval-sequence</code>. Definisce le seguenti due procedure nel valutatore lento:
+
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">p1 x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> x </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> x </span><span class="lit">'</span><span class="opn">(</span><span class="lit">2</span><span class="clo">)))</span><span class="pln"> x</span><span class="clo">)</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">p2 x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">p e</span><span class="clo">)</span><span class="pln"> e x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">p </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> x </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> x </span><span class="lit">'</span><span class="opn">(</span><span class="lit">2</span><span class="clo">)))))</span></pre></div>
+<p>Quali sono i valori di <code>(p1 1)</code> e <code>(p2 1)</code> con l'originale <code>eval-sequence</code>? Quali sarebbero i valori con la modifica proposta da Cy a <code>eval-sequence</code>?
+</p>
+</li><li> Cy sottolinea anche che il cambiamento di <code>eval-sequence</code> come proposto non influisce sul comportamento dell'esempio in parte a. Spieghi perché questo è vero.
+
+</li><li> Come pensi che dovrebbero essere trattate le sequenze nel valutatore lento? Ti piace l'approccio di Cy, l'approccio del testo o un altro approccio?
+
+</li></ol>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e31"></a>Esercizio 4.31:</strong> L’approccio adottato in questa sezione è un po’ sgradevole, perché comporta una modifica incompatibile con Scheme. Sarebbe più piacevole implementare lazy evaluation come un’<em><a id="index-upward_002dcompatible-extension"></a>estensione compatibile verso l’alto</em>, cioè in modo che i programmi Schemeordinari funzionino come prima. Possiamo farlo estendendo la sintassi delle dichiarazioni di procedure per consentire all’utente di controllare se gli argomenti devono essere ritardati o meno. Mentre siamo qui, possiamo anche dare all’utente la scelta tra ritardare con e senza memoization. Ad esempio, la definizione
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">f a </span><span class="opn">(</span><span class="pln">b lazy</span><span class="clo">)</span><span class="pln"> c </span><span class="opn">(</span><span class="pln">d lazy-memo</span><span class="clo">))</span><span class="pln">
+  </span><span class="roman"><span class="pun">…</span></span><span class="clo">)</span></pre></div>
+<p>definiremmo <code>f</code> come una procedura di quattro argomenti, dove il primo e il terzo argomento vengono valutati quando la procedura viene chiamata, il secondo argomento è ritardato, e il quarto argomento è sia ritardato che memoized. Quindi, le definizioni di procedure ordinarie daranno lo stesso comportamento delle procedure ordinarie Scheme, mentre l'aggiunta della dichiarazione <code>lazy-memo</code> a ogni parametro di ogni procedura composta darà lo stesso comportamento del valutatore lento definito in questa sezione. Progettate e implementate le modifiche necessarie per produrre tale estensione a Scheme. Sarà necessario implementare nuove procedure di sintassi per gestire la nuova sintassi per <code>define</code>. Bisognerà anche fare in modo che <code>eval</code> o <code>apply</code> determinino quando gli argomenti devono essere ritardati, e per forzare o ritardare gli argomenti di conseguenza, e bisognerà fare in modo che la forzatura sia memoize o no, a seconda del caso.
+</p></blockquote>
+<a id="g_t4_002e2_002e3"></a>
+<a id="Streams-as-Lazy-Lists"></a>
+<h4 class="subsection"><span class="secnum">4.2.3</span><span class="sectitle">Streams come liste pigre</span></h4>
+<p>In <a href="3_002e5.html#g_t3_002e5_002e1">3.5.1</a>, abbiamo mostrato come implementare streams come liste ritardate. Abbiamo introdotto le forme speciali <code>delay</code> e <code>cons-stream</code>, che ci hanno permesso di costruire una “promessa” per calcolare <code>cdr</code> di un stream, senza effettivamente soddisfare quella promessa fino a un momento successivo. Potremmo utilizzare questa tecnica generale di introduzione di forme speciali ogni volta che abbiamo bisogno di più controllo sul processo di valutazione, ma questo è scomodo. Innanzitutto, una forma speciale non è un oggetto di prima classe come una procedura, quindi non possiamo utilizzarla insieme a procedure di ordine superiore.<a class="footnote_link" href="#FOOT243" id="DOCF243"><sup>243</sup></a> Inoltre, siamo stati costretti a creare streams come un nuovo tipo di oggetto di dati simile, ma non identico, alle liste, e ciò ci ha obbligato a reimplementare molte operazioni di lista ordinarie (<code>map</code>, <code>append</code>, e così via) per l'uso con streams.
+</p>
+<p>Con lazy evaluation, streams e le liste possono essere identiche, quindi non è necessario utilizzare forme speciali o operazioni separate per le liste e stream. Tutto ciò che dobbiamo fare è organizzare le cose in modo che <code>cons</code> sia non-stricto. Un modo per raggiungere questo obiettivo è estendere il valutatore lazy per consentire primitive non-stricte, e implementare <code>cons</code> come una di queste. Un modo più semplice è ricordare (<a href="2_002e1.html#g_t2_002e1_002e3">2.1.3</a>) che non c'è bisogno fondamentale di implementare <code>cons</code> come una primitiva. Al contrario, possiamo rappresentare le coppie come procedure:<a class="footnote_link" href="#FOOT244" id="DOCF244"><sup>244</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> x y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">m</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">m x y</span><span class="clo">)))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">z </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">p q</span><span class="clo">)</span><span class="pln"> p</span><span class="clo">)))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">z </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">p q</span><span class="clo">)</span><span class="pln"> q</span><span class="clo">)))</span></pre></div>
+<p>In termini di queste operazioni di base, le definizioni standard delle operazioni di lista funzioneranno con liste infinite (streams) così come con quelle finite, e le operazioni stream possono essere implementate come operazioni di lista. Ecco alcuni esempi:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">list-ref items n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> n </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> items</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">list-ref </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> items</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">map proc items</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? items</span><span class="clo">)</span><span class="pln">
+      </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="opn">(</span><span class="pln">proc </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> items</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">(</span><span class="pln">map proc </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> items</span><span class="clo">)))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">scale-list items factor</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">map </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x factor</span><span class="clo">))</span><span class="pln">
+       items</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">add-lists list1 list2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">null? list1</span><span class="clo">)</span><span class="pln"> list2</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">null? list2</span><span class="clo">)</span><span class="pln"> list1</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> list1</span><span class="clo">)</span><span class="pln"> 
+                       </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> list2</span><span class="clo">))</span><span class="pln">
+                    </span><span class="opn">(</span><span class="pln">add-lists
+                     </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> list1</span><span class="clo">)</span><span class="pln"> 
+                     </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> list2</span><span class="clo">))))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> ones </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> ones</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> integers 
+  </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="opn">(</span><span class="pln">add-lists ones integers</span><span class="clo">)))</span><span class="pln">
+
+</span><i><span class="com">;;; L-Eval input:</span></i><span class="pln">
+</span><span class="opn">(</span><span class="pln">list-ref integers </span><span class="lit">17</span><span class="clo">)</span><span class="pln">
+
+</span><i><span class="com">;;; L-Eval value:</span></i><span class="pln">
+</span><i><span class="lit">18</span></i>
+</pre></div>
+<p>Attenzione, queste liste pigre sono ancora più pigre degli streams di <a href="Chapter-3.html#Chapter-3">Capitolo 3</a>: il <code>car</code> della lista, così come il <code>cdr</code>, è ritardato.<a class="footnote_link" href="#FOOT245" id="DOCF245"><sup>245</sup></a> In realtà, anche l'accesso al <code>car</code> o al <code>cdr</code> di una coppia pigra non forza il valore di un elemento della lista. Il valore verrà forzato solo quando è realmente necessario, ad esempio per essere utilizzato come argomento di una primitiva o per essere stampato come risposta.
+</p>
+<p>Le coppie pigre aiutano anche a risolvere il problema sorto con streams in <a href="3_002e5.html#g_t3_002e5_002e4">3.5.4</a>, dove abbiamo scoperto che la formulazione di modelli stream di sistemi con cicli può richiedere di cospargere i nostri programmi con operazioni esplicite di <code>delay</code>, oltre a quelle fornite da <code>cons-stream</code>. Con lazy evaluation, tutti gli argomenti delle procedure vengono ritardati uniformemente. Ad esempio, possiamo implementare procedure per integrare liste e risolvere equazioni differenziali come avevamo originariamente inteso in <a href="3_002e5.html#g_t3_002e5_002e4">3.5.4</a>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">integral integrand initial-value dt</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> int
+    </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> initial-value
+          </span><span class="opn">(</span><span class="pln">add-lists </span><span class="opn">(</span><span class="pln">scale-list integrand dt</span><span class="clo">)</span><span class="pln"> 
+                     int</span><span class="clo">)))</span><span class="pln">
+  int</span><span class="clo">)</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">solve f y0 dt</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> y </span><span class="opn">(</span><span class="pln">integral dy y0 dt</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> dy </span><span class="opn">(</span><span class="pln">map f y</span><span class="clo">))</span><span class="pln">
+  y</span><span class="clo">)</span><span class="pln">
+
+</span><i><span class="com">;;; L-Eval input:</span></i><span class="pln">
+</span><span class="opn">(</span><span class="pln">list-ref </span><span class="opn">(</span><span class="pln">solve </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">)</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">0.001</span><span class="clo">)</span><span class="pln"> </span><span class="lit">1000</span><span class="clo">)</span><span class="pln">
+
+</span><i><span class="com">;;; L-Eval value:</span></i><span class="pln">
+</span><i><span class="lit">2.716924</span></i>
+</pre></div>
+<blockquote>
+<p><strong><a id="Exercise-4_002e32"></a>Esercizio 4.32:</strong> Date alcuni esempi che illustrano la differenza tra le streams del <a href="Chapter-3.html#Chapter-3">Capitolo 3</a> e le liste lenti "più lente" descritte in questa sezione. Come si può sfruttare questa maggiore lentezza?
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e33"></a>Esercizio 4.33:</strong> Ben Bitdiddle prova l'implementazione della lista lenta fornita sopra, valutando l'espressione
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">car</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">a b c</span><span class="clo">))</span></pre></div>
+<p>A sua sorpresa, ciò produce un errore. Dopo aver riflettuto un po', si rende conto che le "liste" ottenute dalla lettura di espressioni quotate sono diverse dalle liste manipolate dalle nuove definizioni di <code>cons</code>, <code>car</code> e <code>cdr</code>. Modifica il trattamento delle espressioni quotate da parte del valutatore in modo che le liste quotate digitate a driver loop producano vere liste lente.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-4_002e34"></a>Esercizio 4.34:</strong> Modifica la driver loop per il valutatore in modo che le coppie e le liste differite vengano stampate in modo ragionevole. (Cosa intendi fare per le liste infinite?) Potresti anche dover modificare la rappresentazione delle coppie differite in modo che il valutatore possa identificarle per stamparle.
+</p></blockquote>
+<div class="footnote">
+<h4 class="footnotes-heading">Note a piè di pagina</h4>
+<div id="FOOT235"><p><a class="footnote_backlink" href="#DOCF235"><sup>235</sup></a> Snarf: “Prendere, in particolare un documento o un file di grandi dimensioni, con l’intenzione di utilizzarli con o senza il permesso del proprietario.” Snarf down: “Prendere, a volte con la connotazione di assorbire, elaborare o comprendere.” (Queste definizioni sono state snarfate da <a href="References.html#Steele-et-al_002e-1983">Steele et al. 1983</a>. Vedi anche <a href="References.html#Raymond-1993">Raymond 1993</a>.)</p>
+</div>
+<div id="FOOT236"><p><a class="footnote_backlink" href="#DOCF236"><sup>236</sup></a> La differenza tra la terminologia "lazy" e la terminologia "a ordine normale" è un po' sfumata. In generale, "lazy" si riferisce ai meccanismi di particolari valutatori, mentre "a ordine normale" si riferisce alla semantica dei linguaggi, indipendente da qualsiasi strategia di valutazione particolare. Ma questa non è una distinzione rigida e le due terminologie vengono spesso usate in modo intercambiabile.</p>
+</div>
+<div id="FOOT237"><p><a class="footnote_backlink" href="#DOCF237"><sup>237</sup></a> La terminologia “strict” versus “non-strict” significa essenzialmente la stessa cosa di “ordine applicativo” versus “ordine normale”, tranne che si riferisce a procedure e argomenti individuali piuttosto che al linguaggio nel suo insieme. A una conferenza sui linguaggi di programmazione potresti sentire qualcuno dire: “Il linguaggio a ordine normale Hassle ha alcune primitive strict. Altre procedure prendono i loro argomenti per lazy evaluation.”</p>
+</div>
+<div id="FOOT238"><p><a class="footnote_backlink" href="#DOCF238"><sup>238</sup></a> La parola <em><a id="index-thunk"></a>thunk</em> è stata inventata da un gruppo di lavoro informale che discuteva l'implementazione di call-by-name in Algol 60. Osservarono che la maggior parte dell'analisi di ("pensare a") l'espressione poteva essere effettuata al momento della compilazione; pertanto, al momento dell'esecuzione, l'espressione sarebbe già stata "thunk" a proposito (<a href="References.html#Ingerman-et-al_002e-1960">Ingerman et al. 1960</a>).</p>
+</div>
+<div id="FOOT239"><p><a class="footnote_backlink" href="#DOCF239"><sup>239</sup></a> Questo è analogo all'uso di <code>force</code> sugli oggetti ritardati introdotti nel <a href="Chapter-3.html#Chapter-3">Capitolo 3</a> per rappresentare streams. La differenza fondamentale tra ciò che stiamo facendo qui e ciò che abbiamo fatto nel <a href="Chapter-3.html#Chapter-3">Capitolo 3</a> è che stiamo incorporando la ritardazione e la forzatura nel valutatore, rendendo così il tutto uniforme e automatico in tutto il linguaggio.</p>
+</div>
+<div id="FOOT240"><p><a class="footnote_backlink" href="#DOCF240"><sup>240</sup></a> Lazy evaluation combinato con memoization viene a volte chiamato <em><a id="index-call_002dby_002dneed-1"></a>call-by-need</em> trasmissione di argomenti, in contrasto con la <em><a id="index-call_002dby_002dname-1"></a>call-by-name</em> trasmissione di argomenti. (Call-by-name, introdotta in Algol 60, è simile alla non-memoized lazy evaluation.) Come progettisti di linguaggi, possiamo costruire il nostro valutatore per memoize, non per memoize, o lasciare questa opzione ai programmatori (<a href="#Exercise-4_002e31">Esercizio 4.31</a>). Come ci si può aspettare da <a href="Chapter-3.html#Chapter-3">Capitolo 3</a>, queste scelte sollevano problemi che diventano sia sottili che confusi in presenza di assegnazioni. (Vedi <a href="#Exercise-4_002e27">Esercizio 4.27</a> e <a href="#Exercise-4_002e29">Esercizio 4.29</a>.) Un eccellente articolo di <a href="References.html#Clinger-_00281982_0029">Clinger (1982)</a> tenta di chiarire le molteplici dimensioni della confusione che sorgono qui.</p>
+</div>
+<div id="FOOT241"><p><a class="footnote_backlink" href="#DOCF241"><sup>241</sup></a> Osserva che anche il <code>env</code> viene cancellato dalla thunk una volta calcolato il valore dell'espressione. Questo non fa differenza nei valori restituiti dall'interprete. Tuttavia, aiuta a risparmiare spazio, perché eliminare il riferimento dalla thunk al <code>env</code> una volta che non è più necessario consente a questa struttura di essere <em><a id="index-garbage_002dcollected"></a>garbage-collected</em> e il suo spazio riciclato, come discuteremo in <a href="5_002e3.html#g_t5_002e3">5.3</a>.
+</p>
+<p>Analogamente, avremmo potuto permettere che gli ambienti non necessari negli memoized oggetti ritardati di <a href="3_002e5.html#g_t3_002e5_002e1">3.5.1</a> diventassero garbage-collected, facendo sì che <code>memo-proc</code> facesse qualcosa come <code>(set! proc '())</code> per eliminare la procedura <code>proc</code> (che include l'ambiente in cui è stato valutato il <code>delay</code>) dopo averne memorizzato il valore.</p>
+</div>
+<div id="FOOT242"><p><a class="footnote_backlink" href="#DOCF242"><sup>242</sup></a> Questo esercizio dimostra che l'interazione tra lazy evaluation e gli effetti collaterali può essere molto confusa. È proprio ciò che ci si può aspettare dalla discussione nel <a href="Chapter-3.html#Chapter-3">Capitolo 3</a>.</p>
+</div>
+<div id="FOOT243"><p><a class="footnote_backlink" href="#DOCF243"><sup>243</sup></a> Questo è esattamente il problema della procedura <code>unless</code>, come in <a href="#Exercise-4_002e26">Esercizio 4.26</a>.</p>
+</div>
+<div id="FOOT244"><p><a class="footnote_backlink" href="#DOCF244"><sup>244</sup></a> Questa è la rappresentazione procedurale descritta in <a href="2_002e1.html#Exercise-2_002e4">Esercizio 2.4</a>. In sostanza, qualsiasi rappresentazione procedurale (ad esempio, un'implementazione di message-passing) sarebbe valida. Osserva che possiamo installare queste definizioni nel valutatore pigro semplicemente digitandole al driver loop. Se avessimo originariamente incluso <code>cons</code>, <code>car</code> e <code>cdr</code> come primitive nell'ambiente globale, sarebbero state ridefinite. (Vedi anche <a href="#Exercise-4_002e33">Esercizio 4.33</a> e <a href="#Exercise-4_002e34">Esercizio 4.34</a>.)</p>
+</div>
+<div id="FOOT245"><p><a class="footnote_backlink" href="#DOCF245"><sup>245</sup></a> Ciò ci permette di creare versioni ritardate di strutture di lista di tipo più generale, non solo sequenze. <a href="References.html#Hughes-1990">Hughes 1990</a> discute alcune applicazioni degli “alberi lenti”.</p>
+</div>
+</div>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="4_002e3.html#g_t4_002e3" rel="next">4.3</a>, Precedente: <a accesskey="p" href="4_002e1.html#g_t4_002e1" rel="prev">4.1</a>, Superiore: <a accesskey="u" href="#g_t4_002e2" rel="prev">4.2</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+</section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
+<footer class="sicp-ita-attribution" style="margin-top:2.5em;padding:1em 0;border-top:1px solid #ccc;font-size:0.85em;color:#444;text-align:center;"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>
+</html>

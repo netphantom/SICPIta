@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it" xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<!-- Created by GNU Texinfo 5.1, http://www.gnu.org/software/texinfo/ -->
+<head>
+<title>Structure and Interpretation of Computer Programs, 2e: Capitolo 5</title>
+<meta content="Structure and Interpretation of Computer Programs, 2e: Chapter 5" name="description"/>
+<meta content="Structure and Interpretation of Computer Programs, 2e: Chapter 5" name="keywords"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="texi2any" name="Generator"/>
+<meta charset="utf-8"/>
+<link href="index.html#Top" rel="start" title="In alto"/>
+<link href="Term-Index.html#Term-Index" rel="index" title="Indice dei termini"/>
+<link href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti"/>
+<link href="index.html#Top" rel="prev" title="In alto"/>
+<link href="5_002e1.html#g_t5_002e1" rel="next" title="5.1"/>
+<link href="4_002e4.html#g_t4_002e4_002e4_002e8" rel="prev" title="4.4.4.8"/>
+<link href="../assets/style.css" rel="stylesheet" type="text/css"/>
+<link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
+<script src="../assets/jquery.min.js" type="text/javascript"></script>
+<script src="../assets/footnotes.js" type="text/javascript"></script>
+<script src="../assets/browsertest.js" type="text/javascript"></script>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<body>
+<section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="Chapter-5"></a>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="5_002e1.html#g_t5_002e1" rel="next">5.1</a>, Precedente: <a accesskey="p" href="4_002e4.html#g_t4_002e4" rel="prev">4.4</a>, In alto: <a accesskey="u" href="index.html#Top" rel="prev">Top</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+<a id="Computing-with-Register-Machines"></a>
+<h2 class="chapter"><span class="chapnum">5</span><span class="chaptitle">Calcolo con macchine a registri</span></h2>
+<blockquote>
+<p>Il mio intento è dimostrare che la macchina celeste non è una specie di essere divino e vivente, ma una specie di meccanismo (e chi crede che un orologio abbia un'anima attribuisce la gloria del creatore all'opera), in quanto quasi tutti i molteplici movimenti sono causati da una forza molto semplice e materiale, proprio come tutti i movimenti dell'orologio sono causati da un unico peso.
+</p>
+<p>—Johannes Kepler (lettera a Herwart von Hohenburg, 1605)
+</p></blockquote>
+<p>Abbiamo iniziato questo libro studiando i processi e descrivendoli in termini di procedure scritte in Lisp. Per spiegare il significato di queste procedure, abbiamo utilizzato una successione di modelli di valutazione: il modello di sostituzione di <a href="Chapter-1.html#Chapter-1">Capitolo 1</a>, il modello di ambiente di <a href="Chapter-3.html#Chapter-3">Capitolo 3</a> e il valutatore metacircolare di <a href="Chapter-4.html#Chapter-4">Capitolo 4</a>. In particolare, l'esame del valutatore metacircolare ha dissipato gran parte del mistero di come vengono interpretati i linguaggi simili a Lisp. Ma anche il valutatore metacircolare lascia importanti domande senza risposta, perché non elucida i meccanismi di controllo in un sistema Lisp. Ad esempio, il valutatore non spiega come la valutazione di una sottoespressione riesca a restituire un valore all'espressione che utilizza questo valore, né spiega come alcune procedure ricorsive generino processi iterativi (cioè, siano valutate utilizzando uno spazio costante), mentre altre procedure ricorsive generano processi ricorsivi. Queste domande rimangono senza risposta perché il valutatore metacircolare è esso stesso un programma Lisp e dunque eredita la struttura di controllo del sistema Lisp sottostante. Per fornire una descrizione più completa della struttura di controllo del valutatore Lisp, dobbiamo lavorare a un livello più primitivo di Lisp stesso.
+</p>
+<p>In questo capitolo descriveremo i processi in termini dell'operazione passo-passo di un computer tradizionale. Tale computer, o <em><a id="index-register-machine"></a>macchina a registri</em>, esegue sequenzialmente <em><a id="index-instructions"></a>istruzioni</em> che manipolano il contenuto di un insieme fisso di elementi di memorizzazione chiamati <em><a id="index-registers"></a>registri</em>. Una tipica istruzione di una macchina a registri applica un'operazione primitiva al contenuto di alcuni registri e assegna il risultato a un altro registro. Le nostre descrizioni dei processi eseguiti dalle macchine a registri appariranno molto simili a programmi in “linguaggio macchina” per i computer tradizionali. Tuttavia, invece di concentrarci sul linguaggio macchina di un particolare computer, esamineremo diverse Lisp procedure e progetteremo una specifica macchina a registri per eseguire ciascuna procedura. Così, approcceremo il nostro compito dalla prospettiva di un architetto hardware piuttosto che di un programmatore in linguaggio macchina. Nella progettazione delle macchine a registri, svilupperemo meccanismi per implementare importanti costrutti di programmazione come la ricorsione. Presenteremo anche un linguaggio per descrivere i progetti delle macchine a registri. In <a href="5_002e2.html#g_t5_002e2">5.2</a> implementeremo un Lisp programma che utilizza queste descrizioni per simulare le macchine che progettiamo.
+</p>
+<p>La maggior parte delle operazioni primitive delle nostre macchine a registri è molto semplice. Ad esempio, un'operazione potrebbe sommare i numeri estratti da due registri, producendo un risultato da memorizzare in un terzo registro. Un'operazione di questo tipo può essere eseguita da hardware facilmente descritto. Per gestire la struttura delle liste, tuttavia, utilizzeremo anche le operazioni di memoria <code>car</code>, <code>cdr</code> e <code>cons</code>, che richiedono un elaborato meccanismo di allocazione della memoria. In <a href="5_002e3.html#g_t5_002e3">5.3</a> studieremo la loro implementazione in termini di operazioni più elementari.
+</p>
+<p>In <a href="5_002e4.html#g_t5_002e4">5.4</a>, dopo aver accumulato esperienza nella formulazione di procedure semplici come macchine a registri, progetteremo una macchina che esegue l'algoritmo descritto dal valutatore metacircolare di <a href="4_002e1.html#g_t4_002e1">4.1</a>. Questo colmerà il vuoto nella nostra comprensione di come vengono interpretate le espressioni di Scheme, fornendo un modello esplicito per i meccanismi di controllo nel valutatore. In <a href="5_002e5.html#g_t5_002e5">5.5</a> studieremo un semplice compilatore che traduce i programmi di Scheme in sequenze di istruzioni che possono essere eseguite direttamente con i registri e le operazioni della macchina a registri del valutatore.
+</p>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="5_002e1.html#g_t5_002e1" rel="next">5.1</a>, Precedente: <a accesskey="p" href="4_002e4.html#g_t4_002e4" rel="prev">4.4</a>, In alto: <a accesskey="u" href="index.html#Top" rel="prev">Top</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+</section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
+<footer class="sicp-ita-attribution" style="margin-top:2.5em;padding:1em 0;border-top:1px solid #ccc;font-size:0.85em;color:#444;text-align:center;"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>
+</html>

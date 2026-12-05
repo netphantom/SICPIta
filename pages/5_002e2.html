@@ -1,0 +1,868 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it" xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<!-- Created by GNU Texinfo 5.1, http://www.gnu.org/software/texinfo/ -->
+<head>
+<title>Structure and Interpretation of Computer Programs, 2e: 5.2</title>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 5.2" name="description"/>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 5.2" name="keywords"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="texi2any" name="Generator"/>
+<meta charset="utf-8"/>
+<link href="index.html#Top" rel="start" title="In alto"/>
+<link href="Term-Index.html#Term-Index" rel="index" title="Indice dei termini"/>
+<link href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti"/>
+<link href="Chapter-5.html#Chapter-5" rel="prev" title="Capitolo 5"/>
+<link href="5_002e3.html#g_t5_002e3" rel="next" title="5.3"/>
+<link href="5_002e1.html#g_t5_002e1_002e5" rel="prev" title="5.1.5"/>
+<link href="../assets/style.css" rel="stylesheet" type="text/css"/>
+<link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
+<script src="../assets/jquery.min.js" type="text/javascript"></script>
+<script src="../assets/footnotes.js" type="text/javascript"></script>
+<script src="../assets/browsertest.js" type="text/javascript"></script>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<body>
+<section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t5_002e2"></a>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="5_002e3.html#g_t5_002e3" rel="next">5.3</a>, Precedente: <a accesskey="p" href="5_002e1.html#g_t5_002e1" rel="prev">5.1</a>, In alto: <a accesskey="u" href="Chapter-5.html#Chapter-5" rel="prev">Capitolo 5</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+<a id="A-Register_002dMachine-Simulator"></a>
+<h3 class="section"><span class="secnum">5.2</span><span class="sectitle">Un simulatore di macchina a registri</span></h3>
+<p>Per acquisire una buona comprensione del design delle macchine a registri, dobbiamo testare le macchine che progettiamo per vedere se funzionano come previsto. Un modo per testare un design è simulare a mano il funzionamento del controller, come in <a href="5_002e1.html#Exercise-5_002e5">Esercizio 5.5</a>. Ma questo è estremamente tedioso per tutte le macchine, tranne le più semplici. In questa sezione costruiamo un simulatore per le macchine descritte nel linguaggio delle macchine a registri. Il simulatore è un programma Scheme con quattro procedure di interfaccia. La prima utilizza una descrizione di una macchina a registri per costruire un modello della macchina (una struttura dati le cui parti corrispondono alle parti della macchina da simulare), e le altre tre permettono di simulare la macchina manipolando il modello:
+</p>
+<blockquote>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">make-machine ⟨</span><var><span class="pln">register-names</span></var><span class="pln">⟩
+              ⟨</span><var><span class="pln">operations</span></var><span class="pln">⟩
+              ⟨</span><var><span class="pln">controller</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>costruisce e restituisce un modello della macchina con i registri, le operazioni e il controller specificati.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">set-register-contents! ⟨</span><var><span class="pln">machine-model</span></var><span class="pln">⟩ 
+                        ⟨</span><var><span class="pln">register-name</span></var><span class="pln">⟩ 
+                        ⟨</span><var><span class="pln">value</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>salva un valore in un registro simulato nella macchina specificata.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">get-register-contents ⟨</span><var><span class="pln">machine-model</span></var><span class="pln">⟩
+                       ⟨</span><var><span class="pln">register-name</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>restituisce il contenuto di un registro simulato nella macchina specificata.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">start ⟨</span><var><span class="pln">machine-model</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>simula l'esecuzione della macchina fornita, partendo dall'inizio della sequenza del controller e fermandosi quando raggiunge la fine della sequenza.
+</p></blockquote>
+<p>Come esempio di come queste procedure vengono utilizzate, possiamo definire <code>gcd-machine</code> come un modello della macchina <abbr>GCD</abbr> di <a href="5_002e1.html#g_t5_002e1_002e1">5.1.1</a> come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> gcd-machine
+  </span><span class="opn">(</span><span class="pln">make-machine
+   </span><span class="lit">'</span><span class="opn">(</span><span class="pln">a b t</span><span class="clo">)</span><span class="pln">
+   </span><span class="opn">(</span><span class="pln">list </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'rem</span><span class="pln"> remainder</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'</span><span class="pun">=</span><span class="pln"> </span><span class="pun">=</span><span class="clo">))</span><span class="pln">
+   </span><span class="lit">'</span><span class="opn">(</span><span class="pln">test-b
+       </span><span class="opn">(</span><span class="pln">test </span><span class="opn">(</span><span class="pln">op </span><span class="pun">=</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">const </span><span class="lit">0</span><span class="clo">))</span><span class="pln">
+       </span><span class="opn">(</span><span class="pln">branch </span><span class="opn">(</span><span class="pln">label gcd-done</span><span class="clo">))</span><span class="pln">
+       </span><span class="opn">(</span><span class="pln">assign t </span><span class="opn">(</span><span class="pln">op rem</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg a</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">))</span><span class="pln">
+       </span><span class="opn">(</span><span class="pln">assign a </span><span class="opn">(</span><span class="pln">reg b</span><span class="clo">))</span><span class="pln">
+       </span><span class="opn">(</span><span class="pln">assign b </span><span class="opn">(</span><span class="pln">reg t</span><span class="clo">))</span><span class="pln">
+       </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label test-b</span><span class="clo">))</span><span class="pln">
+     gcd-done</span><span class="clo">)))</span></pre></div>
+<p>Il primo argomento di <code>make-machine</code> è una lista di nomi di registri. Il secondo argomento è una tabella (una lista di liste a due elementi) che associa ogni nome di operazione a una procedura Scheme che implementa l'operazione (cioè produce lo stesso valore di output dati i medesimi valori di input). L'ultimo argomento specifica il controller come una lista di etichette e istruzioni della macchina, come in <a href="5_002e1.html#g_t5_002e1">5.1</a>.
+</p>
+<p>Per calcolare <abbr>GCD</abbr> con questa macchina, impostiamo i registri di ingresso, avviamo la macchina ed esaminiamo il risultato quando la simulazione termina:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">set-register-contents! gcd-machine </span><span class="lit">'a</span><span class="pln"> </span><span class="lit">206</span><span class="clo">)</span><span class="pln">
+</span><i><span class="pln">done</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">set-register-contents! gcd-machine </span><span class="lit">'b</span><span class="pln"> </span><span class="lit">40</span><span class="clo">)</span><span class="pln">
+</span><i><span class="pln">done</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">start gcd-machine</span><span class="clo">)</span><span class="pln">
+</span><i><span class="pln">done</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">get-register-contents gcd-machine </span><span class="lit">'a</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">2</span></i>
+</pre></div>
+<p>Questa computazione si eseguirà molto più lentamente di una procedura <code>gcd</code> scritta in Scheme, perché simuleremo istruzioni di basso livello della macchina, come <code>assign</code>, con operazioni molto più complesse.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-5_002e7"></a>Esercizio 5.7:</strong> Usa il simulatore per testare le macchine che hai progettato nell'<a href="5_002e1.html#Exercise-5_002e4">Esercizio 5.4</a>.
+</p></blockquote>
+<a id="g_t5_002e2_002e1"></a>
+<a id="The-Machine-Model"></a>
+<h4 class="subsection"><span class="secnum">5.2.1</span><span class="sectitle">Il modello della macchina</span></h4>
+<p>Il modello di macchina generato da <code>make-machine</code> è rappresentato come una procedura con stato locale utilizzando le tecniche di message-passing sviluppate nel <a href="Chapter-3.html#Chapter-3">Capitolo 3</a>. Per costruire questo modello, <code>make-machine</code> inizia chiamando la procedura <code>make-new-machine</code> per costruire le parti del modello di macchina comuni a tutte le macchine a registri. Questo modello di macchina di base costruito da <code>make-new-machine</code> è essenzialmente un contenitore per alcuni registri e un stack, insieme a un meccanismo di esecuzione che processa le istruzioni del controller una alla volta.
+</p>
+<p><code>Make-machine</code> Successivamente, estende questo modello di base (inviandogli messaggi) per includere i registri, le operazioni e il controller della macchina specifica che viene definita. Innanzitutto, assegna un registro nella nuova macchina per ciascuno dei nomi di registro forniti e installa le operazioni designate nella macchina. Successivamente, utilizza un <em><a id="index-assembler"></a>assembler</em> (descritto di seguito in <a href="#g_t5_002e2_002e2">5.2.2</a>) per trasformare la lista del controller in istruzioni per la nuova macchina e installarle come sequenza di istruzioni della macchina. <code>Make-machine</code> restituisce come valore il modello della macchina modificato.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-machine register-names 
+                      ops 
+                      controller-text</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">machine </span><span class="opn">(</span><span class="pln">make-new-machine</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">for-each </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">register-name</span><span class="clo">)</span><span class="pln">
+                </span><span class="opn">((</span><span class="pln">machine </span><span class="lit">'allocate-register</span><span class="clo">)</span><span class="pln"> 
+                 register-name</span><span class="clo">))</span><span class="pln">
+              register-names</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">((</span><span class="pln">machine </span><span class="lit">'install-operations</span><span class="clo">)</span><span class="pln"> ops</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">((</span><span class="pln">machine </span><span class="lit">'install-instruction-sequence</span><span class="clo">)</span><span class="pln">
+     </span><span class="opn">(</span><span class="pln">assemble controller-text machine</span><span class="clo">))</span><span class="pln">
+    machine</span><span class="clo">))</span></pre></div>
+<a id="Registers"></a>
+<h5 class="subsubheading">Registri</h5>
+<p>Rappresenteremo un registro come una procedura con stato locale, come nel <a href="Chapter-3.html#Chapter-3">Capitolo 3</a>. La procedura <code>make-register</code> crea un registro che contiene un valore che può essere letto o modificato:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-register name</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">contents </span><span class="lit">'</span><span class="pun">*</span><span class="pln">unassigned</span><span class="pun">*</span><span class="clo">))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">dispatch message</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> message </span><span class="lit">'get</span><span class="clo">)</span><span class="pln"> contents</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> message </span><span class="lit">'set</span><span class="clo">)</span><span class="pln">
+             </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">value</span><span class="clo">)</span><span class="pln"> 
+               </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> contents value</span><span class="clo">)))</span><span class="pln">
+            </span><span class="opn">(</span><span class="kwd">else</span><span class="pln">
+             </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown request: 
+                     REGISTER"</span><span class="pln">
+                    message</span><span class="clo">))))</span><span class="pln">
+    dispatch</span><span class="clo">))</span></pre></div>
+<p>Per accedere ai registri vengono utilizzate le seguenti procedure:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">get-contents register</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">register </span><span class="lit">'get</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">set-contents! register value</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">((</span><span class="pln">register </span><span class="lit">'set</span><span class="clo">)</span><span class="pln"> value</span><span class="clo">))</span></pre></div>
+<a id="The-stack"></a>
+<h5 class="subsubheading">Il stack</h5>
+<p>Possiamo anche rappresentare un stack come una procedura con stato locale. La procedura <code>make-stack</code> crea un stack il cui stato locale consiste in una lista degli elementi sul stack. Un stack accetta richieste per <code>push</code> un elemento sulla stack, per <code>pop</code> l'elemento in cima alla stack e restituirlo, e per <code>initialize</code> la stack a vuoto.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-stack</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">s </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">push x</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> s </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> x s</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">pop</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? s</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Empty stack: POP"</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">top </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> s</span><span class="clo">)))</span><span class="pln">
+            </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> s </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> s</span><span class="clo">))</span><span class="pln">
+            top</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">initialize</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> s </span><span class="lit">'</span><span class="opn">(</span><span class="clo">))</span><span class="pln">
+      </span><span class="lit">'done</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">dispatch message</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> message </span><span class="lit">'push</span><span class="clo">)</span><span class="pln"> push</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> message </span><span class="lit">'pop</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">pop</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> message </span><span class="lit">'initialize</span><span class="clo">)</span><span class="pln"> 
+             </span><span class="opn">(</span><span class="pln">initialize</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> 
+             </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown request: STACK"</span><span class="pln">
+                    message</span><span class="clo">))))</span><span class="pln">
+    dispatch</span><span class="clo">))</span></pre></div>
+<p>Le seguenti procedure vengono utilizzate per accedere alle pile:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">pop stack</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">stack </span><span class="lit">'pop</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">push stack value</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">((</span><span class="pln">stack </span><span class="lit">'push</span><span class="clo">)</span><span class="pln"> value</span><span class="clo">))</span></pre></div>
+<a id="The-basic-machine"></a>
+<h5 class="subsubheading">La macchina di base</h5>
+<p>La procedura <code>make-new-machine</code>, mostrata nella <a href="#Figure-5_002e13">Figura 5.13<!-- /@w --></a>, costruisce un oggetto il cui stato locale consiste in un stack, una sequenza di istruzioni inizialmente vuota, una lista di operazioni che inizialmente contiene un'operazione per inizializzare il stack, e una <em><a id="index-register-table"></a>tabella dei registri</em> che inizialmente contiene due registri, denominati <code>flag</code> e <code>pc</code> (per "contatore di programma"). La procedura interna <code>allocate-register</code> aggiunge nuove voci alla tabella dei registri, e la procedura interna <code>lookup-register</code> cerca i registri nella tabella.
+</p>
+<p><strong><a id="Figure-5_002e13"></a>Figura 5.13:</strong> <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mo stretchy="false">↓<!-- ↓ --></mo>
+</math> La procedura <code>make-new-machine</code>, che implementa il modello di macchina di base.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-new-machine</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">pc </span><span class="opn">(</span><span class="pln">make-register </span><span class="lit">'pc</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">flag </span><span class="opn">(</span><span class="pln">make-register </span><span class="lit">'flag</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">stack </span><span class="opn">(</span><span class="pln">make-stack</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">the-instruction-sequence </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">the-ops
+           </span><span class="opn">(</span><span class="pln">list 
+            </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'initialize-stack</span><span class="pln">
+                  </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> 
+                    </span><span class="opn">(</span><span class="pln">stack </span><span class="lit">'initialize</span><span class="clo">)))))</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">register-table
+           </span><span class="opn">(</span><span class="pln">list </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'pc</span><span class="pln"> pc</span><span class="clo">)</span><span class="pln"> 
+                 </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'flag</span><span class="pln"> flag</span><span class="clo">))))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">allocate-register name</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">assoc name register-table</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">(</span><span class="err">error</span><span class="pln"> 
+             </span><span class="str">"Multiply defined register: "</span><span class="pln"> 
+             name</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> register-table
+                  </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> 
+                   </span><span class="opn">(</span><span class="pln">list name 
+                         </span><span class="opn">(</span><span class="pln">make-register name</span><span class="clo">))</span><span class="pln">
+                   register-table</span><span class="clo">)))</span><span class="pln">
+        </span><span class="lit">'register-allocated</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">lookup-register name</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">val 
+               </span><span class="opn">(</span><span class="pln">assoc name register-table</span><span class="clo">)))</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> val
+              </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> val</span><span class="clo">)</span><span class="pln">
+              </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown register:"</span><span class="pln"> 
+                     name</span><span class="clo">))))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">execute</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">insts </span><span class="opn">(</span><span class="pln">get-contents pc</span><span class="clo">)))</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? insts</span><span class="clo">)</span><span class="pln">
+              </span><span class="lit">'done</span><span class="pln">
+              </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln">
+                </span><span class="opn">((</span><span class="pln">instruction-execution-proc 
+                  </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> insts</span><span class="clo">)))</span><span class="pln">
+                </span><span class="opn">(</span><span class="pln">execute</span><span class="clo">)))))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">dispatch message</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> message </span><span class="lit">'start</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">set-contents! 
+                pc
+                the-instruction-sequence</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">execute</span><span class="clo">))</span><span class="pln">
+              </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> 
+                message 
+                </span><span class="lit">'install-instruction-sequence</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">seq</span><span class="clo">)</span><span class="pln"> 
+                 </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> 
+                  the-instruction-sequence 
+                  seq</span><span class="clo">)))</span><span class="pln">
+              </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> message 
+                    </span><span class="lit">'allocate-register</span><span class="clo">)</span><span class="pln"> 
+               allocate-register</span><span class="clo">)</span><span class="pln">
+              </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> message </span><span class="lit">'get-register</span><span class="clo">)</span><span class="pln"> 
+               lookup-register</span><span class="clo">)</span><span class="pln">
+              </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> message 
+                    </span><span class="lit">'install-operations</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">ops</span><span class="clo">)</span><span class="pln"> 
+                 </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> the-ops 
+                       </span><span class="opn">(</span><span class="pln">append the-ops ops</span><span class="clo">))))</span><span class="pln">
+              </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> message </span><span class="lit">'stack</span><span class="clo">)</span><span class="pln"> stack</span><span class="clo">)</span><span class="pln">
+              </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> message </span><span class="lit">'operations</span><span class="clo">)</span><span class="pln"> 
+               the-ops</span><span class="clo">)</span><span class="pln">
+              </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown request: 
+                            MACHINE"</span><span class="pln">
+                           message</span><span class="clo">))))</span><span class="pln">
+      dispatch</span><span class="clo">)))</span></pre></div>
+<p>Il registro <code>flag</code> viene utilizzato per controllare la ramificazione nella macchina simulata. Le istruzioni <code>Test</code> impostano il contenuto di <code>flag</code> sul risultato del test (vero o falso). Le istruzioni <code>Branch</code> decidono se procedere o meno alla ramificazione esaminando il contenuto di <code>flag</code>.
+</p>
+<p>Il registro <code>pc</code> determina la sequenza delle istruzioni mentre la macchina è in esecuzione. Questa sequenza viene implementata dalla procedura interna <code>execute</code>. Nel modello di simulazione, ogni istruzione della macchina è una struttura dati che include una procedura senza argomenti, chiamata <em><a id="index-instruction-execution-procedure"></a>procedura di esecuzione dell'istruzione</em>, in modo che chiamare questa procedura simuli l'esecuzione dell'istruzione. Durante l'esecuzione della simulazione, <code>pc</code> indica il punto nella sequenza di istruzioni che inizia con l'istruzione successiva da eseguire. <code>Execute</code> ottiene quell'istruzione, la esegue chiamando la procedura di esecuzione dell'istruzione e ripete questo ciclo fino a quando non ci sono più istruzioni da eseguire (cioè fino a quando <code>pc</code> indica la fine della sequenza di istruzioni).
+</p>
+<p>Come parte del suo funzionamento, ogni procedura di esecuzione di istruzioni modifica <code>pc</code> per indicare l'istruzione successiva da eseguire. Le istruzioni <code>Branch</code> e <code>goto</code> cambiano <code>pc</code> per puntare alla nuova destinazione. Tutte le altre istruzioni avanzano semplicemente <code>pc</code>, facendolo puntare all'istruzione successiva nella sequenza. Osserva che ogni chiamata a <code>execute</code> chiama nuovamente <code>execute</code>, ma ciò non produce un loop infinito perché l'esecuzione della procedura di esecuzione delle istruzioni modifica il contenuto di <code>pc</code>.
+</p>
+<p><code>Make-new-machine</code> restituisce una procedura <code>dispatch</code> che implementa l'accesso message-passing allo stato interno. Osserva che l'avvio della macchina viene realizzato impostando <code>pc</code> all'inizio della sequenza di istruzioni e chiamando <code>execute</code>.
+</p>
+<p>Per comodità, forniamo un'interfaccia procedurale alternativa all'operazione <code>start</code> di una macchina, nonché procedure per impostare ed esaminare il contenuto dei registri, come specificato all'inizio di <a href="#g_t5_002e2">5.2</a>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">start machine</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">machine </span><span class="lit">'start</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">get-register-contents 
+         machine register-name</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">get-contents 
+   </span><span class="opn">(</span><span class="pln">get-register machine register-name</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">set-register-contents! 
+         machine register-name value</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">set-contents! 
+   </span><span class="opn">(</span><span class="pln">get-register machine register-name</span><span class="clo">)</span><span class="pln"> 
+   value</span><span class="clo">)</span><span class="pln">
+  </span><span class="lit">'done</span><span class="clo">)</span></pre></div>
+<p>Queste procedure (e molte altre in <a href="#g_t5_002e2_002e2">5.2.2</a> e <a href="#g_t5_002e2_002e3">5.2.3</a>) utilizzano il seguente codice per cercare il registro con un nome specifico in una macchina specifica:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">get-register machine reg-name</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">((</span><span class="pln">machine </span><span class="lit">'get-register</span><span class="clo">)</span><span class="pln"> reg-name</span><span class="clo">))</span></pre></div>
+<a id="g_t5_002e2_002e2"></a>
+<a id="The-Assembler"></a>
+<h4 class="subsection"><span class="secnum">5.2.2</span><span class="sectitle">La Assembler</span></h4>
+<p>Il assembler trasforma la sequenza di espressioni del controller per una macchina in una corrispondente lista di istruzioni della macchina, ognuna con la sua procedura di esecuzione. In generale, il assembler è molto simile ai valutatori che abbiamo studiato nel <a href="Chapter-4.html#Chapter-4">Capitolo 4</a>—c'è un linguaggio di input (in questo caso, il linguaggio registri-macchina) e dobbiamo eseguire un'azione appropriata per ogni tipo di espressione nel linguaggio.
+</p>
+<p>La tecnica di produzione di una procedura di esecuzione per ogni istruzione è esattamente quella che abbiamo utilizzato in <a href="4_002e1.html#g_t4_002e1_002e7">4.1.7</a> per velocizzare il valutatore separando l'analisi dall'esecuzione in runtime. Come abbiamo visto nel <a href="Chapter-4.html#Chapter-4">Capitolo 4</a>, molte analisi utili di espressioni Scheme possono essere effettuate senza conoscere i valori effettivi delle variabili. Analogamente, molte analisi utili di espressioni in linguaggio macchina possono essere effettuate senza conoscere i contenuti effettivi dei registri della macchina. Ad esempio, possiamo sostituire i riferimenti ai registri con puntatori agli oggetti registro e i riferimenti alle etichette con puntatori alla posizione nella sequenza di istruzioni che l'etichetta designa.
+</p>
+<p>Prima di poter generare i procedimenti di esecuzione delle istruzioni, il assembler deve sapere a cosa si riferiscono tutte le etichette, quindi inizia scansionando il testo del controller per separare le etichette dalle istruzioni. Mentre scansiona il testo, costruisce sia una lista di istruzioni che una tabella che associa ogni etichetta a un puntatore in quella lista. Successivamente, il assembler amplia la lista delle istruzioni inserendo il procedimento di esecuzione per ogni istruzione.
+</p>
+<p>La procedura <code>assemble</code> è l'ingresso principale a assembler. Accetta il testo del controller e il modello della macchina come argomenti e restituisce la sequenza di istruzioni da memorizzare nel modello. <code>Assemble</code> chiama <code>extract-labels</code> per costruire la lista iniziale delle istruzioni e la tabella delle etichette a partire dal testo del controller fornito. Il secondo argomento di <code>extract-labels</code> è una procedura da chiamare per elaborare questi risultati: questa procedura usa <code>update-insts!</code> per generare le procedure di esecuzione delle istruzioni e inserirle nella lista delle istruzioni, restituendo la lista modificata.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">assemble controller-text machine</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">extract-labels controller-text
+    </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">insts labels</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">update-insts! insts labels machine</span><span class="clo">)</span><span class="pln">
+      insts</span><span class="clo">)))</span></pre></div>
+<p><code>Extract-labels</code> Accetta come argomenti una lista <code>text</code> (la sequenza di espressioni delle istruzioni del controller) e una procedura <code>receive</code>. <code>Receive</code> verrà chiamata con due valori: (1) una lista <code>insts</code> di strutture dati delle istruzioni, ognuna contenente un'istruzione da <code>text</code>; e (2) una tabella chiamata <code>labels</code>, che associa ogni etichetta da <code>text</code> alla posizione nella lista <code>insts</code> che l'etichetta indica.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">extract-labels text receive</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? text</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">receive </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="clo">))</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">extract-labels 
+       </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> text</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">insts labels</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">next-inst </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> text</span><span class="clo">)))</span><span class="pln">
+           </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">symbol? next-inst</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">receive 
+                   insts
+                   </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> 
+                    </span><span class="opn">(</span><span class="pln">make-label-entry 
+                     next-inst
+                     insts</span><span class="clo">)</span><span class="pln">
+                    labels</span><span class="clo">))</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">receive 
+                   </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-instruction 
+                          next-inst</span><span class="clo">)</span><span class="pln">
+                         insts</span><span class="clo">)</span><span class="pln">
+                   labels</span><span class="clo">)))))))</span></pre></div>
+<p><code>Extract-labels</code> Il programma opera scansionando sequenzialmente gli elementi di <code>text</code> e accumulando <code>insts</code> e <code>labels</code>. Se un elemento è un simbolo (e quindi un'etichetta), viene aggiunta un'adeguata voce alla tabella <code>labels</code>. Altrimenti l'elemento viene accumulato nella lista <code>insts</code>.<a class="footnote_link" href="#FOOT289" id="DOCF289"><sup>289</sup></a>
+</p>
+<p><code>Update-insts!</code> modifica la lista delle istruzioni, che inizialmente contiene solo il testo delle istruzioni, per includere le procedure di esecuzione corrispondenti:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">update-insts! insts labels machine</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">pc </span><span class="opn">(</span><span class="pln">get-register machine </span><span class="lit">'pc</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">flag </span><span class="opn">(</span><span class="pln">get-register machine </span><span class="lit">'flag</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">stack </span><span class="opn">(</span><span class="pln">machine </span><span class="lit">'stack</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">ops </span><span class="opn">(</span><span class="pln">machine </span><span class="lit">'operations</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">for-each
+     </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">inst</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="pln">set-instruction-execution-proc!
+        inst
+        </span><span class="opn">(</span><span class="pln">make-execution-procedure
+         </span><span class="opn">(</span><span class="pln">instruction-text inst</span><span class="clo">)</span><span class="pln"> 
+         labels
+         machine
+         pc
+         flag
+         stack
+         ops</span><span class="clo">)))</span><span class="pln">
+     insts</span><span class="clo">)))</span></pre></div>
+<p>La struttura dei dati delle istruzioni della macchina associa semplicemente il testo dell'istruzione alla procedura di esecuzione corrispondente. La procedura di esecuzione non è ancora disponibile quando <code>extract-labels</code> costruisce l'istruzione, e viene inserita successivamente da <code>update-insts!</code>.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-instruction text</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> text </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">instruction-text inst</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> inst</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">instruction-execution-proc inst</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> inst</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">set-instruction-execution-proc!
+         inst
+         proc</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">set-cdr! inst proc</span><span class="clo">))</span></pre></div>
+<p>Il testo delle istruzioni non viene utilizzato dal nostro simulatore, ma è utile conservarlo per debugging (vedi <a href="#Exercise-5_002e16">Esercizio 5.16</a>).
+</p>
+<p>Gli elementi della tabella delle etichette sono coppie:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-label-entry label-name insts</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> label-name insts</span><span class="clo">))</span></pre></div>
+<p>Le voci verranno cercate nella tabella con
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">lookup-label labels label-name</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">val </span><span class="opn">(</span><span class="pln">assoc label-name labels</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> val
+        </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> val</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Undefined label: ASSEMBLE"</span><span class="pln"> 
+               label-name</span><span class="clo">))))</span></pre></div>
+<blockquote>
+<p><strong><a id="Exercise-5_002e8"></a>Esercizio 5.8:</strong> Il seguente codice macchina a registri è ambiguo, perché l'etichetta <code>here</code> è definita più di una volta:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="pln">start
+  </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label here</span><span class="clo">))</span><span class="pln">
+here
+  </span><span class="opn">(</span><span class="pln">assign a </span><span class="opn">(</span><span class="pln">const </span><span class="lit">3</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label there</span><span class="clo">))</span><span class="pln">
+here
+  </span><span class="opn">(</span><span class="pln">assign a </span><span class="opn">(</span><span class="pln">const </span><span class="lit">4</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label there</span><span class="clo">))</span><span class="pln">
+there</span></pre></div>
+<p>Con il simulatore come scritto, quali saranno i contenuti del registro <code>a</code> quando il controllo raggiunge <code>there</code>? Modifica la procedura <code>extract-labels</code> in modo che assembler segnali un errore se lo stesso nome di etichetta viene utilizzato per indicare due posizioni diverse.
+</p></blockquote>
+<a id="g_t5_002e2_002e3"></a>
+<a id="Generating-Execution-Procedures-for-Instructions"></a>
+<h4 class="subsection"><span class="secnum">5.2.3</span><span class="sectitle">Generazione di procedure di esecuzione per le istruzioni</span></h4>
+<p>Il assembler chiama <code>make-execution-procedure</code> per generare la procedura di esecuzione per un'istruzione. Come la procedura <code>analyze</code> nel valutatore di <a href="4_002e1.html#g_t4_002e1_002e7">4.1.7</a>, questa smista in base al tipo di istruzione per generare la procedura di esecuzione appropriata.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-execution-procedure 
+         inst labels machine pc flag stack ops</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> inst</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'assign</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">make-assign 
+          inst machine labels ops pc</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> inst</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'test</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">make-test 
+          inst machine labels ops flag pc</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> inst</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'branch</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">make-branch 
+          inst machine labels flag pc</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> inst</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'goto</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">make-goto inst machine labels pc</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> inst</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'save</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">make-save inst machine stack pc</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> inst</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'restore</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">make-restore inst machine stack pc</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> inst</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'perform</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">make-perform
+          inst machine labels ops pc</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown instruction 
+                      type: ASSEMBLE"</span><span class="pln">
+                     inst</span><span class="clo">))))</span></pre></div>
+<p>Per ogni tipo di istruzione nel linguaggio macchina a registri, esiste un generatore che costruisce una procedura di esecuzione appropriata. I dettagli di queste procedure determinano sia la sintassi che il significato delle singole istruzioni nel linguaggio macchina a registri. Utilizziamo l'astrazione dei dati per isolare la sintassi dettagliata delle espressioni nel linguaggio macchina a registri dal meccanismo generale di esecuzione, come abbiamo fatto per i valutatori in <a href="4_002e1.html#g_t4_002e1_002e2">4.1.2</a>, utilizzando procedure di sintassi per estrarre e classificare le parti di un'istruzione.
+</p>
+<a id="Assign-instructions"></a>
+<h5 class="subsubheading"><code>Assign</code> istruzioni</h5>
+<p>La procedura <code>make-assign</code> gestisce le istruzioni <code>assign</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-assign 
+         inst machine labels operations pc</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">target 
+         </span><span class="opn">(</span><span class="pln">get-register 
+          machine 
+          </span><span class="opn">(</span><span class="pln">assign-reg-name inst</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">value-exp </span><span class="opn">(</span><span class="pln">assign-value-exp inst</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">value-proc
+           </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">operation-exp? value-exp</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">make-operation-exp
+                value-exp 
+                machine
+                labels
+                operations</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">make-primitive-exp
+                </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> value-exp</span><span class="clo">)</span><span class="pln">
+                machine
+                labels</span><span class="clo">))))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln">   </span><span class="roman"><span class="com">; execution procedure</span></span><span class="pln">
+                   </span><span class="roman"><span class="com">; for </span><code><span class="com">assign</span></code></span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">set-contents! target </span><span class="opn">(</span><span class="pln">value-proc</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">advance-pc pc</span><span class="clo">)))))</span></pre></div>
+<p><code>Make-assign</code> estrae il nome del registro di destinazione (il secondo elemento dell'istruzione) e l'espressione di valore (il resto della lista che forma l'istruzione) dall'istruzione <code>assign</code> utilizzando i selezionatori
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">assign-reg-name assign-instruction</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> assign-instruction</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">assign-value-exp assign-instruction</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cddr</span><span class="pln"> assign-instruction</span><span class="clo">))</span></pre></div>
+<p>Il nome del registro viene ricercato con <code>get-register</code> per produrre l'oggetto del registro di destinazione. L'espressione di valore viene passata a <code>make-operation-exp</code> se il valore è il risultato di un'operazione, e a <code>make-primitive-exp</code> altrimenti. Questi procedimenti (mostrati di seguito) analizzano l'espressione di valore e producono un procedimento di esecuzione per il valore. Si tratta di un procedimento senza argomenti, chiamato <code>value-proc</code>, che verrà valutato durante la simulazione per produrre il valore effettivo da assegnare al registro. Osserva che il lavoro di ricerca del nome del registro e l'analisi dell'espressione di valore vengono eseguiti solo una volta, al momento dell'assemblaggio, e non ogni volta che l'istruzione viene simulata. Questo risparmio di lavoro è la ragione per cui utilizziamo i procedimenti di esecuzione, e corrisponde direttamente al risparmio di lavoro ottenuto separando l'analisi del programma dall'esecuzione nel valutatore di <a href="4_002e1.html#g_t4_002e1_002e7">4.1.7</a>.
+</p>
+<p>Il risultato restituito da <code>make-assign</code> è la procedura di esecuzione per l'istruzione <code>assign</code>. Quando questa procedura viene chiamata (dalla procedura <code>execute</code> del modello della macchina), imposta il contenuto del registro di destinazione al risultato ottenuto eseguendo <code>value-proc</code>. Successivamente, avanza il <code>pc</code> all'istruzione successiva eseguendo la procedura
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">advance-pc pc</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">set-contents! pc </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> </span><span class="opn">(</span><span class="pln">get-contents pc</span><span class="clo">))))</span></pre></div>
+<p><code>Advance-pc</code> è la terminazione normale per tutte le istruzioni, a parte <code>branch</code> e <code>goto</code>.
+</p>
+<a id="Test_002c-branch_002c-and-goto-instructions"></a>
+<h5 class="subsubheading"><code>Test</code>, <code>branch</code>, e <code>goto</code> istruzioni</h5>
+<p><code>Make-test</code> gestisce le istruzioni <code>test</code> in modo simile. Estrae l'espressione che specifica la condizione da verificare e genera una procedura di esecuzione per essa. Al momento della simulazione, viene chiamata la procedura per la condizione, il risultato viene assegnato al registro <code>flag</code> e il <code>pc</code> viene avanzato:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pln">make-test 
+   inst machine labels operations flag pc</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">condition </span><span class="opn">(</span><span class="pln">test-condition inst</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">operation-exp? condition</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">condition-proc
+               </span><span class="opn">(</span><span class="pln">make-operation-exp
+                condition 
+                machine
+                labels
+                operations</span><span class="clo">)))</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> 
+            </span><span class="opn">(</span><span class="pln">set-contents! 
+             flag </span><span class="opn">(</span><span class="pln">condition-proc</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">(</span><span class="pln">advance-pc pc</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Bad TEST instruction: 
+                ASSEMBLE"</span><span class="pln"> inst</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">test-condition test-instruction</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> test-instruction</span><span class="clo">))</span></pre></div>
+<p>La procedura di esecuzione per un'istruzione <code>branch</code> controlla il contenuto del registro <code>flag</code> e imposta il contenuto del registro <code>pc</code> alla destinazione del ramo (se il ramo viene preso) oppure semplicemente avanza il registro <code>pc</code> (se il ramo non viene preso). Si noti che la destinazione indicata in un'istruzione <code>branch</code> deve essere un'etichetta, e la procedura <code>make-branch</code> impone questo. Si noti anche che l'etichetta viene cercata al momento dell'assemblaggio, non ogni volta che l'istruzione <code>branch</code> viene simulata.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pln">make-branch 
+   inst machine labels flag pc</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">dest </span><span class="opn">(</span><span class="pln">branch-dest inst</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">label-exp? dest</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">insts
+               </span><span class="opn">(</span><span class="pln">lookup-label 
+                labels 
+                </span><span class="opn">(</span><span class="pln">label-exp-label dest</span><span class="clo">))))</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">get-contents flag</span><span class="clo">)</span><span class="pln">
+                </span><span class="opn">(</span><span class="pln">set-contents! pc insts</span><span class="clo">)</span><span class="pln">
+                </span><span class="opn">(</span><span class="pln">advance-pc pc</span><span class="clo">))))</span><span class="pln">
+        </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Bad BRANCH instruction: 
+                ASSEMBLE"</span><span class="pln">
+               inst</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">branch-dest branch-instruction</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> branch-instruction</span><span class="clo">))</span></pre></div>
+<p>Un'istruzione <code>goto</code> è simile a un salto, tranne che la destinazione può essere specificata sia come etichetta che come registro, e non c'è alcuna condizione da verificare: <code>pc</code> è sempre impostato sulla nuova destinazione.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-goto inst machine labels pc</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">dest </span><span class="opn">(</span><span class="pln">goto-dest inst</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">label-exp? dest</span><span class="clo">)</span><span class="pln">
+           </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">insts
+                  </span><span class="opn">(</span><span class="pln">lookup-label 
+                   labels
+                   </span><span class="opn">(</span><span class="pln">label-exp-label dest</span><span class="clo">))))</span><span class="pln">
+             </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> 
+               </span><span class="opn">(</span><span class="pln">set-contents! pc insts</span><span class="clo">))))</span><span class="pln">
+          </span><span class="opn">((</span><span class="pln">register-exp? dest</span><span class="clo">)</span><span class="pln">
+           </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">reg
+                  </span><span class="opn">(</span><span class="pln">get-register 
+                   machine
+                   </span><span class="opn">(</span><span class="pln">register-exp-reg dest</span><span class="clo">))))</span><span class="pln">
+             </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">set-contents! 
+                pc
+                </span><span class="opn">(</span><span class="pln">get-contents reg</span><span class="clo">)))))</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Bad GOTO instruction: 
+                        ASSEMBLE"</span><span class="pln">
+                       inst</span><span class="clo">)))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">goto-dest goto-instruction</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> goto-instruction</span><span class="clo">))</span></pre></div>
+<a id="Other-instructions"></a>
+<h5 class="subsubheading">Altre istruzioni</h5>
+<p>Le istruzioni stack <code>save</code> e <code>restore</code> utilizzano semplicemente il stack con il registro designato e avanzano il <code>pc</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-save inst machine stack pc</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">reg </span><span class="opn">(</span><span class="pln">get-register 
+              machine
+              </span><span class="opn">(</span><span class="pln">stack-inst-reg-name inst</span><span class="clo">))))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">push stack </span><span class="opn">(</span><span class="pln">get-contents reg</span><span class="clo">))</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">advance-pc pc</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-restore inst machine stack pc</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">reg </span><span class="opn">(</span><span class="pln">get-register
+              machine
+              </span><span class="opn">(</span><span class="pln">stack-inst-reg-name inst</span><span class="clo">))))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">set-contents! reg </span><span class="opn">(</span><span class="pln">pop stack</span><span class="clo">))</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">advance-pc pc</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">stack-inst-reg-name 
+         stack-instruction</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> stack-instruction</span><span class="clo">))</span></pre></div>
+<p>Il tipo di istruzione finale, gestito da <code>make-perform</code>, genera una procedura di esecuzione per l'azione da eseguire. Al momento della simulazione, la procedura di azione viene eseguita e <code>pc</code> viene avanzato.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-perform 
+         inst machine labels operations pc</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">action </span><span class="opn">(</span><span class="pln">perform-action inst</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">operation-exp? action</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">action-proc
+               </span><span class="opn">(</span><span class="pln">make-operation-exp
+                action
+                machine
+                labels
+                operations</span><span class="clo">)))</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">(</span><span class="pln">action-proc</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">(</span><span class="pln">advance-pc pc</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Bad PERFORM instruction: 
+                ASSEMBLE"</span><span class="pln">
+               inst</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">perform-action inst</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> inst</span><span class="clo">))</span></pre></div>
+<a id="Execution-procedures-for-subexpressions"></a>
+<h5 class="subsubheading">Procedure di esecuzione per sottoespressioni</h5>
+<p>Il valore di un'espressione <code>reg</code>, <code>label</code> o <code>const</code> può essere necessario per assegnarlo a un registro (<code>make-assign</code>) o per fornirlo a un'operazione (<code>make-operation-exp</code>, di seguito). La seguente procedura genera procedure di esecuzione per generare valori per queste espressioni durante la simulazione:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-primitive-exp exp machine labels</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">constant-exp? exp</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">c </span><span class="opn">(</span><span class="pln">constant-exp-value exp</span><span class="clo">)))</span><span class="pln">
+           </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> c</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">label-exp? exp</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">insts
+                </span><span class="opn">(</span><span class="pln">lookup-label 
+                 labels
+                 </span><span class="opn">(</span><span class="pln">label-exp-label exp</span><span class="clo">))))</span><span class="pln">
+           </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> insts</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">register-exp? exp</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">r </span><span class="opn">(</span><span class="pln">get-register
+                   machine
+                   </span><span class="opn">(</span><span class="pln">register-exp-reg exp</span><span class="clo">))))</span><span class="pln">
+           </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">get-contents r</span><span class="clo">))))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown expression type: 
+                      ASSEMBLE"</span><span class="pln">
+                     exp</span><span class="clo">))))</span></pre></div>
+<p>La sintassi delle espressioni <code>reg</code>, <code>label</code> e <code>const</code> è determinata da
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">register-exp? exp</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">tagged-list? exp </span><span class="lit">'reg</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">register-exp-reg exp</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> exp</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">constant-exp? exp</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">tagged-list? exp </span><span class="lit">'const</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">constant-exp-value exp</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> exp</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">label-exp? exp</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">tagged-list? exp </span><span class="lit">'label</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">label-exp-label exp</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> exp</span><span class="clo">))</span></pre></div>
+<p><code>Assign</code>, <code>perform</code>, e <code>test</code> le istruzioni possono includere l'applicazione di un'operazione della macchina (specificata da un'espressione <code>op</code>) ad alcuni operandi (specificati da espressioni <code>reg</code> e <code>const</code>). La seguente procedura produce una procedura di esecuzione per un'«espressione di operazione» — una lista contenente l'operazione e le espressioni degli operandi dall'istruzione:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-operation-exp
+         exp machine labels operations</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">op </span><span class="opn">(</span><span class="pln">lookup-prim 
+             </span><span class="opn">(</span><span class="pln">operation-exp-op exp</span><span class="clo">)</span><span class="pln">
+             operations</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">aprocs
+         </span><span class="opn">(</span><span class="pln">map </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">e</span><span class="clo">)</span><span class="pln">
+                </span><span class="opn">(</span><span class="pln">make-primitive-exp 
+                 e machine labels</span><span class="clo">))</span><span class="pln">
+              </span><span class="opn">(</span><span class="pln">operation-exp-operands exp</span><span class="clo">))))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">apply op </span><span class="opn">(</span><span class="pln">map </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">p</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">p</span><span class="clo">))</span><span class="pln">
+                              aprocs</span><span class="clo">)))))</span></pre></div>
+<p>La sintassi delle espressioni di operazione è determinata da
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">operation-exp? exp</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">and</span><span class="pln"> </span><span class="opn">(</span><span class="pln">pair? exp</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="pln">tagged-list? </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> exp</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'op</span><span class="clo">)))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">operation-exp-op operation-exp</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> operation-exp</span><span class="clo">)))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">operation-exp-operands operation-exp</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> operation-exp</span><span class="clo">))</span></pre></div>
+<p>Osserva che il trattamento delle espressioni di operazione è molto simile al trattamento delle applicazioni di procedura da parte della procedura <code>analyze-application</code> nel valutatore di <a href="4_002e1.html#g_t4_002e1_002e7">4.1.7</a> in quanto generiamo una procedura di esecuzione per ogni operando. Al momento della simulazione, chiamiamo le procedure degli operandi e applichiamo la procedura Scheme che simula l'operazione ai valori risultanti. La procedura di simulazione viene trovata cercando il nome dell'operazione nella tabella delle operazioni per la macchina:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">lookup-prim symbol operations</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">val </span><span class="opn">(</span><span class="pln">assoc symbol operations</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> val
+        </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> val</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown operation: ASSEMBLE"</span><span class="pln">
+               symbol</span><span class="clo">))))</span></pre></div>
+<blockquote>
+<p><strong><a id="Exercise-5_002e9"></a>Esercizio 5.9:</strong> Il trattamento delle operazioni di macchina sopra descritto consente loro di operare su etichette, costanti e contenuti di registri. Modificate le procedure di elaborazione delle espressioni per imporre la condizione che le operazioni possano essere utilizzate solo con registri e costanti.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-5_002e10"></a>Esercizio 5.10:</strong> Progettate una nuova sintassi per le istruzioni della macchina a registri e modificate il simulatore per utilizzare la vostra nuova sintassi. Potete implementare la vostra nuova sintassi senza modificare alcuna parte del simulatore, a parte le procedure di sintassi di questa sezione?
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-5_002e11"></a>Esercizio 5.11:</strong> Quando abbiamo introdotto <code>save</code> e <code>restore</code> in <a href="5_002e1.html#g_t5_002e1_002e4">5.1.4</a>, non abbiamo specificato cosa succederebbe se si provasse a ripristinare un registro che non è l'ultimo salvato, come nella sequenza
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">save y</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">save x</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">restore y</span><span class="clo">)</span></pre></div>
+<p>Ci sono diverse possibilità ragionevoli per il significato di <code>restore</code>:
+</p>
+<ol>
+<li> <code>(restore y)</code> mette in <code>y</code> il valore più recente salvato sul stack, indipendentemente da quale registro proviene tale valore. È questo il modo in cui si comporta il nostro simulatore. Mostra come sfruttare questo comportamento per eliminare un'istruzione dalla macchina di Fibonacci di <a href="5_002e1.html#g_t5_002e1_002e4">5.1.4</a> (<a href="5_002e1.html#Figure-5_002e12">Figura 5.12</a>).
+
+</li><li> <code>(restore y)</code> mette nel <code>y</code> il valore più recente salvato sul stack, ma solo se quel valore è stato salvato da <code>y</code>; altrimenti, segnala un errore. Modifica il simulatore per comportarsi in questo modo. Devi cambiare <code>save</code> per mettere il nome del registro sul stack insieme al valore.
+
+</li><li> <code>(restore y)</code> mette in <code>y</code> l'ultimo valore salvato da <code>y</code>, indipendentemente da quali altri registri siano stati salvati dopo <code>y</code> e non ripristinati. Modifica il simulatore per comportarsi in questo modo. Devi associare un stack separato a ciascun registro. Devi fare in modo che l'operazione <code>initialize-stack</code> inizializzi tutte le pile dei registri.
+
+</li></ol>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-5_002e12"></a>Esercizio 5.12:</strong> Il simulatore può essere utilizzato per aiutare a determinare i percorsi dati necessari per implementare una macchina con un dato controller. Estendete assembler per memorizzare le seguenti informazioni nel modello della macchina:
+</p>
+<ul>
+<li> una lista di tutte le istruzioni, con i duplicati rimossi, ordinata per tipo di istruzione (<code>assign</code>, <code>goto</code> e così via);
+
+</li><li> una lista (senza duplicati) dei registri utilizzati per memorizzare i punti di ingresso (questi sono i registri citati dalle istruzioni <code>goto</code>);
+
+</li><li> una lista (senza duplicati) dei registri che sono <code>save</code>d o <code>restore</code>d;
+
+</li><li> per ogni registro, una lista (senza duplicati) delle fonti da cui è assegnato (ad esempio, le fonti per il registro <code>val</code> nella macchina fattoriale di <a href="5_002e1.html#Figure-5_002e11">Figura 5.11</a> sono <code>(const 1)</code> e <code>((op *) (reg n)
+(reg val))</code>)
+
+</li></ul>
+<p>Estendi l'interfaccia message-passing alla macchina per fornire l'accesso a queste nuove informazioni. Per testare il tuo analizzatore, definisci la macchina di Fibonacci dalla <a href="5_002e1.html#Figure-5_002e12">Figura 5.12</a> ed esamina le liste che hai costruito.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-5_002e13"></a>Esercizio 5.13:</strong> Modifica il simulatore in modo che utilizzi la sequenza del controller per determinare quali registri ha la macchina, anziché richiedere una lista di registri come argomento a <code>make-machine</code>. Invece di allocare i registri in anticipo in <code>make-machine</code>, puoi allocarli uno alla volta quando vengono visti per la prima volta durante l'assemblaggio delle istruzioni.
+</p></blockquote>
+<a id="g_t5_002e2_002e4"></a>
+<a id="Monitoring-Machine-Performance"></a>
+<h4 class="subsection"><span class="secnum">5.2.4</span><span class="sectitle">Monitoraggio delle prestazioni della macchina</span></h4>
+<p>La simulazione è utile non solo per verificare la correttezza di un progetto di macchina proposto, ma anche per misurare le prestazioni della macchina. Ad esempio, possiamo installare nel nostro programma di simulazione un “contatore” che misura il numero di operazioni stack utilizzate in un calcolo. Per farlo, modifichiamo il nostro simulato stack per tenere traccia del numero di volte in cui i registri vengono salvati sul stack e della profondità massima raggiunta dal stack, e aggiungiamo un messaggio all’interfaccia del stack che stampa le statistiche, come mostrato di seguito. Aggiungiamo anche un’operazione al modello di macchina di base per stampare le statistiche del stack, inizializzando <code>the-ops</code> in <code>make-new-machine</code> a
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">list </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'initialize-stack</span><span class="pln">
+            </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> 
+              </span><span class="opn">(</span><span class="pln">stack </span><span class="lit">'initialize</span><span class="clo">)))</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'print-stack-statistics</span><span class="pln">
+            </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> 
+              </span><span class="opn">(</span><span class="pln">stack </span><span class="lit">'print-statistics</span><span class="clo">))))</span></pre></div>
+<p>Ecco la nuova versione di <code>make-stack</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-stack</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">s </span><span class="lit">'</span><span class="opn">(</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">number-pushes </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">max-depth </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">current-depth </span><span class="lit">0</span><span class="clo">))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">push x</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> s </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> x s</span><span class="clo">))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> number-pushes </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> number-pushes</span><span class="clo">))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> current-depth </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> current-depth</span><span class="clo">))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> max-depth 
+            </span><span class="opn">(</span><span class="pln">max current-depth max-depth</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">pop</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? s</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Empty stack: POP"</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">top </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> s</span><span class="clo">)))</span><span class="pln">
+            </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> s </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> s</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> current-depth
+                  </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> current-depth </span><span class="lit">1</span><span class="clo">))</span><span class="pln">
+            top</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">initialize</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> s </span><span class="lit">'</span><span class="opn">(</span><span class="clo">))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> number-pushes </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> max-depth </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">set</span><span class="pun">!</span><span class="pln"> current-depth </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+      </span><span class="lit">'done</span><span class="clo">)</span><span class="pln">
+
+    </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">print-statistics</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">newline</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">display </span><span class="opn">(</span><span class="pln">list </span><span class="lit">'total-pushes</span><span class="pln"> 
+                     </span><span class="lit">'</span><span class="pun">=</span><span class="pln"> 
+                     number-pushes
+                     </span><span class="lit">'maximum-depth</span><span class="pln">
+                     </span><span class="lit">'</span><span class="pun">=</span><span class="pln">
+                     max-depth</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">dispatch message</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> message </span><span class="lit">'push</span><span class="clo">)</span><span class="pln"> push</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> message </span><span class="lit">'pop</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">pop</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> message </span><span class="lit">'initialize</span><span class="clo">)</span><span class="pln">
+             </span><span class="opn">(</span><span class="pln">initialize</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> message </span><span class="lit">'print-statistics</span><span class="clo">)</span><span class="pln">
+             </span><span class="opn">(</span><span class="pln">print-statistics</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">(</span><span class="kwd">else</span><span class="pln">
+             </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown request: STACK"</span><span class="pln">
+                    message</span><span class="clo">))))</span><span class="pln">
+    dispatch</span><span class="clo">))</span></pre></div>
+<p><a href="#Exercise-5_002e15">L'esercizio 5.15</a> fino a <a href="#Exercise-5_002e19">l'esercizio 5.19</a> descrivono altre utili funzionalità di monitoraggio e debugging che possono essere aggiunte al simulatore della macchina a registri.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-5_002e14"></a>Esercizio 5.14:</strong> Misurare il numero di push e la profondità massima stack necessaria per calcolare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>!</mo>
+</mrow>
+</math> per diversi valori piccoli di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> utilizzando la macchina per il fattoriale mostrata nella <a href="5_002e1.html#Figure-5_002e11">Figura 5.11</a>. Dai vostri dati determinate formule in termini di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> per il numero totale di operazioni di push e la profondità massima stack utilizzata per calcolare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>!</mo>
+</mrow>
+</math> per qualsiasi <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>&gt;</mo>
+<mn>1</mn>
+</mrow>
+</math>. Osservate che ciascuna di queste è una funzione lineare di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> e quindi è determinata da due costanti. Per far stampare le statistiche, dovrete aumentare la macchina per il fattoriale con istruzioni per inizializzare il stack e stampare le statistiche. Potreste anche modificare la macchina in modo che legga ripetutamente un valore per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>, calcoli il fattoriale e stampi il risultato (come abbiamo fatto per la macchina <abbr>GCD</abbr> nella <a href="5_002e1.html#Figure-5_002e4">Figura 5.4</a>), in modo da non dover ripetutamente invocare <code>get-register-contents</code>, <code>set-register-contents!</code> e <code>start</code>.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-5_002e15"></a>Esercizio 5.15:</strong> Aggiungere il <em><a id="index-instruction-counting"></a>conteggio delle istruzioni</em> alla simulazione della macchina a registri. Ciò significa che il modello della macchina deve tenere traccia del numero di istruzioni eseguite. Estendere l'interfaccia del modello della macchina per accettare un nuovo messaggio che stampa il valore del conteggio delle istruzioni e reimposta il conteggio a zero.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-5_002e16"></a>Esercizio 5.16:</strong> Estendi il simulatore per fornire <em><a id="index-instruction-tracing"></a>tracciamento delle istruzioni</em>. Ciò significa che, prima di eseguire ogni istruzione, il simulatore dovrebbe stampare il testo dell'istruzione. Fai in modo che il modello della macchina accetti i messaggi <code>trace-on</code> e <code>trace-off</code> per attivare e disattivare il tracciamento.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-5_002e17"></a>Esercizio 5.17:</strong> Estendete il tracciamento delle istruzioni dell'<a href="#Exercise-5_002e16">Esercizio 5.16</a> in modo che, prima di stampare un'istruzione, il simulatore stampi tutte le etichette che precedono immediatamente quell'istruzione nella sequenza del controller. Fate attenzione a farlo in modo da non interferire con il conteggio delle istruzioni (<a href="#Exercise-5_002e15">Esercizio 5.15</a>). Sarà necessario far sì che il simulatore conservi le informazioni necessarie sulle etichette.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-5_002e18"></a>Esercizio 5.18:</strong> Modificare la procedura <code>make-register</code> di <a href="#g_t5_002e2_002e1">5.2.1</a> in modo che i registri possano essere tracciati. I registri dovrebbero accettare messaggi che attivano e disattivano il tracciamento. Quando un registro è tracciato, l'assegnazione di un valore al registro dovrebbe stampare il nome del registro, il contenuto precedente e il nuovo contenuto che viene assegnato. Estendere l'interfaccia al modello della macchina in modo da permettervi di attivare e disattivare il tracciamento per i registri della macchina designati.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-5_002e19"></a>Esercizio 5.19:</strong> Alyssa P. Hacker vuole una <em><a id="index-breakpoint"></a>breakpoint</em> nel simulatore per aiutarla a debug i suoi progetti di macchine. Sei stato assunto per implementare questa funzionalità. Vuole poter specificare un punto nella sequenza del controller dove il simulatore si fermi e le permetta di esaminare lo stato della macchina. Devi implementare una procedura
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">set-breakpoint ⟨</span><var><span class="pln">machine</span></var><span class="pln">⟩ ⟨</span><var><span class="pln">label</span></var><span class="pln">⟩ ⟨</span><var><span class="pln">n</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>che imposta un breakpoint appena prima dell'istruzione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>n</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>th</mtext>
+</mrow>
+</msup>
+</math> dopo l'etichetta specificata. Ad esempio,
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">set-breakpoint gcd-machine </span><span class="lit">'test-b</span><span class="pln"> </span><span class="lit">4</span><span class="clo">)</span></pre></div>
+<p>installa un breakpoint in <code>gcd-machine</code> appena prima dell'assegnazione al registro <code>a</code>. Quando il simulatore raggiunge il breakpoint, dovrebbe stampare l'etichetta e l'offset del breakpoint e interrompere l'esecuzione delle istruzioni. Alyssa può quindi utilizzare <code>get-register-contents</code> e <code>set-register-contents!</code> per manipolare lo stato della macchina simulata. Deve quindi essere in grado di continuare l'esecuzione dicendo
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">proceed-machine ⟨</span><var><span class="pln">machine</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>Deve anche essere in grado di rimuovere un breakpoint specifico mediante
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">cancel-breakpoint ⟨</span><var><span class="pln">machine</span></var><span class="pln">⟩ ⟨</span><var><span class="pln">label</span></var><span class="pln">⟩ ⟨</span><var><span class="pln">n</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>o per eliminare tutti i punti di interruzione mediante
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">cancel-all-breakpoints ⟨</span><var><span class="pln">machine</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+</blockquote>
+<div class="footnote">
+<h4 class="footnotes-heading">Note a piè di pagina</h4>
+<div id="FOOT289"><p><a class="footnote_backlink" href="#DOCF289"><sup>289</sup></a> L'utilizzo della procedura <code>receive</code> qui è un modo per ottenere che <code>extract-labels</code> restituisca effettivamente due valori—<code>labels</code> e <code>insts</code>—senza creare esplicitamente una struttura dati composta per tenerli. Un'implementazione alternativa, che restituisce un paio esplicito di valori, è
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">extract-labels text</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? text</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="clo">))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">result 
+             </span><span class="opn">(</span><span class="pln">extract-labels </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> text</span><span class="clo">))))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">insts </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> result</span><span class="clo">))</span><span class="pln">
+              </span><span class="opn">(</span><span class="pln">labels </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> result</span><span class="clo">)))</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">next-inst </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> text</span><span class="clo">)))</span><span class="pln">
+            </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">symbol? next-inst</span><span class="clo">)</span><span class="pln">
+                </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> 
+                 insts
+                 </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> 
+                  </span><span class="opn">(</span><span class="pln">make-label-entry 
+                   next-inst insts</span><span class="clo">)</span><span class="pln"> 
+                  labels</span><span class="clo">))</span><span class="pln">
+                </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> 
+                 </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> 
+                  </span><span class="opn">(</span><span class="pln">make-instruction next-inst</span><span class="clo">)</span><span class="pln"> 
+                  insts</span><span class="clo">)</span><span class="pln">
+                 labels</span><span class="clo">)))))))</span></pre></div>
+<p>che sarebbe chiamato da <code>assemble</code> come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">assemble controller-text machine</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">result 
+         </span><span class="opn">(</span><span class="pln">extract-labels controller-text</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">insts </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> result</span><span class="clo">))</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">labels </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> result</span><span class="clo">)))</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">update-insts! insts labels machine</span><span class="clo">)</span><span class="pln">
+      insts</span><span class="clo">)))</span></pre></div>
+<p>Puoi considerare l'uso che facciamo di <code>receive</code> come una dimostrazione di un modo elegante per restituire più valori, o semplicemente come un pretesto per mostrare un trucco di programmazione. Un argomento come <code>receive</code>, che è la procedura successiva da invocare, viene chiamato “continuation”. Ricorda che abbiamo anche utilizzato continuations per implementare la struttura di controllo backtracking nel valutatore <code>amb</code> in <a href="4_002e3.html#g_t4_002e3_002e3">4.3.3</a>.</p>
+</div>
+</div>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="5_002e3.html#g_t5_002e3" rel="next">5.3</a>, Precedente: <a accesskey="p" href="5_002e1.html#g_t5_002e1" rel="prev">5.1</a>, Superiore: <a accesskey="u" href="#g_t5_002e2" rel="prev">5.2</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+</section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
+<footer class="sicp-ita-attribution" style="margin-top:2.5em;padding:1em 0;border-top:1px solid #ccc;font-size:0.85em;color:#444;text-align:center;"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>
+</html>

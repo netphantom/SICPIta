@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it" xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<!-- Created by GNU Texinfo 5.1, http://www.gnu.org/software/texinfo/ -->
+<head>
+<title>Structure and Interpretation of Computer Programs, 2e: Capitolo 2</title>
+<meta content="Structure and Interpretation of Computer Programs, 2e: Chapter 2" name="description"/>
+<meta content="Structure and Interpretation of Computer Programs, 2e: Chapter 2" name="keywords"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="texi2any" name="Generator"/>
+<meta charset="utf-8"/>
+<link href="index.html#Top" rel="start" title="In alto"/>
+<link href="Term-Index.html#Term-Index" rel="index" title="Indice dei termini"/>
+<link href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti"/>
+<link href="index.html#Top" rel="prev" title="In alto"/>
+<link href="2_002e1.html#g_t2_002e1" rel="next" title="2.1"/>
+<link href="1_002e3.html#g_t1_002e3_002e4" rel="prev" title="1.3.4"/>
+<link href="../assets/style.css" rel="stylesheet" type="text/css"/>
+<link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
+<script src="../assets/jquery.min.js" type="text/javascript"></script>
+<script src="../assets/footnotes.js" type="text/javascript"></script>
+<script src="../assets/browsertest.js" type="text/javascript"></script>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<body>
+<section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="Chapter-2"></a>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="2_002e1.html#g_t2_002e1" rel="next">2.1</a>, Precedente: <a accesskey="p" href="1_002e3.html#g_t1_002e3" rel="prev">1.3</a>, In alto: <a accesskey="u" href="index.html#Top" rel="prev">Top</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+<a id="Building-Abstractions-with-Data"></a>
+<h2 class="chapter"><span class="chapnum">2</span><span class="chaptitle">Costruzione di astrazioni con i dati</span></h2>
+<blockquote>
+<p>Veniamo ora all'atto decisivo dell'astrazione matematica: dimentichiamo cosa rappresentano i simboli. […] [Il matematico] non deve essere inerte; ci sono molte operazioni che può eseguire con questi simboli, senza mai dover guardare a ciò che rappresentano.
+</p>
+<p>—Hermann Weyl, <cite>The Mathematical Way of Thinking</cite>
+</p></blockquote>
+<p>Nel <a href="Chapter-1.html#Chapter-1">Capitolo 1</a> ci siamo concentrati sui processi computazionali e sul ruolo delle procedure nella progettazione dei programmi. Abbiamo visto come utilizzare dati primitivi (numeri) e operazioni primitive (operazioni aritmetiche), come combinare procedure per formare procedure composte attraverso la composizione, le condizioni e l'uso dei parametri, e come astrarre le procedure utilizzando <code>define</code>. Abbiamo visto che una procedura può essere considerata come un modello per l'evoluzione locale di un processo, e abbiamo classificato, ragionato ed eseguito analisi algoritmiche semplici di alcuni modelli comuni per i processi come incarnati nelle procedure. Abbiamo anche visto che le procedure di ordine superiore migliorano la potenza del nostro linguaggio consentendoci di manipolare e, di conseguenza, ragionare in termini di metodi generali di calcolo. Questo è gran parte dell'essenza della programmazione.
+</p>
+<p>In questo capitolo esamineremo dati più complessi. Tutte le procedure del capitolo 1 operano su dati numerici semplici, e i dati semplici non sono sufficienti per molti dei problemi che vogliamo affrontare utilizzando il calcolo. I programmi sono solitamente progettati per modellare fenomeni complessi, e più spesso di quanto non si creda è necessario costruire oggetti computazionali che hanno diverse parti per modellare fenomeni del mondo reale che hanno diversi aspetti. Pertanto, mentre nel capitolo 1 il nostro obiettivo era la costruzione di astrazioni combinando procedure per formare procedure composte, in questo capitolo ci concentriamo su un altro aspetto chiave di qualsiasi linguaggio di programmazione: i mezzi che offre per costruire astrazioni combinando oggetti dati per formare <em><a id="index-compound-data"></a>dati composti</em>.
+</p>
+<p>Perché vogliamo i dati composti in un linguaggio di programmazione? Per le stesse ragioni per cui vogliamo le procedure composte: per elevare il livello concettuale in cui possiamo progettare i nostri programmi, per aumentare la modularità dei nostri progetti e per migliorare la potenza espressiva del nostro linguaggio. Come la capacità di definire le procedure ci permette di affrontare i processi a un livello concettuale superiore rispetto a quello delle operazioni primitive del linguaggio, la capacità di costruire oggetti dati composti ci consente di affrontare i dati a un livello concettuale superiore rispetto a quello degli oggetti dati primitivi del linguaggio.
+</p>
+<p>Consideriamo il compito di progettare un sistema per eseguire operazioni aritmetiche con numeri razionali. Potremmo immaginare un'operazione <code>add-rat</code> che prende due numeri razionali e produce la loro somma. In termini di dati semplici, un numero razionale può essere considerato come due interi: un numeratore e un denominatore. Pertanto, potremmo progettare un programma in cui ogni numero razionale sarebbe rappresentato da due interi (un numeratore e un denominatore) e in cui <code>add-rat</code> sarebbe implementato da due procedure (una che produce il numeratore della somma e una che produce il denominatore). Ma questo sarebbe scomodo, perché dovremmo tenere traccia esplicitamente di quali numeratori corrispondono a quali denominatori. In un sistema destinato a eseguire molte operazioni su molti numeri razionali, tali dettagli di contabilità ingombrerebbero sostanzialmente i programmi, senza parlare di ciò che farebbero alla nostra mente. Sarebbe molto meglio se potessimo “unire” un numeratore e un denominatore per formare un paio – un <em><a id="index-compound-data-object"></a>oggetto di dati composto</em> – che i nostri programmi potessero manipolare in modo coerente con il fatto che un numero razionale sia una singola unità concettuale.
+</p>
+<p>L'uso dei dati composti ci consente anche di aumentare la modularità dei nostri programmi. Se possiamo manipolare i numeri razionali direttamente come oggetti in sé, allora possiamo separare la parte del nostro programma che si occupa dei numeri razionali per sé dai dettagli di come i numeri razionali possono essere rappresentati come coppie di interi. La tecnica generale di isolare le parti di un programma che si occupano di come gli oggetti dati sono rappresentati dalle parti di un programma che si occupano di come gli oggetti dati vengono utilizzati è una metodologia di progettazione potente chiamata <em><a id="index-data-abstraction"></a>astrazione dei dati</em>. Vedremo come l'astrazione dei dati rende i programmi molto più facili da progettare, mantenere e modificare.
+</p>
+<p>L'uso dei dati composti porta a un vero aumento della potenza espressiva del nostro linguaggio di programmazione. Consideriamo l'idea di formare una "combinazione lineare" <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mi>x</mi>
+<mo>+</mo>
+<mi>b</mi>
+<mi>y</mi>
+</mrow>
+</math>. Potremmo voler scrivere una procedura che accetti <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math>, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math>, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> come argomenti e restituisca il valore di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mi>x</mi>
+<mo>+</mo>
+<mi>b</mi>
+<mi>y</mi>
+</mrow>
+</math>. Questo non presenta difficoltà se gli argomenti sono numeri, perché possiamo facilmente definire la procedura
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">linear-combination a b x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> a x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> b y</span><span class="clo">)))</span></pre></div>
+<p>Ma supponiamo che non ci interessino solo i numeri. Supponiamo di voler esprimere, in termini procedurali, l'idea che si possono formare combinazioni lineari ogni volta che l'addizione e la moltiplicazione sono definite — per i numeri razionali, i numeri complessi, i polinomi o qualsiasi altro. Potremmo esprimerlo come una procedura del tipo
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">linear-combination a b x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">add </span><span class="opn">(</span><span class="pln">mul a x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">mul b y</span><span class="clo">)))</span></pre></div>
+<p>dove <code>add</code> e <code>mul</code> non sono le procedure primitive <code>+</code> e <code>*</code>, ma piuttosto cose più complesse che eseguiranno le operazioni appropriate per qualsiasi tipo di dati passati come argomenti <code>a</code>, <code>b</code>, <code>x</code> e <code>y</code>. Il punto chiave è che l'unica cosa che <code>linear-combination</code> dovrebbe sapere su <code>a</code>, <code>b</code>, <code>x</code> e <code>y</code> è che le procedure <code>add</code> e <code>mul</code> eseguiranno le manipolazioni appropriate. Dal punto di vista della procedura <code>linear-combination</code>, è irrilevante cosa siano <code>a</code>, <code>b</code>, <code>x</code> e <code>y</code> e ancora più irrilevante come possano essere rappresentati in termini di dati più primitivi. Questo stesso esempio mostra perché è importante che il nostro linguaggio di programmazione offra la possibilità di manipolare oggetti composti direttamente: senza questo, non c'è modo che una procedura come <code>linear-combination</code> possa passare i suoi argomenti a <code>add</code> e <code>mul</code> senza dover conoscere la loro struttura dettagliata.<a class="footnote_link" href="#FOOT67" id="DOCF67"><sup>67</sup></a>
+</p>
+<p>Iniziamo questo capitolo implementando il sistema di aritmetica con numeri razionali menzionato sopra. Questo costituirà il contesto per la nostra discussione sui dati composti e sull'astrazione dei dati. Come per le procedure composte, il problema principale da affrontare è quello dell'astrazione come tecnica per affrontare la complessità, e vedremo come l'astrazione dei dati ci permette di erigere <em><a id="index-abstraction-barriers"></a>barriere di astrazione</em> adeguate tra diverse parti di un programma.
+</p>
+<p>Vedremo che la chiave per formare dati composti è che un linguaggio di programmazione dovrebbe fornire un tipo di “colla” in modo che gli oggetti dati possano essere combinati per formare oggetti dati più complessi. Ci sono molti tipi possibili di colla. Infatti, scopriremo come formare dati composti senza utilizzare operazioni “dati” speciali, ma solo procedure. Questo confonderà ulteriormente la distinzione tra “procedura” e “dati”, che era già diventata labile verso la fine del capitolo 1. Esploreremo anche alcune tecniche convenzionali per rappresentare sequenze e alberi. Una idea chiave nel trattare i dati composti è la nozione di <em><a id="index-closure"></a>closure</em>—che la colla che utilizziamo per combinare gli oggetti dati dovrebbe permetterci di combinare non solo oggetti dati primitivi, ma anche oggetti dati composti. Un’altra idea chiave è che gli oggetti dati composti possono fungere da <em><a id="index-conventional-interfaces"></a>interfacce convenzionali</em> per combinare moduli di programma in modi di “mischia e abbinamento”. Illustriamo alcune di queste idee presentando un linguaggio grafico semplice che sfrutta closure.
+</p>
+<p>Aggiungeremo quindi alla potenza rappresentativa del nostro linguaggio l'introduzione di <em><a id="index-symbolic-expressions"></a>espressioni simboliche</em>—dati le cui parti elementari possono essere simboli arbitrari e non solo numeri. Esploreremo diverse alternative per la rappresentazione di insiemi di oggetti. Scopriremo che, proprio come una data funzione numerica può essere calcolata da molti processi computazionali diversi, esistono molti modi per rappresentare una data struttura di dati in termini di oggetti più semplici, e la scelta della rappresentazione può avere un impatto significativo sui requisiti di tempo e spazio dei processi che manipolano i dati. Esamineremo queste idee nel contesto della differenziazione simbolica, della rappresentazione di insiemi e della codifica dell'informazione.
+</p>
+<p>Successivamente affronteremo il problema del lavoro con dati che possono essere rappresentati in modo diverso da diverse parti di un programma. Ciò porta alla necessità di implementare operazioni <em><a id="index-generic-operations"></a>generiche</em>, che devono gestire molti tipi diversi di dati. Per mantenere la modularità in presenza di operazioni generiche, sono necessarie barriere di astrazione più potenti di quelle che possono essere erette con la sola astrazione dei dati. In particolare, introduciamo <em><a id="index-data_002ddirected-programming"></a>data-directed programming</em> come una tecnica che consente di progettare rappresentazioni di dati individuali in modo isolato e di combinarle <em><a id="index-additively"></a>additivamente</em> (cioè senza modifiche). Per illustrare la potenza di questo approccio alla progettazione del sistema, chiudiamo il capitolo applicando ciò che abbiamo appreso all'implementazione di un pacchetto per eseguire aritmetica simbolica su polinomi, in cui i coefficienti dei polinomi possono essere interi, numeri razionali, numeri complessi e persino altri polinomi.
+</p>
+<div class="footnote">
+<h4 class="footnotes-heading">Note a piè di pagina</h4>
+<div id="FOOT67"><p><a class="footnote_backlink" href="#DOCF67"><sup>67</sup></a> La capacità di manipolare direttamente le procedure offre un aumento analogo della potenza espressiva di un linguaggio di programmazione. Ad esempio, in <a href="1_002e3.html#g_t1_002e3_002e1">1.3.1</a> abbiamo introdotto la procedura <code>sum</code>, che prende una procedura <code>term</code> come argomento e calcola la somma dei valori di <code>term</code> su un intervallo specificato. Per definire <code>sum</code>, è cruciale che possiamo parlare di una procedura come <code>term</code> come di un'entità a sé stante, senza tener conto di come <code>term</code> possa essere espressa con operazioni più primitive. Infatti, se non avessimo la nozione di “una procedura”, è dubbio che avremmo mai pensato alla possibilità di definire un'operazione come <code>sum</code>. Inoltre, per quanto riguarda l'esecuzione della somma, i dettagli su come <code>term</code> possa essere costruito a partire da operazioni più primitive sono irrilevanti.</p>
+</div>
+</div>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="2_002e1.html#g_t2_002e1" rel="next">2.1</a>, Precedente: <a accesskey="p" href="1_002e3.html#g_t1_002e3" rel="prev">1.3</a>, In alto: <a accesskey="u" href="index.html#Top" rel="prev">Top</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+</section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
+<footer class="sicp-ita-attribution" style="margin-top:2.5em;padding:1em 0;border-top:1px solid #ccc;font-size:0.85em;color:#444;text-align:center;"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>
+</html>

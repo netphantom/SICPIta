@@ -1,0 +1,2918 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it" xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<!-- Created by GNU Texinfo 5.1, http://www.gnu.org/software/texinfo/ -->
+<head>
+<title>Structure and Interpretation of Computer Programs, 2e: 1.2</title>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 1.2" name="description"/>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 1.2" name="keywords"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="texi2any" name="Generator"/>
+<meta charset="utf-8"/>
+<link href="index.html#Top" rel="start" title="In alto"/>
+<link href="Term-Index.html#Term-Index" rel="index" title="Indice dei termini"/>
+<link href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti"/>
+<link href="Chapter-1.html#Chapter-1" rel="prev" title="Capitolo 1"/>
+<link href="1_002e3.html#g_t1_002e3" rel="next" title="1.3"/>
+<link href="1_002e1.html#g_t1_002e1_002e8" rel="prev" title="1.1.8"/>
+<link href="../assets/style.css" rel="stylesheet" type="text/css"/>
+<link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
+<script src="../assets/jquery.min.js" type="text/javascript"></script>
+<script src="../assets/footnotes.js" type="text/javascript"></script>
+<script src="../assets/browsertest.js" type="text/javascript"></script>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<body>
+<section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t1_002e2"></a>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="1_002e3.html#g_t1_002e3" rel="next">1.3</a>, Precedente: <a accesskey="p" href="1_002e1.html#g_t1_002e1" rel="prev">1.1</a>, In alto: <a accesskey="u" href="Chapter-1.html#Chapter-1" rel="prev">Capitolo 1</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+<a id="Procedures-and-the-Processes-They-Generate"></a>
+<h3 class="section"><span class="secnum">1.2</span><span class="sectitle">Procedure e i processi che generano</span></h3>
+<p>Abbiamo ora esaminato gli elementi della programmazione: abbiamo utilizzato operazioni aritmetiche primitive, abbiamo combinato queste operazioni e abbiamo astratto queste operazioni composite definendole come procedure composte. Ma ciò non è sufficiente per permetterci di dire che sappiamo programmare. La nostra situazione è analoga a quella di qualcuno che ha imparato le regole per il movimento dei pezzi a scacchi, ma non sa nulla di aperture tipiche, tattica o strategia. Come il principiante al gioco degli scacchi, non conosciamo ancora i modelli comuni di utilizzo nel dominio. Manca la conoscenza di quali movimenti vale la pena fare (quali procedure vale la pena definire). Manca l'esperienza per prevedere le conseguenze di un movimento (l'esecuzione di una procedura).
+</p>
+<p>La capacità di visualizzare le conseguenze delle azioni in esame è fondamentale per diventare un programmatore esperto, come lo è in qualsiasi attività sintetica e creativa. Ad esempio, per diventare un fotografo esperto, è necessario imparare a guardare una scena e sapere quanto sarà scura ogni regione su una stampa per ogni possibile scelta di condizioni di esposizione e sviluppo. Solo allora si può ragionare a ritroso, pianificando inquadratura, illuminazione, esposizione e sviluppo per ottenere gli effetti desiderati. Lo stesso vale per la programmazione, dove pianifichiamo il corso d'azione da intraprendere da parte di un processo e controlliamo il processo tramite un programma. Per diventare esperti, dobbiamo imparare a visualizzare i processi generati da diversi tipi di procedure. Solo dopo aver sviluppato questa abilità possiamo imparare a costruire in modo affidabile programmi che presentano il comportamento desiderato.
+</p>
+<p>Una procedura è un modello per l'<em><a id="index-local-evolution"></a>evoluzione locale</em> di un processo computazionale. Specifica come ogni fase del processo è costruita sulla fase precedente. Vorremmo essere in grado di fare affermazioni sul comportamento complessivo, o <em><a id="index-global"></a>globale</em>, di un processo la cui evoluzione locale è stata specificata da una procedura. Questo è molto difficile da fare in generale, ma possiamo almeno provare a descrivere alcuni modelli tipici di evoluzione del processo.
+</p>
+<p>In questa sezione esamineremo alcune “forme” comuni per i processi generati da procedure semplici. Esamineremo anche i ritmi con cui questi processi consumano le importanti risorse computazionali di tempo e spazio. Le procedure che esamineremo sono molto semplici. Il loro ruolo è simile a quello svolto dai modelli di prova in fotografia: sono modelli prototipici eccessivamente semplificati, piuttosto che esempi pratici per se stessi.
+</p>
+<a id="g_t1_002e2_002e1"></a>
+<a id="Linear-Recursion-and-Iteration"></a>
+<h4 class="subsection"><span class="secnum">1.2.1</span><span class="sectitle">Recursione lineare e iterazione</span></h4>
+<p>Iniziamo considerando la funzione fattoriale, definita da <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+<mo>!</mo>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>⋅<!-- ⋅ --></mo>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo>⋅<!-- ⋅ --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>2</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo>⋯<!-- ⋯ --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>3</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mn>2</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mn>1.</mn>
+</mrow>
+</math> Ci sono molti modi per calcolare i fattoriali. Uno di essi consiste nell'utilizzare l'osservazione che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>!</mo>
+</mrow>
+</math> è uguale a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> moltiplicato per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+<mo>!</mo>
+</mrow>
+</math> per qualsiasi intero positivo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+<mo>!</mo>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>⋅<!-- ⋅ --></mo>
+<mo stretchy="false">[</mo>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo>⋅<!-- ⋅ --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>2</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo>⋯<!-- ⋯ --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>3</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mn>2</mn>
+<mo>⋅<!-- ⋅ --></mo>
+<mn>1</mn>
+<mo stretchy="false">]</mo>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>⋅<!-- ⋅ --></mo>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+<mo>!</mo>
+<mo>.</mo>
+</mrow>
+</math> Pertanto, possiamo calcolare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>!</mo>
+</mrow>
+</math> calcolando <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+<mo>!</mo>
+</mrow>
+</math> e moltiplicando il risultato per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. Se aggiungiamo la condizione che 1! è uguale a 1, questa osservazione si traduce direttamente in una procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">factorial n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> 
+      </span><span class="lit">1</span><span class="pln"> 
+      </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> n </span><span class="opn">(</span><span class="pln">factorial </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">)))))</span></pre></div>
+<p>Possiamo utilizzare il modello di sostituzione di <a href="1_002e1.html#g_t1_002e1_002e5">1.1.5</a> per osservare questa procedura in azione mentre calcola 6!, come mostrato in <a href="#Figure-1_002e3">Figura 1.3</a>.
+</p>
+<figure class="float">
+<a id="Figure-1_002e3"></a>
+<object data="../assets/Fig1.3d.std.svg" style="width: 52.58ex; height: 31.43ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 1.3:</strong> Un processo ricorsivo lineare per calcolare 6!.</p>
+</figcaption>
+</figure>
+<p>Ora prendiamo una prospettiva diversa per il calcolo dei fattoriali. Potremmo descrivere una regola per il calcolo di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>!</mo>
+</mrow>
+</math> specificando che dobbiamo prima moltiplicare 1 per 2, poi moltiplicare il risultato per 3, poi per 4, e così via fino a raggiungere <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. Più formalmente, manteniamo un prodotto corrente, insieme a un contatore che conta da 1 fino a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. Possiamo descrivere il calcolo dicendo che il contatore e il prodotto cambiano simultaneamente da un passo all'altro secondo la regola
+</p>
+<div class="example">
+<pre class="example">product <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">←<!-- ← --></mo>
+</math> counter * product
+counter <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mo stretchy="false">←<!-- ← --></mo>
+</math> counter + 1
+</pre></div>
+<p>e stabilendo che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>!</mo>
+</mrow>
+</math> è il valore del prodotto quando il contatore supera <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>.
+</p>
+<p>Una volta ancora, possiamo riadattare la nostra descrizione come una procedura per calcolare i fattoriali:<a class="footnote_link" href="#FOOT29" id="DOCF29"><sup>29</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">factorial n</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pln">fact-iter </span><span class="lit">1</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> n</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">fact-iter product counter max-count</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;</span><span class="pln"> counter max-count</span><span class="clo">)</span><span class="pln">
+      product
+      </span><span class="opn">(</span><span class="pln">fact-iter </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> counter product</span><span class="clo">)</span><span class="pln">
+                 </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> counter </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+                 max-count</span><span class="clo">)))</span></pre></div>
+<p>Come prima, possiamo utilizzare il modello di sostituzione per visualizzare il processo di calcolo di 6!, come mostrato in <a href="#Figure-1_002e4">Figura 1.4</a>.
+</p>
+<figure class="float">
+<a id="Figure-1_002e4"></a>
+<object data="../assets/Fig1.4d.std.svg" style="width: 23.40ex; height: 23.31ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 1.4:</strong> Un processo iterativo lineare per calcolare 6!.</p>
+</figcaption>
+</figure>
+<p>Confrontando i due processi, da un punto di vista sembrano praticamente identici. Entrambi calcolano la stessa funzione matematica sullo stesso dominio e ciascuno richiede un numero di passi proporzionale a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> per calcolare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>!</mo>
+</mrow>
+</math>. Infatti, i due processi eseguono persino la stessa sequenza di moltiplicazioni, ottenendo la stessa sequenza di prodotti parziali. Dall’altro lato, quando consideriamo le “forme” dei due processi, notiamo che si evolvono in modi molto diversi.
+</p>
+<p>Consideriamo il primo processo. Il modello di sostituzione mostra una forma di espansione seguita da una contrazione, indicata dalla freccia in <a href="#Figure-1_002e3">Figura 1.3</a>. L'espansione avviene mentre il processo costruisce una catena di <em><a id="index-deferred-operations"></a>operazioni differite</em> (in questo caso, una catena di moltiplicazioni). La contrazione si verifica mentre le operazioni vengono effettivamente eseguite. Questo tipo di processo, caratterizzato da una catena di operazioni differite, viene chiamato <em><a id="index-recursive-process"></a>processo ricorsivo</em>. L'esecuzione di questo processo richiede che l'interprete tenga traccia delle operazioni da eseguire successivamente. Nella computazione di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>!</mo>
+</mrow>
+</math>, la lunghezza della catena di moltiplicazioni differite, e quindi la quantità di informazioni necessarie per tenere traccia di essa, cresce linearmente con <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> (è proporzionale a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>), proprio come il numero di passi. Un tale processo viene chiamato <em><a id="index-linear-recursive-process"></a>processo ricorsivo lineare</em>.
+</p>
+<p>Al contrario, il secondo processo non cresce e non si riduce. A ogni passo, tutto ciò che dobbiamo tenere traccia, per qualsiasi <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>, sono i valori attuali delle variabili <code>product</code>, <code>counter</code> e <code>max-count</code>. Lo chiamiamo <em><a id="index-iterative-process"></a>processo iterativo</em>. In generale, un processo iterativo è uno il cui stato può essere riassunto da un numero fisso di <em><a id="index-state-variables"></a>variabili di stato</em>, insieme a una regola fissa che descrive come le variabili di stato devono essere aggiornate mentre il processo passa da uno stato all'altro e a un test finale (opzionale) che specifica le condizioni sotto cui il processo dovrebbe terminare. Nel calcolo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>!</mo>
+</mrow>
+</math>, il numero di passi richiesti cresce linearmente con <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. Un tale processo viene chiamato <em><a id="index-linear-iterative-process"></a>processo iterativo lineare</em>.
+</p>
+<p>Il contrasto tra i due processi può essere visto in un altro modo. Nel caso iterativo, le variabili del programma forniscono una descrizione completa dello stato del processo in qualsiasi punto. Se interrompiamo il calcolo tra i passaggi, tutto ciò che dobbiamo fare per riprendere il calcolo è fornire all'interprete i valori delle tre variabili del programma. Non è così nel caso del processo ricorsivo. In questo caso c'è qualche informazione "occulta" aggiuntiva, mantenuta dall'interprete e non contenuta nelle variabili del programma, che indica "dove si trova il processo" nel negoziare la catena di operazioni rimandate. Più lunga è la catena, più informazione deve essere mantenuta.<a class="footnote_link" href="#FOOT30" id="DOCF30"><sup>30</sup></a>
+</p>
+<p>Quando confrontiamo l'iterazione e la ricorsione, dobbiamo fare attenzione a non confondere la nozione di un <em><a id="index-process"></a>processo</em> ricorsivo con la nozione di una <em><a id="index-procedure"></a>procedura</em> ricorsiva. Quando descriviamo una procedura come ricorsiva, ci riferiamo al fatto sintattico che la definizione della procedura si riferisce (direttamente o indirettamente) alla procedura stessa. Ma quando descriviamo un processo come seguente un modello, ad esempio linearmente ricorsivo, stiamo parlando di come evolve il processo, non della sintassi con cui viene scritta una procedura. Potrebbe sembrare disturbante che ci riferiamo a una procedura ricorsiva, come ad esempio <code>fact-iter</code>, come a una che genera un processo iterativo. Tuttavia, il processo è davvero iterativo: il suo stato è completamente catturato dalle sue tre variabili di stato, e un interprete deve tenere traccia di sole tre variabili per eseguire il processo.
+</p>
+<p>Una delle ragioni per cui la distinzione tra processo e procedura può essere confusa è che la maggior parte delle implementazioni di linguaggi comuni (comprese Ada, Pascal e C) è progettata in modo tale che l'interpretazione di qualsiasi procedura ricorsiva consuma una quantità di memoria che cresce con il numero di chiamate di procedura, anche quando il processo descritto è, in principio, iterativo. Di conseguenza, questi linguaggi possono descrivere processi iterativi solo ricorrendo a "costruzioni di loop" adatte a tale scopo, come <code>do</code>, <code>repeat</code>, <code>until</code>, <code>for</code> e <code>while</code>. L'implementazione di Scheme che esamineremo nel <a href="Chapter-5.html#Chapter-5">Capitolo 5</a> non condivide questo difetto. Eseguirà un processo iterativo in spazio costante, anche se il processo iterativo è descritto da una procedura ricorsiva. Un'implementazione con questa proprietà viene chiamata <em><a id="index-tail_002drecursive"></a>tail-recursive</em>. Con un'implementazione tail-recursive, l'iterazione può essere espressa utilizzando il meccanismo di chiamata di procedura ordinario, in modo che le costruzioni di iterazione speciali siano utili solo come zucchero sintattico.<a class="footnote_link" href="#FOOT31" id="DOCF31"><sup>31</sup></a>
+</p>
+<blockquote>
+<p><strong><a id="Exercise-1_002e9"></a>Esercizio 1.9:</strong> Ciascuna delle due procedure seguenti definisce un metodo per sommare due interi positivi in termini delle procedure <code>inc</code>, che incrementa il suo argomento di 1, e <code>dec</code>, che decrementa il suo argomento di 1.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> a </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> 
+      b 
+      </span><span class="opn">(</span><span class="pln">inc </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">dec a</span><span class="clo">)</span><span class="pln"> b</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> a </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> 
+      b 
+      </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">dec a</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">inc b</span><span class="clo">))))</span></pre></div>
+<p>Utilizzando il modello di sostituzione, illustra il processo generato da ciascuna procedura nel valutare <code>(+ 4 5)</code>. Questi processi sono iterativi o ricorsivi?
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e10"></a>Esercizio 1.10:</strong> La seguente procedura calcola una funzione matematica chiamata funzione di Ackermann.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">A x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> y </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> x </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">2</span><span class="pln"> y</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> y </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="lit">2</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="pln">A </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> x </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+                 </span><span class="opn">(</span><span class="pln">A x </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> y </span><span class="lit">1</span><span class="clo">))))))</span></pre></div>
+<p>Quali sono i valori delle seguenti espressioni?
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">A </span><span class="lit">1</span><span class="pln"> </span><span class="lit">10</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">A </span><span class="lit">2</span><span class="pln"> </span><span class="lit">4</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">A </span><span class="lit">3</span><span class="pln"> </span><span class="lit">3</span><span class="clo">)</span></pre></div>
+<p>Considera le seguenti procedure, dove <code>A</code> è la procedura definita sopra:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">f n</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">A </span><span class="lit">0</span><span class="pln"> n</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">g n</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">A </span><span class="lit">1</span><span class="pln"> n</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">h n</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">A </span><span class="lit">2</span><span class="pln"> n</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">k n</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> n n</span><span class="clo">))</span></pre></div>
+<p>Dai definizioni matematiche concise per le funzioni calcolate dalle procedure <code>f</code>, <code>g</code> e <code>h</code> per valori interi positivi di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. Ad esempio, <code>(k n)</code> calcola <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>5</mn>
+<msup>
+<mi>n</mi>
+<mn>2</mn>
+</msup>
+</mrow>
+</math>.
+</p></blockquote>
+<a id="g_t1_002e2_002e2"></a>
+<a id="Tree-Recursion"></a>
+<h4 class="subsection"><span class="secnum">1.2.2</span><span class="sectitle">Ricorsione ad albero</span></h4>
+<p>Un altro modello comune di calcolo è chiamato <em><a id="index-tree-recursion"></a>ricorsione ad albero</em>. A titolo di esempio, consideriamo il calcolo della sequenza dei numeri di Fibonacci, in cui ogni numero è la somma dei due precedenti:
+</p>
+<div style="text-align: center">0, 1, 1, 2, 3, 5, 8, 13, 21, ….
+</div>
+<p>In generale, i numeri di Fibonacci possono essere definiti dalla regola <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+<mspace width="thickmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thickmathspace"></mspace>
+<mrow>
+<mo>{</mo>
+<mtable columnalign="left left" columnspacing="1em" rowspacing="4pt">
+<mtr>
+<mtd>
+<mn>0</mn>
+</mtd>
+<mtd>
+<mspace width="thickmathspace"></mspace>
+<mtext>if</mtext>
+<mspace width="thickmathspace"></mspace>
+<mspace width="thickmathspace"></mspace>
+<mi>n</mi>
+<mo>=</mo>
+<mn>0</mn>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mn>1</mn>
+</mtd>
+<mtd>
+<mspace width="thickmathspace"></mspace>
+<mtext>if</mtext>
+<mspace width="thickmathspace"></mspace>
+<mspace width="thickmathspace"></mspace>
+<mi>n</mi>
+<mo>=</mo>
+<mn>1</mn>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+<mo>+</mo>
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>2</mn>
+<mo stretchy="false">)</mo>
+</mtd>
+<mtd>
+<mspace width="thickmathspace"></mspace>
+<mtext>otherwise</mtext>
+<mo>.</mo>
+</mtd>
+</mtr>
+</mtable>
+</mrow>
+</math> Possiamo immediatamente tradurre questa definizione in una procedura ricorsiva per calcolare i numeri di Fibonacci:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">fib n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> n </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">fib </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">))</span><span class="pln">
+                 </span><span class="opn">(</span><span class="pln">fib </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> n </span><span class="lit">2</span><span class="clo">))))))</span></pre></div>
+<p>Consideriamo il pattern di questo calcolo. Per calcolare <code>(fib 5)</code>, calcoliamo <code>(fib 4)</code> e <code>(fib 3)</code>. Per calcolare <code>(fib 4)</code>, calcoliamo <code>(fib 3)</code> e <code>(fib 2)</code>. In generale, il processo evoluto assume la forma di un albero, come mostrato in <a href="#Figure-1_002e5">Figura 1.5</a>. Osservate che i rami si dividono in due a ogni livello (eccetto in fondo); questo riflette il fatto che la procedura <code>fib</code> si chiama due volte ogni volta che viene invocata.
+</p>
+<figure class="float">
+<a id="Figure-1_002e5"></a>
+<object data="../assets/Fig1.5d.std.svg" style="width: 58.07ex; height: 36.18ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 1.5:</strong> Il processo ricorsivo ad albero generato durante il calcolo di <code>(fib 5)</code>.</p>
+</figcaption>
+</figure>
+<p>Questa procedura è istruttiva come esempio prototipico di ricorsione ad albero, ma è un modo terribile per calcolare i numeri di Fibonacci perché comporta molti calcoli ridondanti. Osservate nella <a href="#Figure-1_002e5">Figura 1.5</a> che l'intero calcolo di <code>(fib 3)</code> — quasi metà del lavoro — è duplicato. In realtà, non è difficile dimostrare che il numero di volte in cui la procedura calcola <code>(fib 1)</code> o <code>(fib 0)</code> (il numero di foglie nell'albero sopra, in generale) è esattamente <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>+</mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. Per farsi un'idea di quanto sia grave questo problema, si può dimostrare che il valore di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> cresce esponenzialmente con <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. Più precisamente (vedi <a href="#Exercise-1_002e13">Esercizio 1.13</a>), <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> è l'intero più vicino a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msup>
+<mi>φ<!-- φ --></mi>
+<mi>n</mi>
+</msup>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<msqrt>
+<mn>5</mn>
+</msqrt>
+</mrow>
+</math>, dove <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>φ<!-- φ --></mi>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mfrac>
+<mrow>
+<mn>1</mn>
+<mo>+</mo>
+<msqrt>
+<mn>5</mn>
+</msqrt>
+</mrow>
+<mn>2</mn>
+</mfrac>
+<mspace width="thinmathspace"></mspace>
+<mo>≈<!-- ≈ --></mo>
+<mspace width="thinmathspace"></mspace>
+<mn>1.6180</mn>
+</math> è il <em><a id="index-golden-ratio"></a>rapporto aureo</em>, che soddisfa l'equazione <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>φ<!-- φ --></mi>
+<mn>2</mn>
+</msup>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>φ<!-- φ --></mi>
+<mo>+</mo>
+<mn>1.</mn>
+</mrow>
+</math>. Quindi, il processo usa un numero di passi che cresce esponenzialmente con l'input. D'altra parte, lo spazio richiesto cresce solo linearmente con l'input, perché dobbiamo tenere traccia solo di quali nodi sono sopra di noi nell'albero in qualsiasi momento del calcolo. In generale, il numero di passi richiesti da un processo ricorsivo ad albero sarà proporzionale al numero di nodi nell'albero, mentre lo spazio richiesto sarà proporzionale alla profondità massima dell'albero.
+</p>
+<p>Possiamo anche formulare un processo iterativo per calcolare i numeri di Fibonacci. L'idea è utilizzare un paio di interi <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math>, inizializzati a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib(1) = 1</mtext>
+</mrow>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib(0) = 0</mtext>
+</mrow>
+</math>, e applicare ripetutamente le trasformazioni simultanee
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mtable columnalign="left" columnspacing="1em" rowspacing="4pt">
+<mtr>
+<mtd>
+<mi>a</mi>
+<mspace width="thickmathspace"></mspace>
+<mo stretchy="false">←<!-- ← --></mo>
+<mspace width="thickmathspace"></mspace>
+<mi>a</mi>
+<mo>+</mo>
+<mi>b</mi>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mi>b</mi>
+<mspace width="thickmathspace"></mspace>
+<mo stretchy="false">←<!-- ← --></mo>
+<mspace width="thickmathspace"></mspace>
+<mi>a</mi>
+<mo>.</mo>
+</mtd>
+</mtr>
+</mtable>
+</math>
+<p>Non è difficile dimostrare che, dopo aver applicato questa trasformazione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> volte, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math> saranno uguali, rispettivamente, a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>+</mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. Pertanto, possiamo calcolare i numeri di Fibonacci in modo iterativo utilizzando la procedura
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">fib n</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pln">fib-iter </span><span class="lit">1</span><span class="pln"> </span><span class="lit">0</span><span class="pln"> n</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">fib-iter a b count</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> count </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+      b
+      </span><span class="opn">(</span><span class="pln">fib-iter </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a b</span><span class="clo">)</span><span class="pln"> a </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> count </span><span class="lit">1</span><span class="clo">))))</span></pre></div>
+<p>Questa seconda metodo per calcolare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> è un'iterazione lineare. La differenza nel numero di passi richiesti dai due metodi – uno lineare in <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>, l'altro che cresce alla stessa velocità di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> – è enorme, anche per input di piccole dimensioni.
+</p>
+<p>Non si deve però concludere che i processi ricorsivi su alberi siano inutili. Quando consideriamo processi che operano su dati strutturati in modo gerarchico invece che su numeri, scopriremo che la ricorsione su alberi è uno strumento naturale e potente.<a class="footnote_link" href="#FOOT32" id="DOCF32"><sup>32</sup></a> Ma anche nelle operazioni numeriche, i processi ricorsivi su alberi possono essere utili per aiutarci a comprendere e progettare programmi. Ad esempio, anche se la prima procedura <code>fib</code> è molto meno efficiente della seconda, è più semplice, essendo poco più che una traduzione in Lisp della definizione della sequenza di Fibonacci. Per formulare l'algoritmo iterativo è stato necessario notare che il calcolo poteva essere ricastato come un'iterazione con tre variabili di stato.
+</p>
+<a id="Example_003a-Counting-change"></a>
+<h5 class="subsubheading">Esempio: Contare il resto</h5>
+<p>Basta un po' di astuzia per elaborare l'algoritmo iterativo di Fibonacci. Al contrario, consideriamo il seguente problema: in quanti modi diversi possiamo cambiare $1,00, usando mezzi dollari, quarti di dollaro, dime, nickel e centesimi? Più in generale, possiamo scrivere una procedura per calcolare il numero di modi per cambiare qualsiasi somma di denaro?
+</p>
+<p>Questo problema ha una soluzione semplice come procedura ricorsiva. Supponiamo di considerare i tipi di monete disponibili disposti in qualche ordine. Allora vale la seguente relazione:
+</p>
+<p>Il numero di modi per cambiare una somma <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> utilizzando <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> tipi di monete è uguale a
+</p>
+<ul>
+<li> il numero di modi per cambiare la somma <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> utilizzando tutti i tipi di monete tranne il primo, più
+
+</li><li> il numero di modi per cambiare una somma <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mo>−<!-- − --></mo>
+<mi>d</mi>
+</mrow>
+</math> utilizzando tutti i <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> tipi di monete, dove <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>d</mi>
+</math> è la denominazione del primo tipo di moneta.
+
+</li></ul>
+<p>Per capire perché questa affermazione è vera, osserviamo che i modi per fare il cambio possono essere divisi in due gruppi: quelli che non utilizzano nessuna moneta del primo tipo e quelli che lo fanno. Pertanto, il numero totale di modi per fare il cambio per una certa somma è uguale al numero di modi per fare il cambio per la somma senza utilizzare nessuna moneta del primo tipo, più il numero di modi per fare il cambio supponendo che si utilizzi la moneta del primo tipo. Ma quest'ultimo numero è uguale al numero di modi per fare il cambio per la somma che rimane dopo l'utilizzo di una moneta del primo tipo.
+</p>
+<p>In questo modo, possiamo ridurre ricorsivamente il problema del cambio di una data somma al problema del cambio di somme più piccole utilizzando meno tipi di monete. Considera attentamente questa regola di riduzione e convinciti che possiamo usarla per descrivere un algoritmo se specifichiamo i seguenti casi degenerati:<a class="footnote_link" href="#FOOT33" id="DOCF33"><sup>33</sup></a>
+</p>
+<ul>
+<li> Se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> è esattamente 0, dovremmo considerarlo come 1 modo per fare il cambio.
+
+</li><li> Se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> è minore di 0, dovremmo considerare che ci sono 0 modi per fare il cambio.
+
+</li><li> Se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> è 0, dovremmo considerarlo come 0 modi per fare il cambio.
+
+</li></ul>
+<p>Possiamo facilmente tradurre questa descrizione in una procedura ricorsiva:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">count-change amount</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">cc amount </span><span class="lit">5</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">cc amount kinds-of-coins</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> amount </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="kwd">or</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&lt;</span><span class="pln"> amount </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> 
+             </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> kinds-of-coins </span><span class="lit">0</span><span class="clo">))</span><span class="pln"> 
+         </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">cc amount </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> kinds-of-coins </span><span class="lit">1</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">(</span><span class="pln">cc </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> amount </span><span class="opn">(</span><span class="pln">first-denomination 
+                           kinds-of-coins</span><span class="clo">))</span><span class="pln">
+                kinds-of-coins</span><span class="clo">)))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">first-denomination kinds-of-coins</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> kinds-of-coins </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> kinds-of-coins </span><span class="lit">2</span><span class="clo">)</span><span class="pln"> </span><span class="lit">5</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> kinds-of-coins </span><span class="lit">3</span><span class="clo">)</span><span class="pln"> </span><span class="lit">10</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> kinds-of-coins </span><span class="lit">4</span><span class="clo">)</span><span class="pln"> </span><span class="lit">25</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> kinds-of-coins </span><span class="lit">5</span><span class="clo">)</span><span class="pln"> </span><span class="lit">50</span><span class="clo">)))</span></pre></div>
+<p>(La procedura <code>first-denomination</code> prende in input il numero di tipi di monete disponibili e restituisce la denominazione del primo tipo. Qui pensiamo alle monete disposte in ordine decrescente, dal più grande al più piccolo, ma qualsiasi ordine sarebbe valido.) Ora possiamo rispondere alla nostra domanda originale sul cambio di un dollaro:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">count-change </span><span class="lit">100</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">292</span></i>
+</pre></div>
+<p><code>Count-change</code> genera un processo ricorsivo ad albero con ridondanze simili a quelle della nostra prima implementazione di <code>fib</code>. (Ci vorrà un po' di tempo per calcolare quel 292.) D'altra parte, non è ovvio come progettare un algoritmo migliore per calcolare il risultato, e lasciamo questo problema come una sfida. L'osservazione che un processo ricorsivo ad albero può essere altamente inefficiente ma spesso facile da specificare e comprendere ha spinto a proporre che si potesse ottenere il meglio di entrambi i mondi progettando un "compilatore intelligente" in grado di trasformare procedure ricorsive ad albero in procedure più efficienti che calcolano lo stesso risultato.<a class="footnote_link" href="#FOOT34" id="DOCF34"><sup>34</sup></a>
+</p>
+<blockquote>
+<p><strong><a id="Exercise-1_002e11"></a>Esercizio 1.11:</strong> Una funzione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> è definita dalla regola che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+<mo>=</mo>
+<mi>n</mi>
+</mrow>
+</math> se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>&lt;</mo>
+<mn>3</mn>
+</mrow>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo>=</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>2</mn>
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>2</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>3</mn>
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>3</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>≥<!-- ≥ --></mo>
+<mn>3</mn>
+</mrow>
+</math>. Scrivi una procedura che calcoli <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> mediante un processo ricorsivo. Scrivi una procedura che calcoli <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>f</mi>
+</math> mediante un processo iterativo.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e12"></a>Esercizio 1.12:</strong> Il seguente modello di numeri viene chiamato <em><a id="index-Pascal_0027s-triangle"></a>triangolo di Pascal</em>.
+</p>
+<div class="example">
+<pre class="example">         1
+       1   1
+     1   2   1
+   1   3   3   1
+ 1   4   6   4   1
+       . . .
+</pre></div>
+<p>I numeri al bordo del triangolo sono tutti 1, e ogni numero all'interno del triangolo è la somma dei due numeri sopra di esso. <a class="footnote_link" href="#FOOT35" id="DOCF35"><sup>35</sup></a> Scrivi una procedura che calcola gli elementi del triangolo di Pascal mediante un processo ricorsivo.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e13"></a>Esercizio 1.13:</strong> Prove che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> è l'intero più vicino a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msup>
+<mi>φ<!-- φ --></mi>
+<mi>n</mi>
+</msup>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<msqrt>
+<mn>5</mn>
+</msqrt>
+</mrow>
+</math>, dove <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>φ<!-- φ --></mi>
+<mo>=</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mn>1</mn>
+<mo>+</mo>
+<msqrt>
+<mn>5</mn>
+</msqrt>
+<mo stretchy="false">)</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mn>2</mn>
+</mrow>
+</math>. Suggerimento: Sia <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>ψ<!-- ψ --></mi>
+<mo>=</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mn>1</mn>
+<mo>−<!-- − --></mo>
+<msqrt>
+<mn>5</mn>
+</msqrt>
+<mo stretchy="false">)</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mn>2</mn>
+</mrow>
+</math>. Utilizza l'induzione e la definizione dei numeri di Fibonacci (vedi <a href="#g_t1_002e2_002e2">1.2.2</a>) per dimostrare che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo>=</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<msup>
+<mi>φ<!-- φ --></mi>
+<mi>n</mi>
+</msup>
+<mo>−<!-- − --></mo>
+<msup>
+<mi>ψ<!-- ψ --></mi>
+<mi>n</mi>
+</msup>
+<mo stretchy="false">)</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<msqrt>
+<mn>5</mn>
+</msqrt>
+</mrow>
+</math>.
+</p></blockquote>
+<a id="g_t1_002e2_002e3"></a>
+<a id="Orders-of-Growth"></a>
+<h4 class="subsection"><span class="secnum">1.2.3</span><span class="sectitle">Ordini di crescita</span></h4>
+<p>I precedenti esempi illustrano che i processi possono differire notevolmente nelle velocità con cui consumano risorse computazionali. Un modo conveniente per descrivere questa differenza è utilizzare la nozione di <em><a id="index-order-of-growth"></a>ordine di crescita</em> per ottenere una misura grossolana delle risorse richieste da un processo quando i dati di input aumentano.
+</p>
+<p>Supponiamo che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> sia un parametro che misura la dimensione del problema, e che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>R</mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> sia la quantità di risorse che il processo richiede per un problema di dimensione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. Nei nostri esempi precedenti abbiamo preso <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> come il numero per il quale una data funzione deve essere calcolata, ma ci sono altre possibilità. Ad esempio, se il nostro obiettivo è calcolare un'approssimazione della radice quadrata di un numero, potremmo prendere <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> come il numero di cifre di precisione richieste. Per la moltiplicazione di matrici potremmo prendere <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> come il numero di righe delle matrici. In generale, ci sono una serie di proprietà del problema rispetto alle quali sarà desiderabile analizzare un dato processo. Analogamente, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>R</mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> potrebbe misurare il numero di registri di memoria interni utilizzati, il numero di operazioni elementari della macchina eseguite, e così via. Nei computer che eseguono solo un numero fisso di operazioni alla volta, il tempo richiesto sarà proporzionale al numero di operazioni elementari della macchina eseguite.
+</p>
+<p>Diciamo che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>R</mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> ha ordine di crescita <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>, scritto <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>R</mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo>=</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> (pronunciato “theta di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>”), se ci sono costanti positive <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>k</mi>
+<mn>1</mn>
+</msub>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>k</mi>
+<mn>2</mn>
+</msub>
+</math> indipendenti da <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> tali che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msub>
+<mi>k</mi>
+<mn>1</mn>
+</msub>
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo>≤<!-- ≤ --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>R</mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo>≤<!-- ≤ --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<msub>
+<mi>k</mi>
+<mn>2</mn>
+</msub>
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> per qualsiasi valore sufficientemente grande di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. (In altre parole, per valori grandi di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>, il valore <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>R</mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> è compreso tra <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msub>
+<mi>k</mi>
+<mn>1</mn>
+</msub>
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msub>
+<mi>k</mi>
+<mn>2</mn>
+</msub>
+<mi>f</mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>.)
+</p>
+<p>Ad esempio, con il processo ricorsivo lineare per calcolare il fattoriale descritto in <a href="#g_t1_002e2_002e1">1.2.1</a>, il numero di passi cresce in proporzione all'input <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. Pertanto, i passi necessari per questo processo crescono come <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. Abbiamo anche visto che lo spazio richiesto cresce come <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. Per il fattoriale iterativo, il numero di passi è ancora <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>, ma lo spazio è <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>—cioè costante.<a class="footnote_link" href="#FOOT36" id="DOCF36"><sup>36</sup></a> Il calcolo ricorsivo ad albero della sequenza di Fibonacci richiede <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<msup>
+<mi>φ<!-- φ --></mi>
+<mi>n</mi>
+</msup>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> passi e spazio <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>, dove <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>φ<!-- φ --></mi>
+</math> è la sezione aurea descritta in <a href="#g_t1_002e2_002e2">1.2.2</a>.
+</p>
+<p>Gli ordini di crescita forniscono solo una descrizione grossolana del comportamento di un processo. Ad esempio, un processo che richiede <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>n</mi>
+<mn>2</mn>
+</msup>
+</math> passaggi, un processo che richiede <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>1000</mn>
+<msup>
+<mi>n</mi>
+<mn>2</mn>
+</msup>
+</mrow>
+</math> passaggi e un processo che richiede <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>3</mn>
+<msup>
+<mi>n</mi>
+<mn>2</mn>
+</msup>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>10</mn>
+<mi>n</mi>
+</mrow>
+<mo>+</mo>
+<mn>17</mn>
+</math> passaggi hanno tutti un ordine di crescita <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<msup>
+<mi>n</mi>
+<mn>2</mn>
+</msup>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. D'altra parte, l'ordine di crescita fornisce un'indicazione utile di come possiamo aspettarci che il comportamento del processo cambi quando cambiamo la dimensione del problema. Per un processo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> (lineare), raddoppiare la dimensione raddoppierà circa la quantità di risorse utilizzate. Per un processo esponenziale, ogni incremento nella dimensione del problema moltiplica l'utilizzo delle risorse per un fattore costante. Nel resto di <a href="#g_t1_002e2">1.2</a> esamineremo due algoritmi il cui ordine di crescita è logaritmico, in modo che raddoppiare la dimensione del problema aumenti la richiesta di risorse di una quantità costante.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-1_002e14"></a>Esercizio 1.14:</strong> Disegnare l'albero che illustra il processo generato dalla procedura <code>count-change</code> di <a href="#g_t1_002e2_002e2">1.2.2</a> per effettuare un cambio di 11 centesimi. Quali sono gli ordini di crescita dello spazio e del numero di passi utilizzati da questo processo quando l'importo da cambiare aumenta?
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e15"></a>Esercizio 1.15:</strong> Il seno di un angolo (specificato in radiani) può essere calcolato utilizzando l'approssimazione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>sin</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>x</mi>
+<mo>≈<!-- ≈ --></mo>
+<mi>x</mi>
+</mrow>
+</math> se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> è sufficientemente piccolo, e l'identità trigonometrica <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>sin</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>x</mi>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>3</mn>
+<mi>sin</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mfrac>
+<mi>x</mi>
+<mn>3</mn>
+</mfrac>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<mo>−<!-- − --></mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>4</mn>
+<msup>
+<mi>sin</mi>
+<mn>3</mn>
+</msup>
+<mo>⁡<!-- ⁡ --></mo>
+<mfrac>
+<mi>x</mi>
+<mn>3</mn>
+</mfrac>
+</mrow>
+</math> per ridurre la dimensione dell'argomento di sin. (Per i fini di questo esercizio un angolo è considerato "sufficientemente piccolo" se la sua grandezza non è superiore a 0,1 radiano.) Queste idee sono incorporate nelle seguenti procedure:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">cube x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x x x</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">p x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">4</span><span class="pln"> </span><span class="opn">(</span><span class="pln">cube x</span><span class="clo">))))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sine angle</span><span class="clo">)</span><span class="pln">
+   </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">not </span><span class="opn">(</span><span class="pun">&gt;</span><span class="pln"> </span><span class="opn">(</span><span class="pln">abs angle</span><span class="clo">)</span><span class="pln"> </span><span class="lit">0.1</span><span class="clo">))</span><span class="pln">
+       angle
+       </span><span class="opn">(</span><span class="pln">p </span><span class="opn">(</span><span class="pln">sine </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> angle </span><span class="lit">3.0</span><span class="clo">)))))</span></pre></div>
+<ol>
+<li> Quante volte viene applicata la procedura <code>p</code> quando viene valutato <code>(sine 12.15)</code>?
+
+</li><li> Qual è l'ordine di crescita nello spazio e nel numero di passi (in funzione di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math>) utilizzato dal processo generato dalla procedura <code>sine</code> quando viene valutato <code>(sine a)</code>?
+
+</li></ol>
+</blockquote>
+<a id="g_t1_002e2_002e4"></a>
+<a id="Exponentiation"></a>
+<h4 class="subsection"><span class="secnum">1.2.4</span><span class="sectitle">Elevamento a potenza</span></h4>
+<p>Consideriamo il problema del calcolo dell'esponenziale di un numero dato. Vorremmo una procedura che prenda come argomenti una base <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math> e un esponente intero positivo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> e calcoli <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>b</mi>
+<mi>n</mi>
+</msup>
+</math>. Un modo per farlo è tramite la definizione ricorsiva <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mtable columnalign="left" columnspacing="1em" rowspacing="4pt">
+<mtr>
+<mtd>
+<msup>
+<mi>b</mi>
+<mi>n</mi>
+</msup>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mi>b</mi>
+<mo>⋅<!-- ⋅ --></mo>
+<msup>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msup>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<msup>
+<mi>b</mi>
+<mn>0</mn>
+</msup>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mn>1</mn>
+<mo>,</mo>
+</mtd>
+</mtr>
+</mtable>
+</math>, che si traduce facilmente nella procedura
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">expt b n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> n </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> 
+      </span><span class="lit">1</span><span class="pln"> 
+      </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> b </span><span class="opn">(</span><span class="pln">expt b </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">)))))</span></pre></div>
+<p>Si tratta di un processo ricorsivo lineare, che richiede <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> passi e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> spazio. Come per il fattoriale, possiamo facilmente formulare un'iterazione lineare equivalente:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">expt b n</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pln">expt-iter b n </span><span class="lit">1</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">expt-iter b counter product</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> counter </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+      product
+      </span><span class="opn">(</span><span class="pln">expt-iter b
+                 </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> counter </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+                 </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> b product</span><span class="clo">))))</span></pre></div>
+<p>Questa versione richiede <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> passaggi e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> spazio.
+</p>
+<p>Possiamo calcolare le potenze in meno passaggi utilizzando i quadrati successivi. Ad esempio, anziché calcolare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>b</mi>
+<mn>8</mn>
+</msup>
+</math> come <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>b</mi>
+<mo>⋅<!-- ⋅ --></mo>
+<mo stretchy="false">(</mo>
+<mi>b</mi>
+<mo>⋅<!-- ⋅ --></mo>
+<mo stretchy="false">(</mo>
+<mi>b</mi>
+</mrow>
+<mo>⋅<!-- ⋅ --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>b</mi>
+<mo>⋅<!-- ⋅ --></mo>
+<mo stretchy="false">(</mo>
+<mi>b</mi>
+<mo>⋅<!-- ⋅ --></mo>
+<mo stretchy="false">(</mo>
+<mi>b</mi>
+</mrow>
+<mo>⋅<!-- ⋅ --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>b</mi>
+<mo>⋅<!-- ⋅ --></mo>
+<mi>b</mi>
+<mo stretchy="false">)</mo>
+<mo stretchy="false">)</mo>
+<mo stretchy="false">)</mo>
+<mo stretchy="false">)</mo>
+<mo stretchy="false">)</mo>
+<mo stretchy="false">)</mo>
+<mo>,</mo>
+</mrow>
+</math>, possiamo calcolarlo utilizzando tre moltiplicazioni: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mtable columnalign="left" columnspacing="1em" rowspacing="4pt">
+<mtr>
+<mtd>
+<msup>
+<mi>b</mi>
+<mn>2</mn>
+</msup>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mi>b</mi>
+<mo>⋅<!-- ⋅ --></mo>
+<mi>b</mi>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<msup>
+<mi>b</mi>
+<mn>4</mn>
+</msup>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<msup>
+<mi>b</mi>
+<mn>2</mn>
+</msup>
+<mo>⋅<!-- ⋅ --></mo>
+<msup>
+<mi>b</mi>
+<mn>2</mn>
+</msup>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<msup>
+<mi>b</mi>
+<mn>8</mn>
+</msup>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<msup>
+<mi>b</mi>
+<mn>4</mn>
+</msup>
+<mo>⋅<!-- ⋅ --></mo>
+<msup>
+<mi>b</mi>
+<mn>4</mn>
+</msup>
+<mo>.</mo>
+</mtd>
+</mtr>
+</mtable>
+</math> Questo metodo funziona bene per gli esponenti che sono potenze di 2. Possiamo anche sfruttare i quadrati successivi nel calcolo delle potenze in generale se utilizziamo la regola <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mtable columnalign="left left" columnspacing="1em" rowspacing="4pt">
+<mtr>
+<mtd>
+<msup>
+<mi>b</mi>
+<mi>n</mi>
+</msup>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mo stretchy="false">(</mo>
+<msup>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mn>2</mn>
+</mrow>
+</msup>
+<msup>
+<mo stretchy="false">)</mo>
+<mn>2</mn>
+</msup>
+</mtd>
+<mtd>
+<mtext>if</mtext>
+<mspace width="thickmathspace"></mspace>
+<mi>n</mi>
+<mspace width="thickmathspace"></mspace>
+<mtext>is even</mtext>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<msup>
+<mi>b</mi>
+<mi>n</mi>
+</msup>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mi>b</mi>
+<mo>⋅<!-- ⋅ --></mo>
+<msup>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msup>
+</mtd>
+<mtd>
+<mtext>if</mtext>
+<mspace width="thickmathspace"></mspace>
+<mi>n</mi>
+<mspace width="thickmathspace"></mspace>
+<mtext>is odd</mtext>
+<mo>.</mo>
+</mtd>
+</mtr>
+</mtable>
+</math> Possiamo esprimere questo metodo come una procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">fast-expt b n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> n </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">even? n</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">square </span><span class="opn">(</span><span class="pln">fast-expt b </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> n </span><span class="lit">2</span><span class="clo">))))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> b </span><span class="opn">(</span><span class="pln">fast-expt b </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">))))))</span></pre></div>
+<p>dove il predicato per verificare se un intero è pari è definito in termini della procedura primitiva <code>remainder</code> mediante
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">even? n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> </span><span class="opn">(</span><span class="pln">remainder n </span><span class="lit">2</span><span class="clo">)</span><span class="pln"> </span><span class="lit">0</span><span class="clo">))</span></pre></div>
+<p>Il processo sviluppato da <code>fast-expt</code> cresce logaritmicamente con <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> sia nello spazio che nel numero di passaggi. Per comprenderlo, osserviamo che il calcolo di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>2</mn>
+<mi>n</mi>
+</mrow>
+</msup>
+</math> utilizzando <code>fast-expt</code> richiede solo una moltiplicazione in più rispetto al calcolo di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>b</mi>
+<mi>n</mi>
+</msup>
+</math>. La dimensione dell'esponente che possiamo calcolare raddoppia quindi (approssimativamente) con ogni nuova moltiplicazione che siamo in grado di eseguire. Quindi, il numero di moltiplicazioni necessarie per un esponente di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> cresce circa allo stesso ritmo del logaritmo di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> alla base 2. Il processo ha una crescita di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>log</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. <a class="footnote_link" href="#FOOT37" id="DOCF37"><sup>37</sup></a>
+</p>
+<p>La differenza tra la crescita di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>log</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> e quella di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> diventa evidente quando <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> diventa grande. Ad esempio, <code>fast-expt</code> per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> = 1000 richiede solo 14 moltiplicazioni.<a class="footnote_link" href="#FOOT38" id="DOCF38"><sup>38</sup></a> È anche possibile utilizzare l'idea dei quadrati successivi per progettare un algoritmo iterativo che calcola esponenziali con un numero di passi logaritmico (vedi <a href="#Exercise-1_002e16">Esercizio 1.16</a>), anche se, come spesso accade con gli algoritmi iterativi, questo non è scritto in modo così semplice come l'algoritmo ricorsivo.<a class="footnote_link" href="#FOOT39" id="DOCF39"><sup>39</sup></a>
+</p>
+<blockquote>
+<p><strong><a id="Exercise-1_002e16"></a>Esercizio 1.16:</strong> Progettare una procedura che sviluppi un processo iterativo di esponentiazione che utilizza quadrature successive e richiede un numero logaritmico di passi, come fa <code>fast-expt</code>. (Suggerimento: utilizzando l'osservazione che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<msup>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mn>2</mn>
+</mrow>
+</msup>
+<msup>
+<mo stretchy="false">)</mo>
+<mn>2</mn>
+</msup>
+</mrow>
+<mo>=</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<msup>
+<mi>b</mi>
+<mn>2</mn>
+</msup>
+<msup>
+<mo stretchy="false">)</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mn>2</mn>
+</mrow>
+</msup>
+</mrow>
+</math>, mantenere, insieme all'esponente <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> e alla base <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math>, una variabile di stato aggiuntiva <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math>, e definire la trasformazione dello stato in modo che il prodotto <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<msup>
+<mi>b</mi>
+<mi>n</mi>
+</msup>
+</mrow>
+</math> rimanga invariato da stato a stato. All'inizio del processo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> viene assunto pari a 1, e la risposta è data dal valore di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> alla fine del processo. In generale, la tecnica di definire una <em><a id="index-invariant-quantity"></a>quantità invariante</em> che rimane invariata da stato a stato è un modo potente per pensare alla progettazione di algoritmi iterativi.)
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e17"></a>Esercizio 1.17:</strong> Gli algoritmi di esponenziazione in questa sezione si basano sull'esecuzione dell'esponenziazione mediante moltiplicazione ripetuta. In modo analogo, è possibile eseguire la moltiplicazione di interi mediante addizione ripetuta. La seguente procedura di moltiplicazione (in cui si assume che il nostro linguaggio possa solo sommare, non moltiplicare) è analoga alla procedura <code>expt</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> b </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+      </span><span class="lit">0</span><span class="pln">
+      </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> a </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> b </span><span class="lit">1</span><span class="clo">)))))</span></pre></div>
+<p>Questo algoritmo richiede un numero di passi lineare in <code>b</code>. Ora supponiamo di includere, insieme all'addizione, le operazioni <code>double</code>, che raddoppia un intero, e <code>halve</code>, che divide un intero (pari) per 2. Utilizzando queste, progettate una procedura di moltiplicazione analoga a <code>fast-expt</code> che usa un numero di passi logaritmico.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e18"></a>Esercizio 1.18:</strong> Utilizzando i risultati di <a href="#Exercise-1_002e16">Esercizio 1.16</a> e <a href="#Exercise-1_002e17">Esercizio 1.17</a>, ideate una procedura che genera un processo iterativo per moltiplicare due interi in termini di somma, raddoppio e dimezzamento e utilizza un numero di passi logaritmico.<a class="footnote_link" href="#FOOT40" id="DOCF40"><sup>40</sup></a>
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e19"></a>Esercizio 1.19:</strong> Esiste un algoritmo intelligente per calcolare i numeri di Fibonacci in un numero di passi logaritmico. Ricorda la trasformazione delle variabili di stato <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math> nel processo <code>fib-iter</code> di <a href="#g_t1_002e2_002e2">1.2.2</a>: <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+<mo stretchy="false">←<!-- ← --></mo>
+<mi>a</mi>
+<mo>+</mo>
+<mi>b</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+<mo stretchy="false">←<!-- ← --></mo>
+<mi>a</mi>
+</math>. Chiamiamo questa trasformazione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>T</mi>
+</math>, e osserviamo che applicando <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>T</mi>
+</math> ripetutamente <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> volte, partendo da 1 e 0, si ottiene la coppia <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>+</mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. In altre parole, i numeri di Fibonacci vengono prodotti applicando <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>T</mi>
+<mi>n</mi>
+</msup>
+</math>, la <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>n</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>th</mtext>
+</mrow>
+</msup>
+</math> potenza della trasformazione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>T</mi>
+</math>, partendo dalla coppia (1, 0). Ora consideriamo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>T</mi>
+</math> come il caso speciale di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>p</mi>
+<mo>=</mo>
+<mn>0</mn>
+</mrow>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>q</mi>
+<mo>=</mo>
+<mn>1</mn>
+</mrow>
+</math> in una famiglia di trasformazioni <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>T</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>p</mi>
+<mi>q</mi>
+</mrow>
+</msub>
+</math>, dove <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>T</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>p</mi>
+<mi>q</mi>
+</mrow>
+</msub>
+</math> trasforma la coppia <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>a</mi>
+<mo>,</mo>
+<mi>b</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> secondo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+<mo stretchy="false">←<!-- ← --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>b</mi>
+<mi>q</mi>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mi>q</mi>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mi>p</mi>
+</mrow>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+<mo stretchy="false">←<!-- ← --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>b</mi>
+<mi>p</mi>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mi>q</mi>
+</mrow>
+</math>. Mostra che se applichiamo una tale trasformazione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>T</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>p</mi>
+<mi>q</mi>
+</mrow>
+</msub>
+</math> due volte, l'effetto è lo stesso di utilizzare una sola trasformazione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>T</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<msup>
+<mi>p</mi>
+<mo>′</mo>
+</msup>
+<msup>
+<mi>q</mi>
+<mo>′</mo>
+</msup>
+</mrow>
+</msub>
+</math> della stessa forma, e calcola <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>p</mi>
+<mo>′</mo>
+</msup>
+<mspace width="negativethinmathspace"></mspace>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>q</mi>
+<mo>′</mo>
+</msup>
+<mspace width="negativethinmathspace"></mspace>
+</math> in termini di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>p</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>q</mi>
+</math>. Questo ci dà un modo esplicito per elevare al quadrato queste trasformazioni, e quindi possiamo calcolare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>T</mi>
+<mi>n</mi>
+</msup>
+</math> usando quadrature successive, come nella procedura <code>fast-expt</code>. Mettiamo tutto insieme per completare la seguente procedura, che richiede un numero di passi logaritmico:<a class="footnote_link" href="#FOOT41" id="DOCF41"><sup>41</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">fib n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">fib-iter </span><span class="lit">1</span><span class="pln"> </span><span class="lit">0</span><span class="pln"> </span><span class="lit">0</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> n</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">fib-iter a b p q count</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> count </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> 
+         b</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">even? count</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">fib-iter a
+                   b
+                   ⟨</span><span class="pun">??</span><span class="pln">⟩  </span><span class="com">;compute </span><var><span class="com">p'</span></var><span class="pln">
+                   ⟨</span><span class="pun">??</span><span class="pln">⟩  </span><span class="com">;compute </span><var><span class="com">q'</span></var><span class="pln">
+                   </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> count </span><span class="lit">2</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">fib-iter </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> b q</span><span class="clo">)</span><span class="pln"> 
+                      </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> a q</span><span class="clo">)</span><span class="pln"> 
+                      </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> a p</span><span class="clo">))</span><span class="pln">
+                   </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> b p</span><span class="clo">)</span><span class="pln"> 
+                      </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> a q</span><span class="clo">))</span><span class="pln">
+                   p
+                   q
+                   </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> count </span><span class="lit">1</span><span class="clo">)))))</span></pre></div>
+</blockquote>
+<a id="g_t1_002e2_002e5"></a>
+<a id="Greatest-Common-Divisors"></a>
+<h4 class="subsection"><span class="secnum">1.2.5</span><span class="sectitle">Massimo comun divisore</span></h4>
+<p>Il più grande divisore comune (<abbr>GCD</abbr>) di due interi <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math> è definito come l'intero più grande che divide sia <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math> senza lasciare resto. Ad esempio, il <abbr>GCD</abbr> di 16 e 28 è 4. Nel <a href="Chapter-2.html#Chapter-2">Capitolo 2</a>, quando esploreremo come implementare l'aritmetica dei numeri razionali, dovremo essere in grado di calcolare i <abbr>GCD</abbr> per ridurre i numeri razionali ai minimi termini (per ridurre un numero razionale ai minimi termini, dobbiamo dividere sia il numeratore che il denominatore per il loro <abbr>GCD</abbr>. Ad esempio, 16/28 si riduce a 4/7). Un modo per trovare il <abbr>GCD</abbr> di due interi è fattorizzarli e cercare fattori comuni, ma esiste un algoritmo famoso che è molto più efficiente.
+</p>
+<p>L'idea dell'algoritmo è basata sull'osservazione che, se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>r</mi>
+</math> è il resto quando <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> è diviso per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math>, allora i divisori comuni di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math> sono esattamente gli stessi dei divisori comuni di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>r</mi>
+</math>. Pertanto, possiamo utilizzare l'equazione
+</p>
+<div class="example">
+<pre class="example">GCD(a,b) = GCD(b,r)
+</pre></div>
+<p>per ridurre successivamente il problema del calcolo di un <abbr>GCD</abbr> al problema del calcolo del <abbr>GCD</abbr> di coppie di interi sempre più piccole. Ad esempio,
+</p>
+<div class="example">
+<pre class="example">GCD(206,40) = GCD(40,6)
+            = GCD(6,4)
+            = GCD(4,2)
+            = GCD(2,0) = 2
+</pre></div>
+<p>si riduce <abbr>GCD</abbr>(206, 40) a <abbr>GCD</abbr>(2, 0), che è 2. È possibile dimostrare che partendo da due interi positivi e effettuando ripetute riduzioni si arriverà sempre, in un certo momento, a un paio in cui il secondo numero è 0. In tal caso, il <abbr>GCD</abbr> è l'altro numero del paio. Questo metodo per calcolare il <abbr>GCD</abbr> è noto come <em><a id="index-Euclid_0027s-Algorithm"></a>algoritmo di Euclide</em>.<a class="footnote_link" href="#FOOT42" id="DOCF42"><sup>42</sup></a>
+</p>
+<p>È facile esprimere l'algoritmo di Euclide come procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">gcd a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> b </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+      a
+      </span><span class="opn">(</span><span class="pln">gcd b </span><span class="opn">(</span><span class="pln">remainder a b</span><span class="clo">))))</span></pre></div>
+<p>Questo genera un processo iterativo, il cui numero di passaggi cresce come il logaritmo dei numeri coinvolti.
+</p>
+<p>Il fatto che il numero di passi richiesti dall'algoritmo di Euclide abbia una crescita logaritmica ha una relazione interessante con i numeri di Fibonacci:
+</p>
+<blockquote>
+<p><strong>Teorema di Lamé:</strong> Se l'algoritmo di Euclide richiede <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>k</mi>
+</math> passaggi per calcolare il <abbr>GCD</abbr> di un certo paio, allora il numero minore del paio deve essere maggiore o uguale al <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>k</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>th</mtext>
+</mrow>
+</msup>
+</math> numero di Fibonacci.<a class="footnote_link" href="#FOOT43" id="DOCF43"><sup>43</sup></a>
+</p></blockquote>
+<p>Possiamo utilizzare questo teorema per ottenere una stima dell'ordine di crescita per l'algoritmo di Euclide. Sia <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> il minore dei due input della procedura. Se il processo richiede <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>k</mi>
+</math> passi, allora dobbiamo avere <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+<mo>≥<!-- ≥ --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>k</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo>≈<!-- ≈ --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<msup>
+<mi>φ<!-- φ --></mi>
+<mi>k</mi>
+</msup>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<msqrt>
+<mn>5</mn>
+</msqrt>
+</mrow>
+</math>. Pertanto, il numero di passi <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>k</mi>
+</math> cresce come il logaritmo (in base <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>φ<!-- φ --></mi>
+</math>) di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. Di conseguenza, l'ordine di crescita è <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>log</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-1_002e20"></a>Esercizio 1.20:</strong> Il processo generato da una procedura dipende naturalmente dalle regole utilizzate dall'interprete. A titolo di esempio, consideriamo la procedura <code>gcd</code> iterativa fornita sopra. Supponiamo di interpretare questa procedura utilizzando la valutazione di ordine normale, come discusso in <a href="1_002e1.html#g_t1_002e1_002e5">1.1.5</a>. (La regola di valutazione di ordine normale per <code>if</code> è descritta in <a href="1_002e1.html#Exercise-1_002e5">Esercizio 1.5</a>.) Utilizzando il metodo della sostituzione (per l'ordine normale), illustra il processo generato nella valutazione di <code>(gcd 206 40)</code> e indica le operazioni <code>remainder</code> effettivamente eseguite. Quante operazioni <code>remainder</code> vengono effettivamente eseguite nella valutazione di ordine normale di <code>(gcd 206 40)</code>? In quella di ordine applicativo?
+</p></blockquote>
+<a id="g_t1_002e2_002e6"></a>
+<a id="Example_003a-Testing-for-Primality"></a>
+<h4 class="subsection"><span class="secnum">1.2.6</span><span class="sectitle">Esempio: Test di primalità</span></h4>
+<p>In questa sezione vengono descritti due metodi per verificare la primalità di un intero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>, uno con ordine di crescita <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<msqrt>
+<mi>n</mi>
+</msqrt>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> e un algoritmo "probabilistico" con ordine di crescita <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>log</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. Gli esercizi alla fine di questa sezione suggeriscono progetti di programmazione basati su questi algoritmi.
+</p>
+<a id="Searching-for-divisors"></a>
+<h5 class="subsubheading">Cercare i divisori</h5>
+<p>Fin dall'antichità, i matematici sono stati affascinati dai problemi relativi ai numeri primi, e molti hanno lavorato sul problema di determinare i metodi per verificare se i numeri sono primi. Un modo per verificare se un numero è primo è trovare i suoi divisori. Il seguente programma trova il più piccolo divisore intero (superiore a 1) di un dato numero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. Lo fa in modo diretto, testando <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> per la divisibilità per interi successivi partendo da 2.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">smallest-divisor n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">find-divisor n </span><span class="lit">2</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">find-divisor n test-divisor</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">&gt;</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square test-divisor</span><span class="clo">)</span><span class="pln"> n</span><span class="clo">)</span><span class="pln"> 
+         n</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">divides? test-divisor n</span><span class="clo">)</span><span class="pln"> 
+         test-divisor</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="pln">find-divisor 
+               n 
+               </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> test-divisor </span><span class="lit">1</span><span class="clo">)))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">divides? a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> </span><span class="opn">(</span><span class="pln">remainder b a</span><span class="clo">)</span><span class="pln"> </span><span class="lit">0</span><span class="clo">))</span></pre></div>
+<p>Possiamo testare se un numero è primo come segue: <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> è primo se e solo se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> è il suo più piccolo divisore.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">prime? n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> n </span><span class="opn">(</span><span class="pln">smallest-divisor n</span><span class="clo">)))</span></pre></div>
+<p>Il test finale per <code>find-divisor</code> si basa sul fatto che se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> non è primo, deve avere un divisore minore o uguale a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msqrt>
+<mi>n</mi>
+</msqrt>
+</math>. <a class="footnote_link" href="#FOOT44" id="DOCF44"><sup>44</sup></a> Ciò significa che l'algoritmo deve testare solo divisori compresi tra 1 e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msqrt>
+<mi>n</mi>
+</msqrt>
+</math>. Di conseguenza, il numero di passi necessari per identificare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> come primo ha ordine di crescita <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<msqrt>
+<mi>n</mi>
+</msqrt>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>.
+</p>
+<a id="The-Fermat-test"></a>
+<h5 class="subsubheading">Il test di Fermat</h5>
+<p>Il test di primalità <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>log</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> è basato su un risultato della teoria dei numeri noto come il piccolo teorema di Fermat.<a class="footnote_link" href="#FOOT45" id="DOCF45"><sup>45</sup></a>
+</p>
+<blockquote>
+<p><strong>Piccolo teorema di Fermat:</strong> Se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> è un numero primo e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> è un intero positivo minore di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>, allora <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> alla <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>n</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>th</mtext>
+</mrow>
+</msup>
+</math> potenza è congruo a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> modulo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>.
+</p></blockquote>
+<p>(Due numeri si dicono <em><a id="index-congruent-modulo"></a>congruenti modulo</em> <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> se hanno entrambi lo stesso resto quando divisi per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. Il resto di un numero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> quando diviso per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> è anche detto <em><a id="index-remainder-of"></a>resto di</em> <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> <em><a id="index-modulo"></a>modulo</em> <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>, o semplicemente come <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> <em><a id="index-modulo-1"></a>modulo</em> <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>.)
+</p>
+<p>Se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> non è primo, in generale, la maggior parte dei numeri <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mo>&lt;</mo>
+<mi>n</mi>
+</mrow>
+</math> non soddisferà la relazione sopra citata. Ciò porta al seguente algoritmo per verificare la primalità: dato un numero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>, scegliamo un numero casuale <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mo>&lt;</mo>
+<mi>n</mi>
+</mrow>
+</math> e calcoliamo il resto di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>a</mi>
+<mi>n</mi>
+</msup>
+</math> modulo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. Se il risultato non è uguale a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math>, allora <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> non è certamente primo. Se è uguale a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math>, allora è probabile che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> sia primo. Scegliamo ora un altro numero casuale <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> e lo testiamo con lo stesso metodo. Se anche questo soddisfa l'equazione, possiamo essere ancora più sicuri che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> sia primo. Provando sempre più valori di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math>, possiamo aumentare la nostra fiducia nel risultato. Questo algoritmo è noto come il test di Fermat.
+</p>
+<p>Per implementare il test di Fermat, abbiamo bisogno di una procedura che calcoli l'esponenziale di un numero modulo un altro numero:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">expmod base exp m</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> exp </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">even? exp</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">remainder 
+          </span><span class="opn">(</span><span class="pln">square </span><span class="opn">(</span><span class="pln">expmod base </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> exp </span><span class="lit">2</span><span class="clo">)</span><span class="pln"> m</span><span class="clo">))</span><span class="pln">
+          m</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">remainder 
+          </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> base </span><span class="opn">(</span><span class="pln">expmod base </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> exp </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> m</span><span class="clo">))</span><span class="pln">
+          m</span><span class="clo">))))</span></pre></div>
+<p>Questa procedura è molto simile a quella di <code>fast-expt</code> in <a href="#g_t1_002e2_002e4">1.2.4</a>. Utilizza i quadrati successivi, in modo che il numero di passi cresca logaritmicamente con l'esponente.<a class="footnote_link" href="#FOOT46" id="DOCF46"><sup>46</sup></a>
+</p>
+<p>Il test di Fermat viene eseguito scegliendo a caso un numero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> compreso tra 1 e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</math> incluso e verificando se il resto modulo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> della <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>n</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>th</mtext>
+</mrow>
+</msup>
+</math> potenza di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> è uguale a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math>. Il numero casuale <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> viene scelto utilizzando la procedura <code>random</code>, che supponiamo sia inclusa come primitiva in Scheme. <code>Random</code> restituisce un intero non negativo inferiore al suo input intero. Pertanto, per ottenere un numero casuale compreso tra 1 e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</math>, chiamiamo <code>random</code> con un input di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</math> e aggiungiamo 1 al risultato:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">fermat-test n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">try-it a</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> </span><span class="opn">(</span><span class="pln">expmod a n n</span><span class="clo">)</span><span class="pln"> a</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">try-it </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="opn">(</span><span class="pln">random </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">)))))</span></pre></div>
+<p>La seguente procedura esegue il test un certo numero di volte, come specificato da un parametro. Il suo valore è vero se il test ha successo ogni volta, altrimenti è falso.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">fast-prime? n times</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> times </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> true</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">fermat-test n</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">fast-prime? n </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> times </span><span class="lit">1</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> false</span><span class="clo">)))</span></pre></div>
+<a id="Probabilistic-methods"></a>
+<h5 class="subsubheading">Metodi probabilistici</h5>
+<p>Il test di Fermat si distingue per il suo carattere da molti algoritmi familiari, in cui si calcola una risposta che è garantita essere corretta. Qui, la risposta ottenuta è solo probabilmente corretta. Più precisamente, se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> fallisce il test di Fermat, possiamo essere certi che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> non è primo. Ma il fatto che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> superi il test, sebbene sia un'indicazione molto forte, non è ancora una garanzia che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> sia primo. Ci piacerebbe dire che per qualsiasi numero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>, se eseguiamo il test abbastanza volte e notiamo che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> lo supera sempre, allora la probabilità di errore nel nostro test di primalità può essere ridotta quanto vogliamo.
+</p>
+<p>Sfortunatamente, questa affermazione non è del tutto corretta. Esistono numeri che ingannano il test di Fermat: numeri <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> che non sono primi e tuttavia hanno la proprietà che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>a</mi>
+<mi>n</mi>
+</msup>
+</math> sia congruo a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> modulo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> per tutti gli interi <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mo>&lt;</mo>
+<mi>n</mi>
+</mrow>
+</math>. Tali numeri sono estremamente rari, quindi il test di Fermat è molto affidabile in pratica.<a class="footnote_link" href="#FOOT47" id="DOCF47"><sup>47</sup></a>
+</p>
+<p>Esistono varianti del test di Fermat che non possono essere ingannate. In questi test, come nel metodo di Fermat, si verifica la primalità di un intero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> scegliendo un intero casuale <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mo>&lt;</mo>
+<mi>n</mi>
+</mrow>
+</math> e controllando una condizione che dipende da <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math>. (Vedi <a href="#Exercise-1_002e28">Esercizio 1.28</a> per un esempio di tale test.) D'altra parte, a differenza del test di Fermat, si può dimostrare che, per qualsiasi <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>, la condizione non vale per la maggior parte degli interi <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mo>&lt;</mo>
+<mi>n</mi>
+</mrow>
+</math> a meno che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> non sia primo. Quindi, se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> supera il test per una qualche scelta casuale di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math>, le probabilità sono migliori di 1 su 2 che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> sia primo. Se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> supera il test per due scelte casuali di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math>, le probabilità sono migliori di 3 su 4 che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> sia primo. Eseguendo il test con valori di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> scelti casualmente in numero sempre maggiore, possiamo rendere la probabilità di errore piccola quanto vogliamo.
+</p>
+<p>L'esistenza di test per i quali si può dimostrare che la probabilità di errore diventa arbitrariamente piccola ha suscitato l'interesse per algoritmi di questo tipo, che sono diventati noti come <em><a id="index-probabilistic-algorithms"></a>algoritmi probabilistici</em>. In questo campo esiste una grande attività di ricerca, e gli algoritmi probabilistici sono stati applicati con successo in molti campi.<a class="footnote_link" href="#FOOT48" id="DOCF48"><sup>48</sup></a>
+</p>
+<blockquote>
+<p><strong><a id="Exercise-1_002e21"></a>Esercizio 1.21:</strong> Usa la procedura <code>smallest-divisor</code> per trovare il più piccolo divisore di ciascuno dei seguenti numeri: 199, 1999, 19999.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e22"></a>Esercizio 1.22:</strong> La maggior parte delle implementazioni di Lisp include una primitiva chiamata <code>runtime</code> che restituisce un intero che specifica il tempo di esecuzione del sistema (misurato, ad esempio, in microsecondi). La seguente procedura <code>timed-prime-test</code>, quando chiamata con un intero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>, stampa <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> e controlla se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> è primo. Se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> è primo, la procedura stampa tre asterischi seguiti dal tempo impiegato per eseguire il test.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">timed-prime-test n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">newline</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">display n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">start-prime-test n </span><span class="opn">(</span><span class="pln">runtime</span><span class="clo">)))</span></pre></div>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">start-prime-test n start-time</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">prime? n</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">report-prime </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">runtime</span><span class="clo">)</span><span class="pln"> 
+                       start-time</span><span class="clo">))))</span></pre></div>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">report-prime elapsed-time</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">display </span><span class="str">" *** "</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">display elapsed-time</span><span class="clo">))</span></pre></div>
+<p>Utilizzando questa procedura, scrivi una procedura <code>search-for-primes</code> che verifica la primalità di interi dispari consecutivi in un intervallo specificato. Usa la tua procedura per trovare i tre più piccoli numeri primi maggiori di 1000; maggiori di 10.000; maggiori di 100.000; maggiori di 1.000.000. Nota il tempo necessario per verificare ogni numero primo. Poiché l'algoritmo di verifica ha un ordine di crescita di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<msqrt>
+<mi>n</mi>
+</msqrt>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>, dovresti aspettarti che la verifica dei numeri primi intorno a 10.000 richieda circa <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msqrt>
+<mn>10</mn>
+</msqrt>
+</math> volte più tempo rispetto alla verifica dei numeri primi intorno a 1000. I tuoi dati di tempo confermano questo? In che modo i dati per 100.000 e 1.000.000 supportano la previsione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<msqrt>
+<mi>n</mi>
+</msqrt>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>? Il tuo risultato è compatibile con l'idea che i programmi sul tuo computer vengano eseguiti in un tempo proporzionale al numero di passi richiesti per il calcolo?
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e23"></a>Esercizio 1.23:</strong> La procedura <code>smallest-divisor</code> mostrata all'inizio di questa sezione effettua molte verifiche inutili: dopo aver verificato se il numero è divisibile per 2 non c'è motivo di verificare se è divisibile per numeri pari più grandi. Ciò suggerisce che i valori utilizzati per <code>test-divisor</code> non dovrebbero essere 2, 3, 4, 5, 6, …, ma piuttosto 2, 3, 5, 7, 9, …. Per implementare questa modifica, definisci una procedura <code>next</code> che restituisce 3 se il suo input è uguale a 2 e altrimenti restituisce il suo input più 2. Modifica la procedura <code>smallest-divisor</code> per utilizzare <code>(next test-divisor)</code> invece di <code>(+ test-divisor 1)</code>. Con <code>timed-prime-test</code> che incorpora questa versione modificata di <code>smallest-divisor</code>, esegui il test per ciascuno dei 12 primi trovati in <a href="#Exercise-1_002e22">Esercizio 1.22</a>. Poiché questa modifica dimezza il numero di passaggi di verifica, dovresti aspettarti che si esegua circa due volte più velocemente. Questa aspettativa è confermata? Se no, qual è il rapporto osservato tra le velocità dei due algoritmi, e come puoi spiegare il fatto che sia diverso da 2?
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e24"></a>Esercizio 1.24:</strong> Modifica la procedura <code>timed-prime-test</code> di <a href="#Exercise-1_002e22">Esercizio 1.22</a> per utilizzare <code>fast-prime?</code> (il metodo di Fermat), e prova ciascuno dei 12 primi che hai trovato in quell'esercizio. Poiché il test di Fermat ha una crescita <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>log</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>, come ti aspetteresti che il tempo necessario per testare i primi vicini a 1.000.000 si confrontasse con il tempo necessario per testare i primi vicini a 1000? I tuoi dati confermano questo? Puoi spiegare eventuali discrepanze che trovi?
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e25"></a>Esercizio 1.25:</strong> Alyssa P. Hacker lamenta che abbiamo fatto un sacco di lavoro in più scrivendo <code>expmod</code>. In fondo, dice, dato che già sappiamo come calcolare le esponenziali, avremmo potuto semplicemente scrivere
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">expmod base exp m</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">remainder </span><span class="opn">(</span><span class="pln">fast-expt base exp</span><span class="clo">)</span><span class="pln"> m</span><span class="clo">))</span></pre></div>
+<p>È corretta? Questa procedura servirebbe anche per il nostro testatore di numeri primi veloce? Spiegare.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e26"></a>Esercizio 1.26:</strong> Louis Reasoner ha grandi difficoltà a fare l'<a href="#Exercise-1_002e24">Esercizio 1.24</a>. Il suo <code>fast-prime?</code> test sembra funzionare più lentamente del suo <code>prime?</code> test. Louis chiama la sua amica Eva Lu Ator per chiedere aiuto. Quando esaminano il codice di Louis, scoprono che ha riscritto la procedura <code>expmod</code> per utilizzare una moltiplicazione esplicita, anziché chiamare <code>square</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">expmod base exp m</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> exp </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">even? exp</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">remainder 
+          </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">expmod base </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> exp </span><span class="lit">2</span><span class="clo">)</span><span class="pln"> m</span><span class="clo">)</span><span class="pln">
+             </span><span class="opn">(</span><span class="pln">expmod base </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> exp </span><span class="lit">2</span><span class="clo">)</span><span class="pln"> m</span><span class="clo">))</span><span class="pln">
+          m</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">remainder 
+          </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> base 
+             </span><span class="opn">(</span><span class="pln">expmod base </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> exp </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> m</span><span class="clo">))</span><span class="pln">
+          m</span><span class="clo">))))</span></pre></div>
+<p>“Non vedo quale differenza possa fare”, dice Louis. “Lo faccio.”<!-- /@w --> dice Eva. “Scrivendo la procedura in questo modo, hai trasformato il processo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>log</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> in un processo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>”. Spiega.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e27"></a>Esercizio 1.27:</strong> Dimostrare che i numeri di Carmichael elencati nella <a href="#Footnote-47">nota 47</a> ingannano effettivamente il test di Fermat. Cioè, scrivere una procedura che prende un intero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> e verifica se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>a</mi>
+<mi>n</mi>
+</msup>
+</math> è congruente a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> modulo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> per ogni <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mo>&lt;</mo>
+<mi>n</mi>
+</mrow>
+</math>, e provare la procedura sui numeri di Carmichael dati.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e28"></a>Esercizio 1.28:</strong> Una variante del test di Fermat che non può essere ingannata si chiama <em><a id="index-Miller_002dRabin-test"></a>Miller-Rabin test</em> (<a href="References.html#Miller-1976">Miller 1976</a>; <a href="References.html#Rabin-1980">Rabin 1980</a>). Questo parte da una forma alternativa del piccolo teorema di Fermat, che afferma che se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> è un numero primo e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> è un intero positivo inferiore a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>, allora <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> al <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>-esimo grado è congruo a 1 modulo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. Per verificare la primalità di un numero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> con il test di Miller-Rabin, scegliamo un numero casuale <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mo>&lt;</mo>
+<mi>n</mi>
+</mrow>
+</math> e alziamo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>a</mi>
+</math> al <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>-esimo grado modulo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> utilizzando la procedura <code>expmod</code>. Tuttavia, ogni volta che eseguiamo la fase di quadratura in <code>expmod</code>, controlliamo se abbiamo scoperto una “radice quadrata non banale di 1 modulo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>”, ossia un numero non uguale a 1 o <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</math> la cui quadratura è uguale a 1 modulo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. È possibile dimostrare che, se esiste una radice quadrata non banale di 1, allora <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> non è primo. È anche possibile dimostrare che, se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> è un numero dispari che non è primo, allora, per almeno la metà dei numeri <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>a</mi>
+<mo>&lt;</mo>
+<mi>n</mi>
+</mrow>
+</math>, calcolare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>a</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msup>
+</math> in questo modo rivelerebbe una radice quadrata non banale di 1 modulo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. (È per questo che il test di Miller-Rabin non può essere ingannato.) Modifica la procedura <code>expmod</code> per segnalare se scopre una radice quadrata non banale di 1, e utilizza questa per implementare il test di Miller-Rabin con una procedura analoga a <code>fermat-test</code>. Controlla la tua procedura testando diversi numeri primi e non primi noti. Indizio: Un modo conveniente per far segnalare <code>expmod</code> è farla restituire 0.
+</p></blockquote>
+<div class="footnote">
+<h4 class="footnotes-heading">Note a piè di pagina</h4>
+<div id="FOOT29"><p><a class="footnote_backlink" href="#DOCF29"><sup>29</sup></a> In un programma reale probabilmente useremmo la struttura a blocchi introdotta nella sezione precedente per nascondere la definizione di <code>fact-iter</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">factorial n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">iter product counter</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;</span><span class="pln"> counter n</span><span class="clo">)</span><span class="pln">
+        product
+        </span><span class="opn">(</span><span class="pln">iter </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> counter product</span><span class="clo">)</span><span class="pln">
+              </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> counter </span><span class="lit">1</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">iter </span><span class="lit">1</span><span class="pln"> </span><span class="lit">1</span><span class="clo">))</span></pre></div>
+<p>Abbiamo evitato di fare questo qui per ridurre al minimo il numero di cose su cui pensare contemporaneamente.</p>
+</div>
+<div id="FOOT30"><p><a class="footnote_backlink" href="#DOCF30"><sup>30</sup></a> Quando discuteremo l'implementazione delle procedure su macchine a registri nel <a href="Chapter-5.html#Chapter-5">Capitolo 5</a>, vedremo che qualsiasi processo iterativo può essere realizzato “in hardware” come una macchina che ha un insieme fisso di registri e nessuna memoria ausiliaria. Al contrario, realizzare un processo ricorsivo richiede una macchina che utilizza una struttura di dati ausiliaria nota come <em><a id="index-stack"></a>stack</em>.</p>
+</div>
+<div id="FOOT31"><p><a class="footnote_backlink" href="#DOCF31"><sup>31</sup></a> Tail recursion è da tempo noto come un trucco di ottimizzazione del compilatore. Una base semantica coerente per tail recursion è stata fornita da Carl <a href="References.html#Hewitt-_00281977_0029">Hewitt (1977)</a>, che l'ha spiegata in termini del modello di calcolo “message-passing” che discuteremo nel <a href="Chapter-3.html#Chapter-3">Capitolo 3</a>. Ispirato da questo, Gerald Jay Sussman e Guy Lewis Steele Jr. (vedi <a href="References.html#Steele-and-Sussman-1975">Steele and Sussman 1975</a>) hanno costruito un interprete tail-recursive per Scheme. Steele ha successivamente mostrato come tail recursion sia una conseguenza del modo naturale di compilare chiamate di procedura (<a href="References.html#Steele-1977">Steele 1977</a>). Lo standard <abbr>IEEE</abbr> per Scheme richiede che le implementazioni Scheme siano tail-recursive.</p>
+</div>
+<div id="FOOT32"><p><a class="footnote_backlink" href="#DOCF32"><sup>32</sup></a> Un esempio di questo è stato suggerito in <a href="1_002e1.html#g_t1_002e1_002e3">1.1.3</a>. L'interprete stesso valuta le espressioni utilizzando un processo ricorsivo ad albero.</p>
+</div>
+<div id="FOOT33"><p><a class="footnote_backlink" href="#DOCF33"><sup>33</sup></a> Ad esempio, analizzate in dettaglio come la regola di riduzione si applica al problema di fare il resto per 10 centesimi utilizzando monete da un centesimo e da cinque centesimi.</p>
+</div>
+<div id="FOOT34"><p><a class="footnote_backlink" href="#DOCF34"><sup>34</sup></a> Una strategia per affrontare i calcoli ridondanti consiste nell'organizzare le cose in modo da costruire automaticamente una tabella di valori man mano che vengono calcolati. Ogni volta che viene richiesto di applicare la procedura a un argomento, si controlla se il valore è già presente nella tabella, in tal caso si evita di eseguire il calcolo ridondante. Questa strategia, nota come <em><a id="index-tabulation"></a>tabulazione</em> o <em><a id="index-memoization"></a>memoization</em>, può essere implementata in modo semplice. La tabulazione può talvolta essere usata per trasformare processi che richiedono un numero esponenziale di passi (come <code>count-change</code>) in processi i cui requisiti di spazio e tempo crescono linearmente con l'input. Vedi <a href="3_002e3.html#Exercise-3_002e27">Esercizio 3.27</a>.</p>
+</div>
+<div id="FOOT35"><p><a class="footnote_backlink" href="#DOCF35"><sup>35</sup></a> Gli elementi del triangolo di Pascal sono chiamati <em><a id="index-binomial-coefficients"></a>coefficienti binomiali</em>, perché la <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msup>
+<mi>n</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>th</mtext>
+</mrow>
+</msup>
+</mrow>
+</math> riga è composta dai coefficienti dei termini nell'espansione di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo>+</mo>
+<mi>y</mi>
+<msup>
+<mo stretchy="false">)</mo>
+<mi>n</mi>
+</msup>
+</mrow>
+</math>. Questo modello per calcolare i coefficienti è apparso nel 1653 nel lavoro fondamentale di Blaise Pascal sulla teoria della probabilità, <cite>Traité du
+triangle arithmétique</cite>. Secondo <a href="References.html#Knuth-_00281973_0029">Knuth (1973)</a>, lo stesso modello compare nel <cite>Szu-yuen Yü-chien</cite> (“Il prezioso specchio dei quattro elementi”), pubblicato dal matematico cinese Chu Shih-chieh nel 1303, nelle opere del poeta e matematico persiano del XII secolo Omar Khayyam e nelle opere del matematico indù del XII secolo Bháscara Áchárya.</p>
+</div>
+<div id="FOOT36"><p><a class="footnote_backlink" href="#DOCF36"><sup>36</sup></a> Queste affermazioni mascherano una notevole semplificazione. Ad esempio, se contiamo i passi di un processo come “operazioni della macchina”, stiamo facendo l’ipotesi che il numero di operazioni della macchina necessarie per eseguire, ad esempio, una moltiplicazione sia indipendente dalla dimensione dei numeri da moltiplicare, cosa che non è vera se i numeri sono sufficientemente grandi. Osservazioni simili valgono per le stime dello spazio. Come la progettazione e la descrizione di un processo, l’analisi di un processo può essere effettuata a diversi livelli di astrazione.</p>
+</div>
+<div id="FOOT37"><p><a class="footnote_backlink" href="#DOCF37"><sup>37</sup></a> Più precisamente, il numero di moltiplicazioni richieste è uguale a 1 meno del logaritmo in base 2 di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> più il numero di uni nella rappresentazione binaria di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. Questo totale è sempre inferiore al doppio del logaritmo in base 2 di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>. Le costanti arbitrarie <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>k</mi>
+<mn>1</mn>
+</msub>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>k</mi>
+<mn>2</mn>
+</msub>
+</math> nella definizione della notazione di ordine implicano che, per un processo logaritmico, la base a cui si prendono i logaritmi non ha importanza, quindi tutti questi processi vengono descritti come <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi mathvariant="normal">Θ<!-- Θ --></mi>
+<mo stretchy="false">(</mo>
+<mi>log</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>n</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>.</p>
+</div>
+<div id="FOOT38"><p><a class="footnote_backlink" href="#DOCF38"><sup>38</sup></a> Potresti chiederti perché qualcuno si preoccupi di elevare i numeri alla potenza 1000. Vedi <a href="#g_t1_002e2_002e6">1.2.6</a>.</p>
+</div>
+<div id="FOOT39"><p><a class="footnote_backlink" href="#DOCF39"><sup>39</sup></a> Questo algoritmo iterativo è antico. Appare nel <cite>Chandah-sutra</cite> di Áchárya Pingala, scritto prima del 200 <abbr>a.C.</abbr> Per una discussione e un'analisi completa di questo e di altri metodi di esponentiazione, vedere <a href="References.html#Knuth-1981">Knuth 1981</a>, sezione 4.6.3.</p>
+</div>
+<div id="FOOT40"><p><a class="footnote_backlink" href="#DOCF40"><sup>40</sup></a> Questo algoritmo, che viene a volte chiamato “metodo russo dei contadini” per la moltiplicazione, è antico. Esempi del suo utilizzo si trovano nel papiro di Rhind, uno dei due documenti matematici più antichi esistenti, scritto intorno al 1700 <abbr>a.C.</abbr> (e copiato da un documento ancora più antico) da uno scriba egiziano chiamato A’h-mose.</p>
+</div>
+<div id="FOOT41"><p><a class="footnote_backlink" href="#DOCF41"><sup>41</sup></a> Questo esercizio ci è stato suggerito da Joe Stoy, basandosi su un esempio di <a href="References.html#Kaldewaij-1990">Kaldewaij 1990</a>.</p>
+</div>
+<div id="FOOT42"><p><a class="footnote_backlink" href="#DOCF42"><sup>42</sup></a> L'algoritmo di Euclide è chiamato così perché compare negli <cite>Elements</cite> di Euclide (Libro 7, circa 300 <abbr>a.C.</abbr>). Secondo <a href="References.html#Knuth-_00281973_0029">Knuth (1973)</a>, può essere considerato l'algoritmo non banale più antico conosciuto. Il metodo egiziano antico per la moltiplicazione (<a href="#Exercise-1_002e18">Esercizio 1.18</a>) è sicuramente più antico, ma, come spiega Knuth, l'algoritmo di Euclide è il più antico conosciuto che sia stato presentato come un algoritmo generale, e non come un insieme di esempi illustrativi.</p>
+</div>
+<div id="FOOT43"><p><a class="footnote_backlink" href="#DOCF43"><sup>43</sup></a> Questo teorema fu dimostrato nel 1845 da Gabriel Lamé, un matematico e ingegnere francese noto principalmente per i suoi contributi alla fisica matematica. Per dimostrare il teorema, consideriamo coppie <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<msub>
+<mi>a</mi>
+<mi>k</mi>
+</msub>
+<mo>,</mo>
+<msub>
+<mi>b</mi>
+<mi>k</mi>
+</msub>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>, dove <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msub>
+<mi>a</mi>
+<mi>k</mi>
+</msub>
+<mo>≥<!-- ≥ --></mo>
+<msub>
+<mi>b</mi>
+<mi>k</mi>
+</msub>
+</mrow>
+</math>, per cui l'algoritmo di Euclide termina in <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>k</mi>
+</math> passi. La dimostrazione si basa sull'affermazione che, se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<msub>
+<mi>a</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>+</mo>
+<mn>1</mn>
+</mrow>
+</msub>
+<mo>,</mo>
+<msub>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>+</mo>
+<mn>1</mn>
+</mrow>
+</msub>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo stretchy="false">→<!-- → --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<msub>
+<mi>a</mi>
+<mi>k</mi>
+</msub>
+<mo>,</mo>
+<msub>
+<mi>b</mi>
+<mi>k</mi>
+</msub>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo stretchy="false">→<!-- → --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<msub>
+<mi>a</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msub>
+<mo>,</mo>
+<msub>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msub>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> sono tre coppie successive nel processo di riduzione, allora dobbiamo avere <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>+</mo>
+<mn>1</mn>
+</mrow>
+</msub>
+<mo>≥<!-- ≥ --></mo>
+<msub>
+<mi>b</mi>
+<mi>k</mi>
+</msub>
+<mo>+</mo>
+<msub>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msub>
+</math>. Per verificare l'affermazione, consideriamo che un passo di riduzione è definito applicando la trasformazione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msub>
+<mi>a</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msub>
+<mo>=</mo>
+<msub>
+<mi>b</mi>
+<mi>k</mi>
+</msub>
+</mrow>
+</math>, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msub>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msub>
+<mo>=</mo>
+</mrow>
+</math> resto di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>a</mi>
+<mi>k</mi>
+</msub>
+</math> diviso <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>b</mi>
+<mi>k</mi>
+</msub>
+</math>. La seconda equazione significa che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>a</mi>
+<mi>k</mi>
+</msub>
+<mo>=</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>q</mi>
+<msub>
+<mi>b</mi>
+<mi>k</mi>
+</msub>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<msub>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msub>
+</mrow>
+</math> per qualche intero positivo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>q</mi>
+</math>. E poiché <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>q</mi>
+</math> deve essere almeno 1 abbiamo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>a</mi>
+<mi>k</mi>
+</msub>
+<mo>=</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>q</mi>
+<msub>
+<mi>b</mi>
+<mi>k</mi>
+</msub>
+</mrow>
+<mo>+</mo>
+<msub>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msub>
+<mo>≥<!-- ≥ --></mo>
+<msub>
+<mi>b</mi>
+<mi>k</mi>
+</msub>
+<mo>+</mo>
+<msub>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msub>
+</math>. Ma nel passo di riduzione precedente abbiamo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>+</mo>
+<mn>1</mn>
+</mrow>
+</msub>
+<mo>=</mo>
+<msub>
+<mi>a</mi>
+<mi>k</mi>
+</msub>
+</math>. Pertanto, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>+</mo>
+<mn>1</mn>
+</mrow>
+</msub>
+<mo>=</mo>
+<msub>
+<mi>a</mi>
+<mi>k</mi>
+</msub>
+<mo>≥<!-- ≥ --></mo>
+<msub>
+<mi>b</mi>
+<mi>k</mi>
+</msub>
+<mo>+</mo>
+<msub>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msub>
+</math>. Ciò verifica l'affermazione. Ora possiamo dimostrare il teorema per induzione su <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>k</mi>
+</math>, il numero di passi che l'algoritmo richiede per terminare. Il risultato è vero per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>=</mo>
+<mn>1</mn>
+</mrow>
+</math>, poiché questo richiede solo che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>b</mi>
+</math> sia almeno uguale a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+<mo>=</mo>
+<mn>1</mn>
+</mrow>
+</math>. Ora, supponiamo che il risultato sia vero per tutti gli interi minori o uguali a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>k</mi>
+</math> e stabiliamo il risultato per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>+</mo>
+<mn>1</mn>
+</mrow>
+</math>. Siano <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<msub>
+<mi>a</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>+</mo>
+<mn>1</mn>
+</mrow>
+</msub>
+<mo>,</mo>
+<msub>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>+</mo>
+<mn>1</mn>
+</mrow>
+</msub>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo stretchy="false">→<!-- → --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<msub>
+<mi>a</mi>
+<mi>k</mi>
+</msub>
+<mo>,</mo>
+<msub>
+<mi>b</mi>
+<mi>k</mi>
+</msub>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo stretchy="false">→<!-- → --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<msub>
+<mi>a</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msub>
+<mo>,</mo>
+<msub>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msub>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> coppie successive nel processo di riduzione. Per le nostre ipotesi di induzione, abbiamo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msub>
+<mo>≥<!-- ≥ --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>k</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>b</mi>
+<mi>k</mi>
+</msub>
+<mo>≥<!-- ≥ --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>k</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. Pertanto, applicando l'affermazione che abbiamo appena dimostrato insieme alla definizione dei numeri di Fibonacci otteniamo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>+</mo>
+<mn>1</mn>
+</mrow>
+</msub>
+<mo>≥<!-- ≥ --></mo>
+<msub>
+<mi>b</mi>
+<mi>k</mi>
+</msub>
+<mo>+</mo>
+<msub>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>k</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</msub>
+<mo>≥<!-- ≥ --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>k</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>k</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo>=</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>Fib</mtext>
+<mo stretchy="false">(</mo>
+<mi>k</mi>
+<mo>+</mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>, che completa la dimostrazione del Teorema di Lamé.</p>
+</div>
+<div id="FOOT44"><p><a class="footnote_backlink" href="#DOCF44"><sup>44</sup></a> Se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>d</mi>
+</math> è divisore di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math>, allora lo è anche <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<mi>d</mi>
+</mrow>
+</math>. Ma <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>d</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<mi>d</mi>
+</mrow>
+</math> non possono entrambi essere superiori a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msqrt>
+<mi>n</mi>
+</msqrt>
+</math>.</p>
+</div>
+<div id="FOOT45"><p><a class="footnote_backlink" href="#DOCF45"><sup>45</sup></a> Pierre de Fermat (1601-1665) è considerato il fondatore della moderna teoria dei numeri. Ha ottenuto molti risultati importanti in questo campo, ma solitamente annunciava solo i risultati, senza fornire le prove. Il piccolo teorema di Fermat è stato esposto in una lettera che scrisse nel 1640. La prima prova pubblicata è stata data da Euler nel 1736 (e una prova identica precedente è stata scoperta nei manoscritti inediti di Leibniz). Il risultato più famoso di Fermat—conosciuto come il suo Ultimo Teorema—è stato annotato nel 1637 nella sua copia del libro <cite>Arithmetic</cite> (del matematico greco del terzo secolo Diofanto) con la seguente nota: "Ho scoperto una prova veramente straordinaria, ma questo margine è troppo piccolo per contenerla." La ricerca di una prova dell'Ultimo Teorema di Fermat è diventata uno dei più famosi problemi della teoria dei numeri. Una soluzione completa è stata finalmente data nel 1995 da Andrew Wiles dell'Università di Princeton.</p>
+</div>
+<div id="FOOT46"><p><a class="footnote_backlink" href="#DOCF46"><sup>46</sup></a> I passaggi di riduzione nei casi in cui l'esponente <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>e</mi>
+</math> è maggiore di 1 si basano sul fatto che, per qualsiasi intero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math>, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>m</mi>
+</math>, possiamo trovare il resto di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> volte <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> modulo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>m</mi>
+</math> calcolando separatamente i resti di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> modulo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>m</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> modulo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>m</mi>
+</math>, moltiplicandoli e poi prendendo il resto del risultato modulo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>m</mi>
+</math>. Ad esempio, nel caso in cui <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>e</mi>
+</math> sia pari, calcoliamo il resto di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>b</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>e</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mn>2</mn>
+</mrow>
+</msup>
+</math> modulo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>m</mi>
+</math>, lo eleviamo al quadrato e prendiamo il resto modulo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>m</mi>
+</math>. Questa tecnica è utile perché significa che possiamo eseguire il nostro calcolo senza dover mai affrontare numeri molto più grandi di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>m</mi>
+</math>. (Vedi <a href="#Exercise-1_002e25">Esercizio 1.25</a>.)</p>
+</div>
+<div id="FOOT47"><p><a class="footnote_backlink" href="#DOCF47"><sup>47</sup></a> <a id="Footnote-47"></a>I numeri che ingannano il test di Fermat vengono chiamati <em><a id="index-Carmichael-numbers"></a>numeri di Carmichael</em>, e non si sa molto di loro, oltre che sono estremamente rari. Ci sono 255 numeri di Carmichael inferiori a 100.000.000. I più piccoli sono 561, 1105, 1729, 2465, 2821 e 6601. Nel testare la primalità di numeri molto grandi scelti a caso, la possibilità di imbattersi in un valore che inganna il test di Fermat è inferiore alla possibilità che la radiazione cosmica causi un errore al computer nell'eseguire un algoritmo "corretto". Considerare un algoritmo inadeguato per la prima ragione ma non per la seconda illustra la differenza tra matematica e ingegneria.</p>
+</div>
+<div id="FOOT48"><p><a class="footnote_backlink" href="#DOCF48"><sup>48</sup></a> Una delle applicazioni più sorprendenti del test probabilistico di primalità è nel campo della crittografia. Anche se ora è computazionalmente impossibile fattorizzare un numero arbitrario di 200 cifre, la primalità di un tale numero può essere verificata in pochi secondi con il test di Fermat. Questo fatto costituisce la base di una tecnica per la costruzione di “codici indecifrabili” suggerita da <a href="References.html#Rivest-et-al_002e-_00281977_0029">Rivest et al. (1977)</a>. L'algoritmo <em><a id="index-RSA-algorithm"></a>RSA</em> derivato da questa tecnica è diventato una tecnica ampiamente utilizzata per aumentare la sicurezza delle comunicazioni elettroniche. A causa di questo e di sviluppi correlati, lo studio dei numeri primi, una volta considerato l'epitome di un argomento della matematica “pura” da studiare solo per il suo valore intrinseco, si rivela ora avere importanti applicazioni pratiche nella crittografia, nel trasferimento di fondi elettronici e nella ricerca di informazioni.</p>
+</div>
+</div>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="1_002e3.html#g_t1_002e3" rel="next">1.3</a>, Precedente: <a accesskey="p" href="1_002e1.html#g_t1_002e1" rel="prev">1.1</a>, Superiore: <a accesskey="u" href="#g_t1_002e2" rel="prev">1.2</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+</section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
+<footer class="sicp-ita-attribution" style="margin-top:2.5em;padding:1em 0;border-top:1px solid #ccc;font-size:0.85em;color:#444;text-align:center;"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>
+</html>

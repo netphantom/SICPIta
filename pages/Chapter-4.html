@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it" xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<!-- Created by GNU Texinfo 5.1, http://www.gnu.org/software/texinfo/ -->
+<head>
+<title>Structure and Interpretation of Computer Programs, 2e: Capitolo 4</title>
+<meta content="Structure and Interpretation of Computer Programs, 2e: Chapter 4" name="description"/>
+<meta content="Structure and Interpretation of Computer Programs, 2e: Chapter 4" name="keywords"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="texi2any" name="Generator"/>
+<meta charset="utf-8"/>
+<link href="index.html#Top" rel="start" title="In alto"/>
+<link href="Term-Index.html#Term-Index" rel="index" title="Indice dei termini"/>
+<link href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti"/>
+<link href="index.html#Top" rel="prev" title="In alto"/>
+<link href="4_002e1.html#g_t4_002e1" rel="next" title="4.1"/>
+<link href="3_002e5.html#g_t3_002e5_002e5" rel="prev" title="3.5.5"/>
+<link href="../assets/style.css" rel="stylesheet" type="text/css"/>
+<link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
+<script src="../assets/jquery.min.js" type="text/javascript"></script>
+<script src="../assets/footnotes.js" type="text/javascript"></script>
+<script src="../assets/browsertest.js" type="text/javascript"></script>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<body>
+<section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="Chapter-4"></a>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="4_002e1.html#g_t4_002e1" rel="next">4.1</a>, Precedente: <a accesskey="p" href="3_002e5.html#g_t3_002e5" rel="prev">3.5</a>, In alto: <a accesskey="u" href="index.html#Top" rel="prev">Top</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+<a id="Metalinguistic-Abstraction"></a>
+<h2 class="chapter"><span class="chapnum">4</span><span class="chaptitle">Astrazione metalinguistica</span></h2>
+<blockquote>
+<p>… È nelle parole che si cela la magia – Abracadabra, Open Sesame e così via – ma le parole magiche in una storia non sono magiche nella successiva. La vera magia consiste nel capire quali parole funzionano, quando e per cosa; il trucco consiste nell'imparare il trucco.
+</p>
+<p>… E queste parole sono composte dalle lettere del nostro alfabeto: un paio di dozzine di segni che possiamo disegnare con la penna. Ecco la chiave! E il tesoro, anche, se solo riusciamo a metterci le mani sopra! È come se – come se la chiave del tesoro <em>fosse</em> il tesoro!
+</p>
+<p>—John Barth, <cite>Chimera</cite>
+</p></blockquote>
+<p>Nel nostro studio del design dei programmi, abbiamo visto che i programmatori esperti controllano la complessità dei loro progetti con le stesse tecniche generali utilizzate dai progettisti di tutti i sistemi complessi. Combinano elementi primitivi per formare oggetti composti, astrarre gli oggetti composti per formare blocchi di costruzione di livello superiore e preservano la modularità adottando viste a larga scala appropriate della struttura del sistema. Nell'illustrare queste tecniche, abbiamo utilizzato Lisp come linguaggio per descrivere i processi e per costruire oggetti di dati computazionali e processi per modellare fenomeni complessi nel mondo reale. Tuttavia, mentre affrontiamo problemi sempre più complessi, scopriremo che Lisp, o qualsiasi linguaggio di programmazione fisso, non è sufficiente per le nostre esigenze. Dobbiamo continuamente ricorrere a nuovi linguaggi per esprimere le nostre idee in modo più efficace. L'istituzione di nuovi linguaggi è una strategia potente per il controllo della complessità nel design ingegneristico; spesso possiamo migliorare la nostra capacità di affrontare un problema complesso adottando un nuovo linguaggio che ci consente di descrivere (e quindi di pensare) il problema in modo diverso, utilizzando primitivi, mezzi di combinazione e mezzi di astrazione particolarmente adatti al problema in questione.<a class="footnote_link" href="#FOOT205" id="DOCF205"><sup>205</sup></a>
+</p>
+<p>La programmazione è dotata di una moltitudine di linguaggi. Ci sono linguaggi fisici, come i linguaggi macchina per computer particolari. Questi linguaggi si occupano della rappresentazione dei dati e del controllo in termini di singoli bit di memoria e di istruzioni macchina primitive. Il programmatore in linguaggio macchina si occupa di utilizzare l'hardware fornito per costruire sistemi e utilità per l'implementazione efficiente di calcoli limitati nelle risorse. I linguaggi di alto livello, eretti su un substrato in linguaggio macchina, nascondono le preoccupazioni relative alla rappresentazione dei dati come raccolte di bit e alla rappresentazione dei programmi come sequenze di istruzioni primitive. Questi linguaggi dispongono di mezzi di combinazione e di astrazione, come la definizione di procedure, che sono appropriati per l'organizzazione su larga scala dei sistemi.
+</p>
+<a id="index-Metalinguistic-abstraction"></a>
+<p><em>Astrazione metalinguistica</em>—l'istituzione di nuovi linguaggi—gioca un ruolo importante in tutte le branche del design ingegneristico. È particolarmente importante per la programmazione informatica, perché nella programmazione non solo possiamo formulare nuovi linguaggi, ma possiamo anche implementare questi linguaggi costruendo valutatori. Un <em><a id="index-evaluator"></a>evaluator</em> (o <em><a id="index-interpreter-1"></a>interpreter</em>) per un linguaggio di programmazione è una procedura che, quando applicata a un'espressione del linguaggio, esegue le azioni necessarie per valutare quell'espressione.
+</p>
+<p>Non è un'esagerazione considerare questa come l'idea più fondamentale nella programmazione:
+</p>
+<blockquote>
+<p>Il valutatore, che determina il significato delle espressioni in un linguaggio di programmazione, è semplicemente un altro programma.
+</p></blockquote>
+<p>Apprezzare questo punto significa cambiare la nostra immagine di noi stessi come programmatori. Ci rendiamo conto di essere progettatori di linguaggi, piuttosto che solo utenti di linguaggi progettati da altri.
+</p>
+<p>In realtà, possiamo considerare quasi qualsiasi programma come valutatore per un certo linguaggio. Ad esempio, il sistema di manipolazione di polinomi di <a href="2_002e5.html#g_t2_002e5_002e3">2.5.3</a> incorpora le regole dell'aritmetica polinomiale e le implementa in termini di operazioni su dati strutturati in liste. Se aggiungiamo a questo sistema procedure per leggere e stampare espressioni polinomiali, abbiamo il nucleo di un linguaggio a uso specifico per affrontare problemi di matematica simbolica. Il simulatore di logica digitale di <a href="3_002e3.html#g_t3_002e3_002e4">3.3.4</a> e il propagatore di vincoli di <a href="3_002e3.html#g_t3_002e3_002e5">3.3.5</a> sono linguaggi legittimi di per sé, ognuno con le proprie primitive, i propri mezzi di combinazione e i propri mezzi di astrazione. Visti da questa prospettiva, la tecnologia per affrontare sistemi informatici a grande scala si fonde con la tecnologia per costruire nuovi linguaggi informatici, e la stessa informatica diventa nulla di più (e nulla di meno) che la disciplina della costruzione di linguaggi descrittivi appropriati.
+</p>
+<p>Ora intraprendiamo un'esplorazione della tecnologia con cui i linguaggi vengono definiti in termini di altri linguaggi. In questo capitolo useremo Lisp come base, implementando valutatori come procedure Lisp. Lisp è particolarmente adatto a questo compito, grazie alla sua capacità di rappresentare e manipolare espressioni simboliche. Compiamo il primo passo per comprendere come i linguaggi vengono implementati costruendo un valutatore per Lisp stesso. Il linguaggio implementato dal nostro valutatore sarà un sottoinsieme del dialetto Scheme di Lisp che usiamo in questo libro. Sebbene il valutatore descritto in questo capitolo sia scritto per un particolare dialetto di Lisp, contiene la struttura essenziale di un valutatore per qualsiasi linguaggio orientato alle espressioni progettato per scrivere programmi per una macchina sequenziale. (In effetti, la maggior parte dei processori di linguaggio contiene, al proprio interno, un piccolo valutatore “Lisp”.) Il valutatore è stato semplificato per scopi di illustrazione e discussione, e sono state omesse alcune caratteristiche che sarebbero importanti includere in un sistema Lisp di qualità di produzione. Nondimeno, questo semplice valutatore è adeguato per eseguire la maggior parte dei programmi di questo libro.<a class="footnote_link" href="#FOOT206" id="DOCF206"><sup>206</sup></a>
+</p>
+<p>Un importante vantaggio di rendere il valutatore accessibile come un programma Lisp è che possiamo implementare regole di valutazione alternative descrivendole come modifiche al programma del valutatore. Un ambito in cui possiamo sfruttare efficacemente questa possibilità è ottenere un controllo aggiuntivo sui modi in cui i modelli computazionali incarnano la nozione di tempo, che era così centrale nella discussione del <a href="Chapter-3.html#Chapter-3">Capitolo 3</a>. Qui abbiamo mitigato alcune delle complessità di stato e assegnazione utilizzando streams per separare la rappresentazione del tempo nel mondo dal tempo nel computer. I nostri programmi stream, tuttavia, erano a volte ingombranti, perché vincolati dalla valutazione in ordine applicativo di Scheme. In <a href="4_002e2.html#g_t4_002e2">4.2</a> cambieremo il linguaggio sottostante per fornire un approccio più elegante, modificando il valutatore per supportare <em><a id="index-normal_002dorder-evaluation-1"></a>valutazione in ordine normale</em>.
+</p>
+<p>La sezione <a href="4_002e3.html#g_t4_002e3">4.3</a> implementa una modifica linguistica più ambiziosa, in cui le espressioni hanno molti valori, anziché un solo valore. In questo linguaggio di <em><a id="index-nondeterministic-computing"></a>calcolo non deterministico</em>, è naturale esprimere processi che generano tutti i possibili valori per le espressioni e poi cercano quei valori che soddisfano determinate restrizioni. In termini di modelli di calcolo e di tempo, questo è come avere il tempo che si divide in un insieme di "possibili futuri" e poi cercare le linee di tempo appropriate. Con il nostro valutatore non deterministico, il tracciamento di molti valori e la ricerca vengono gestiti automaticamente dal meccanismo sottostante del linguaggio.
+</p>
+<p>In <a href="4_002e4.html#g_t4_002e4">4.4</a> implementiamo un linguaggio di <em><a id="index-logic_002dprogramming"></a>programmazione logica</em> in cui la conoscenza è espressa in termini di relazioni, piuttosto che in termini di calcoli con input e output. Anche se questo rende il linguaggio radicalmente diverso da Lisp, o da qualsiasi linguaggio convenzionale, vedremo che il valutatore di programmazione logica condivide la struttura essenziale del valutatore di Lisp.
+</p>
+<div class="footnote">
+<h4 class="footnotes-heading">Note a piè di pagina</h4>
+<div id="FOOT205"><p><a class="footnote_backlink" href="#DOCF205"><sup>205</sup></a> La stessa idea è diffusa in tutta l'ingegneria. Ad esempio, gli ingegneri elettrici utilizzano molti linguaggi diversi per descrivere circuiti. Due di questi sono il linguaggio delle <em><a id="index-networks"></a>reti</em> elettriche e il linguaggio dei <em><a id="index-systems"></a>sistemi</em> elettrici. Il linguaggio delle reti pone l'accento sulla modellazione fisica dei dispositivi in termini di elementi elettrici discreti. Gli oggetti primitivi del linguaggio delle reti sono componenti elettrici primitivi come resistenze, condensatori, induttori e transistor, che sono caratterizzati in termini di variabili fisiche chiamate tensione e corrente. Quando si descrivono circuiti nel linguaggio delle reti, l'ingegnere si occupa delle caratteristiche fisiche di un progetto. In contrasto, gli oggetti primitivi del linguaggio dei sistemi sono moduli di elaborazione del segnale come filtri e amplificatori. Solo il comportamento funzionale dei moduli è rilevante, e i segnali vengono manipolati senza preoccuparsi della loro realizzazione fisica come tensioni e correnti. Il linguaggio dei sistemi è eretto sul linguaggio delle reti, nel senso che gli elementi dei sistemi di elaborazione del segnale sono costruiti a partire da reti elettriche. Qui, tuttavia, le preoccupazioni riguardano l'organizzazione su larga scala dei dispositivi elettrici per risolvere un dato problema applicativo; la fattibilità fisica delle parti è presupposta. Questa collezione di linguaggi a strati è un altro esempio della tecnica di progettazione stratificata illustrata dal linguaggio delle immagini di <a href="2_002e2.html#g_t2_002e2_002e4">2.2.4</a>.</p>
+</div>
+<div id="FOOT206"><p><a class="footnote_backlink" href="#DOCF206"><sup>206</sup></a> Le caratteristiche più importanti che il nostro valutatore omette sono i meccanismi per gestire gli errori e supportare debugging. Per una discussione più ampia sui valutatori, vedere <a href="References.html#Friedman-et-al_002e-1992">Friedman et al. 1992</a>, che offre un'esposizione dei linguaggi di programmazione che procede attraverso una sequenza di valutatori scritti in Scheme.</p>
+</div>
+</div>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="4_002e1.html#g_t4_002e1" rel="next">4.1</a>, Precedente: <a accesskey="p" href="3_002e5.html#g_t3_002e5" rel="prev">3.5</a>, In alto: <a accesskey="u" href="index.html#Top" rel="prev">Top</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+</section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
+<footer class="sicp-ita-attribution" style="margin-top:2.5em;padding:1em 0;border-top:1px solid #ccc;font-size:0.85em;color:#444;text-align:center;"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>
+</html>

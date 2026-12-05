@@ -1,0 +1,1009 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it" xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<!-- Created by GNU Texinfo 5.1, http://www.gnu.org/software/texinfo/ -->
+<head>
+<title>Structure and Interpretation of Computer Programs, 2e: 1.1</title>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 1.1" name="description"/>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 1.1" name="keywords"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="texi2any" name="Generator"/>
+<meta charset="utf-8"/>
+<link href="index.html#Top" rel="start" title="In alto"/>
+<link href="Term-Index.html#Term-Index" rel="index" title="Indice dei termini"/>
+<link href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti"/>
+<link href="Chapter-1.html#Chapter-1" rel="prev" title="Capitolo 1"/>
+<link href="1_002e2.html#g_t1_002e2" rel="next" title="1.2"/>
+<link href="Chapter-1.html#Chapter-1" rel="prev" title="Capitolo 1"/>
+<link href="../assets/style.css" rel="stylesheet" type="text/css"/>
+<link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
+<script src="../assets/jquery.min.js" type="text/javascript"></script>
+<script src="../assets/footnotes.js" type="text/javascript"></script>
+<script src="../assets/browsertest.js" type="text/javascript"></script>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<body>
+<section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t1_002e1"></a>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="1_002e2.html#g_t1_002e2" rel="next">1.2</a>, Precedente: <a accesskey="p" href="Chapter-1.html#Chapter-1" rel="prev">Capitolo 1</a>, Superiore: <a accesskey="u" href="Chapter-1.html#Chapter-1" rel="prev">Capitolo 1</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+<a id="The-Elements-of-Programming"></a>
+<h3 class="section"><span class="secnum">1.1</span><span class="sectitle">Gli elementi della programmazione</span></h3>
+<p>Un linguaggio di programmazione potente è più di un semplice mezzo per istruire un computer a svolgere compiti. Il linguaggio serve anche da struttura all'interno della quale organizziamo le nostre idee sui processi. Pertanto, quando descriviamo un linguaggio, dovremmo prestare particolare attenzione ai mezzi che il linguaggio fornisce per combinare idee semplici per formare idee più complesse. Ogni linguaggio potente dispone di tre meccanismi per realizzare questo:
+</p>
+<ul>
+<li> <b>espressioni primitive</b>, che rappresentano le entità più semplici di cui si occupa il linguaggio,
+
+</li><li> <b>mezzi di combinazione</b>, mediante i quali si costruiscono elementi composti a partire da elementi più semplici, e
+
+</li><li> <b>mezzi di astrazione</b>, che consentono di nominare e manipolare elementi complessi come unità.
+
+</li></ul>
+<p>Nella programmazione, ci occupiamo di due tipi di elementi: procedure e dati. (Più tardi scopriremo che in realtà non sono così distinti.) Informalmente, i dati sono "cose" che vogliamo manipolare, e le procedure sono descrizioni delle regole per manipolare i dati. Pertanto, qualsiasi linguaggio di programmazione potente dovrebbe essere in grado di descrivere dati primitivi e procedure primitive e dovrebbe avere metodi per combinare e astrarre procedure e dati.
+</p>
+<p>In questo capitolo ci occuperemo solo di dati numerici semplici, in modo da concentrarci sulle regole per la costruzione di procedure.<a class="footnote_link" href="#FOOT4" id="DOCF4"><sup>4</sup></a> In capitoli successivi vedremo che le stesse regole ci permettono di costruire procedure anche per manipolare dati composti.
+</p>
+<a id="g_t1_002e1_002e1"></a>
+<a id="Expressions"></a>
+<h4 class="subsection"><span class="secnum">1.1.1</span><span class="sectitle">Espressioni</span></h4>
+<p>Un modo semplice per iniziare a programmare è esaminare alcune interazioni tipiche con un interprete per il dialetto Scheme di Lisp. Immagina di essere seduto davanti a un terminale di computer. Digiti una <em><a id="index-expression"></a>espressione</em>, e l'interprete risponde mostrando il risultato della sua <em><a id="index-evaluating"></a>valutazione</em> di quell'espressione.
+</p>
+<p>Un tipo di espressione primitiva che potresti digitare è un numero. (Più precisamente, l'espressione che digiti consiste dei numerali che rappresentano il numero in base 10.) Se presenti Lisp con un numero
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="lit">486</span></pre></div>
+<p>l'interprete risponderà stampando <a class="footnote_link" href="#FOOT5" id="DOCF5"><sup>5</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><i><span class="lit">486</span></i>
+</pre></div>
+<p>Le espressioni che rappresentano i numeri possono essere combinate con un'espressione che rappresenta una procedura primitiva (ad esempio <code>+</code> o <code>*</code>) per formare un'espressione composta che rappresenta l'applicazione della procedura a quei numeri. Ad esempio<!-- /@w -->:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">137</span><span class="pln"> </span><span class="lit">349</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">486</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="lit">1000</span><span class="pln"> </span><span class="lit">334</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">666</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> </span><span class="lit">99</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">495</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="lit">10</span><span class="pln"> </span><span class="lit">5</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">2</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">2.7</span><span class="pln"> </span><span class="lit">10</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">12.7</span></i>
+</pre></div>
+<p>Espressioni come queste, formate delimitando una lista di espressioni tra parentesi per indicare l'applicazione di una procedura, vengono chiamate <em><a id="index-combinations"></a>combinazioni</em>. L'elemento più a sinistra nella lista viene chiamato <em><a id="index-operator"></a>operatore</em>, e gli altri elementi vengono chiamati <em><a id="index-operands"></a>operandi</em>. Il valore di una combinazione viene ottenuto applicando la procedura specificata dall'operatore ai <em><a id="index-arguments"></a>argomenti</em> che sono i valori degli operandi.
+</p>
+<p>La convenzione di posizionare l'operatore a sinistra degli operandi è nota come <em><a id="index-prefix-notation"></a>notazione a prefisso</em>, e può essere inizialmente un po' confusa perché si discosta significativamente dalla convenzione matematica abituale. La notazione a prefisso ha però diversi vantaggi. Uno di essi è che può ospitare procedure che possono accettare un numero arbitrario di argomenti, come nei seguenti esempi:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">21</span><span class="pln"> </span><span class="lit">35</span><span class="pln"> </span><span class="lit">12</span><span class="pln"> </span><span class="lit">7</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">75</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">25</span><span class="pln"> </span><span class="lit">4</span><span class="pln"> </span><span class="lit">12</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">1200</span></i>
+</pre></div>
+<p>Non possono sorgere ambiguità, perché l'operatore è sempre l'elemento più a sinistra e tutta la combinazione è delimitata dalle parentesi.
+</p>
+<p>Un secondo vantaggio della notazione prefissa è che si estende in modo semplice per consentire l'<i>annidamento</i> di combinazioni, ossia la presenza di combinazioni i cui elementi sono altre combinazioni:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">5</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="lit">10</span><span class="pln"> </span><span class="lit">6</span><span class="clo">))</span><span class="pln">
+</span><i><span class="lit">19</span></i>
+</pre></div>
+<p>Non esiste un limite (in principio) alla profondità di tale annidamento e alla complessità generale delle espressioni che l'interprete Lisp può valutare. Siamo noi, gli esseri umani, a confonderci per espressioni ancora relativamente semplici, come
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">2</span><span class="pln"> </span><span class="lit">4</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">5</span><span class="clo">)))</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="lit">10</span><span class="pln"> </span><span class="lit">7</span><span class="clo">)</span><span class="pln"> </span><span class="lit">6</span><span class="clo">))</span></pre></div>
+<p>che l'interprete valuterebbe facilmente come 57. Possiamo aiutarci scrivendo un'espressione di questo tipo nella forma
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">3</span><span class="pln">
+      </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">2</span><span class="pln"> </span><span class="lit">4</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">5</span><span class="clo">)))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="lit">10</span><span class="pln"> </span><span class="lit">7</span><span class="clo">)</span><span class="pln">
+      </span><span class="lit">6</span><span class="clo">))</span></pre></div>
+<p>seguendo una convenzione di formattazione nota come <em><a id="index-pretty_002dprinting"></a>pretty-printing</em>, in cui ogni combinazione lunga è scritta in modo che gli operandi siano allineati verticalmente. Le indentazioni ottenute mostrano chiaramente la struttura dell'espressione.<a class="footnote_link" href="#FOOT6" id="DOCF6"><sup>6</sup></a>
+</p>
+<p>Anche con espressioni complesse, l'interprete opera sempre nello stesso ciclo di base: legge un'espressione dal terminale, la valuta e stampa il risultato. Questo modo di funzionamento viene spesso espresso dicendo che l'interprete viene eseguito in un <em><a id="index-read_002deval_002dprint-loop"></a>read-eval-print loop</em>. Osserva in particolare che non è necessario istruire esplicitamente l'interprete a stampare il valore dell'espressione.<a class="footnote_link" href="#FOOT7" id="DOCF7"><sup>7</sup></a>
+</p>
+<a id="g_t1_002e1_002e2"></a>
+<a id="Naming-and-the-Environment"></a>
+<h4 class="subsection"><span class="secnum">1.1.2</span><span class="sectitle">Nominazione e ambiente</span></h4>
+<p>Un aspetto critico di un linguaggio di programmazione è il modo in cui consente di utilizzare i nomi per riferirsi agli oggetti computazionali. Diciamo che il nome identifica una <em><a id="index-variable"></a>variabile</em> la cui <em><a id="index-value"></a>valore</em> è l'oggetto.
+</p>
+<p>Nel dialetto Scheme di Lisp, chiamiamo le cose con <code>define</code>. Digitando
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> size </span><span class="lit">2</span><span class="clo">)</span></pre></div>
+<p>fa sì che l'interprete associ il valore 2 al nome <code>size</code>.<a class="footnote_link" href="#FOOT8" id="DOCF8"><sup>8</sup></a> Una volta che il nome <code>size</code> è stato associato al numero 2, possiamo fare riferimento al valore 2 per nome:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="pln">size
+</span><i><span class="lit">2</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> size</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">10</span></i>
+</pre></div>
+<p>Ecco altri esempi di utilizzo di <code>define</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> pi </span><span class="lit">3.14159</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> radius </span><span class="lit">10</span><span class="clo">)</span><span class="pln">
+
+</span><span class="opn">(</span><span class="pun">*</span><span class="pln"> pi </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> radius radius</span><span class="clo">))</span><span class="pln">
+</span><i><span class="lit">314.159</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> circumference </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">2</span><span class="pln"> pi radius</span><span class="clo">))</span><span class="pln">
+
+circumference
+</span><i><span class="lit">62.8318</span></i>
+</pre></div>
+<p><code>Define</code> È il mezzo di astrazione più semplice della nostra lingua, perché ci permette di usare nomi semplici per riferirci ai risultati di operazioni composte, come il <code>circumference</code> calcolato sopra. In generale, gli oggetti computazionali possono avere strutture molto complesse, e sarebbe estremamente scomodo dover ricordare e ripetere i loro dettagli ogni volta che vogliamo usarli. Infatti, i programmi complessi si costruiscono passo dopo passo, creando oggetti computazionali di complessità crescente. L'interprete rende questa costruzione incrementale particolarmente comoda, perché le associazioni nome-oggetto possono essere create gradualmente in interazioni successive. Questa caratteristica favorisce lo sviluppo e il test incrementali dei programmi ed è in gran parte responsabile del fatto che un programma Lisp consiste solitamente di un gran numero di procedure relativamente semplici.
+</p>
+<p>Deve essere chiaro che la possibilità di associare valori a simboli e di recuperarli successivamente significa che l'interprete deve mantenere una sorta di memoria che tiene traccia delle coppie nome-oggetto. Questa memoria viene chiamata <em><a id="index-environment"></a>ambiente</em> (più precisamente <em><a id="index-global-environment"></a>ambiente globale</em>, poiché vedremo più avanti che un calcolo può coinvolgere una serie di ambienti diversi).<a class="footnote_link" href="#FOOT9" id="DOCF9"><sup>9</sup></a>
+</p>
+<a id="g_t1_002e1_002e3"></a>
+<a id="Evaluating-Combinations"></a>
+<h4 class="subsection"><span class="secnum">1.1.3</span><span class="sectitle">Valutazione delle combinazioni</span></h4>
+<p>Uno dei nostri obiettivi in questo capitolo è isolare le questioni relative al pensiero procedurale. A titolo di esempio, consideriamo che, nella valutazione delle combinazioni, l'interprete segue lui stesso una procedura.
+</p>
+<blockquote>
+<p>Per valutare una combinazione, eseguire i seguenti passaggi:
+</p>
+<ol>
+<li> Valuta le sottoespressioni della combinazione.
+
+</li><li> Applica la procedura che è il valore dell'espressione costituente più a sinistra (l'operatore) agli argomenti che sono i valori delle altre espressioni costituenti (gli operandi)
+
+</li></ol>
+</blockquote>
+<p>Anche questa semplice regola illustra alcuni punti importanti sui processi in generale. In primo luogo, notiamo che il primo passo impone che, per completare il processo di valutazione di una combinazione, dobbiamo prima eseguire il processo di valutazione su ogni elemento della combinazione. Pertanto, la regola di valutazione è <em><a id="index-recursive"></a>ricorsiva</em> per natura; cioè, include, come uno dei suoi passaggi, la necessità di invocare la stessa regola.<a class="footnote_link" href="#FOOT10" id="DOCF10"><sup>10</sup></a>
+</p>
+<p>Notate come l'idea della ricorsione possa essere utilizzata per esprimere ciò che, nel caso di una combinazione profondamente annidata, sarebbe altrimenti considerato un processo piuttosto complicato. Ad esempio, valutare
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">2</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">4</span><span class="pln"> </span><span class="lit">6</span><span class="clo">))</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> </span><span class="lit">7</span><span class="clo">))</span></pre></div>
+<p>La regola di valutazione deve essere applicata a quattro combinazioni diverse. Possiamo ottenere una rappresentazione di questo processo rappresentando la combinazione in forma di albero, come mostrato in <a href="#Figure-1_002e1">Figura 1.1</a>. Ogni combinazione è rappresentata da un nodo con ramificazioni corrispondenti all'operatore e agli operandi della combinazione che ne deriva. I nodi terminali (cioè i nodi senza ramificazioni che ne derivano) rappresentano o operatori o numeri. Visualizzando la valutazione in termini di albero, possiamo immaginare che i valori degli operandi percolino verso l'alto, partendo dai nodi terminali e poi combinando a livelli sempre più alti. In generale, vedremo che la ricorsione è una tecnica molto potente per gestire oggetti gerarchici di tipo albero. In realtà, la forma della regola di valutazione “percolare i valori verso l'alto” è un esempio di un tipo generale di processo noto come <em><a id="index-tree-accumulation"></a>accumulo ad albero</em>.
+</p>
+<figure class="float">
+<a id="Figure-1_002e1"></a>
+<object data="../assets/Fig1.1g.std.svg" style="width: 20.38ex; height: 20.46ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 1.1:</strong> rappresentazione ad albero, che mostra il valore di ogni sottocombinazione.</p>
+</figcaption>
+</figure>
+<p>In secondo luogo, notiamo che l'applicazione ripetuta del primo passo ci porta al punto in cui dobbiamo valutare non combinazioni, ma espressioni primitive come numeri, operatori predefiniti o altri nomi. Ci occupiamo dei casi primitivi specificando che
+</p>
+<ul>
+<li> i valori dei numerali sono i numeri che essi nominano,
+
+</li><li> i valori degli operatori integrati sono le sequenze di istruzioni della macchina che eseguono le operazioni corrispondenti, e
+
+</li><li> I valori di altri nomi sono gli oggetti associati a quei nomi nell'ambiente.
+
+</li></ul>
+<p>Possiamo considerare la seconda regola come un caso particolare della terza, stabilendo che simboli come <code>+</code> e <code>*</code> sono anche inclusi nell'ambiente globale e sono associati alle sequenze di istruzioni della macchina che sono i loro “valori”. Il punto chiave da notare è il ruolo dell'ambiente nella determinazione del significato dei simboli nelle espressioni. In un linguaggio interattivo come Lisp, non ha senso parlare del valore di un'espressione come <code>(+ x 1)</code> senza specificare alcuna informazione sull'ambiente che fornirebbe un significato per il simbolo <code>x</code> (o anche per il simbolo <code>+</code>). Come vedremo nel <a href="Chapter-3.html#Chapter-3">Capitolo 3</a>, la nozione generale dell'ambiente come fornitore di un contesto in cui si svolge la valutazione avrà un ruolo importante nella nostra comprensione dell'esecuzione dei programmi.
+</p>
+<p>Osserva che la regola di valutazione fornita sopra non gestisce le definizioni. Ad esempio, valutare <code>(define x 3)</code> non applica <code>define</code> a due argomenti, uno dei quali è il valore del simbolo <code>x</code> e l'altro è 3, poiché lo scopo di <code>define</code> è precisamente quello di associare <code>x</code> a un valore. (Quindi, <code>(define x 3)</code> non è una combinazione.)
+</p>
+<p>Tali eccezioni alla regola generale di valutazione vengono chiamate <em><a id="index-special-forms"></a>forme speciali</em>. <code>Define</code> è l'unico esempio di forma speciale che abbiamo visto finora, ma ne incontreremo altre a breve. Ogni forma speciale ha la propria regola di valutazione. I vari tipi di espressioni (ciascuno con la sua regola di valutazione associata) costituiscono la sintassi del linguaggio di programmazione. Rispetto alla maggior parte degli altri linguaggi di programmazione, Lisp ha una sintassi molto semplice; ovvero, la regola di valutazione per le espressioni può essere descritta da una regola generale semplice insieme a regole specializzate per un piccolo numero di forme speciali.<a class="footnote_link" href="#FOOT11" id="DOCF11"><sup>11</sup></a>
+</p>
+<a id="g_t1_002e1_002e4"></a>
+<a id="Compound-Procedures"></a>
+<h4 class="subsection"><span class="secnum">1.1.4</span><span class="sectitle">Procedure composte</span></h4>
+<p>Abbiamo identificato in Lisp alcuni degli elementi che devono apparire in qualsiasi linguaggio di programmazione potente:
+</p>
+<ul>
+<li> I numeri e le operazioni aritmetiche sono dati primitivi e procedure.
+
+</li><li> L'annidamento delle combinazioni offre un modo per combinare le operazioni.
+
+</li><li> Le definizioni che associano i nomi a valori offrono un mezzo di astrazione limitato.
+
+</li></ul>
+<p>Ora impareremo le <em><a id="index-procedure-definitions"></a>definizioni di procedure</em>, una tecnica di astrazione molto più potente con cui un'operazione composta può essere data un nome e poi richiamata come unità.
+</p>
+<p>Innanzitutto esaminiamo come esprimere l'idea di "quadratura". Potremmo dire: "Per elevare al quadrato qualcosa, moltiplicalo per sé stesso". Questo è espresso nel nostro linguaggio come
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x x</span><span class="clo">))</span></pre></div>
+<p>Possiamo comprendere questo nel modo seguente:
+</p>
+<div class="example">
+<pre class="example">(define (square x)    (*       x       x))
+  |      |      |      |       |       |
+ To square something, multiply it by itself.
+</pre></div>
+<p>Abbiamo qui una <em><a id="index-compound-procedure"></a>procedura composta</em>, che è stata denominata <code>square</code>. La procedura rappresenta l'operazione di moltiplicare qualcosa per sé stesso. La cosa da moltiplicare ha ricevuto un nome locale, <code>x</code>, che svolge lo stesso ruolo di un pronome nella lingua naturale. La valutazione della definizione crea questa procedura composta e la associa al nome <code>square</code>.<a class="footnote_link" href="#FOOT12" id="DOCF12"><sup>12</sup></a>
+</p>
+<p>La forma generale di una definizione di procedura è
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">⟨</span><var><span class="pln">name</span></var><span class="pln">⟩ ⟨</span><var><span class="pln">formal parameters</span></var><span class="pln">⟩</span><span class="clo">)</span><span class="pln"> ⟨</span><var><span class="pln">body</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>Il <code>⟨</code><var>name</var><code>⟩</code> è un simbolo da associare alla definizione della procedura nell'ambiente.<a class="footnote_link" href="#FOOT13" id="DOCF13"><sup>13</sup></a> I <code>⟨</code><var>formal<!-- /@w --> parameters<!-- /@w --></var><code>⟩</code> sono i nomi utilizzati all'interno del corpo della procedura per riferirsi agli argomenti corrispondenti della procedura. Il <code>⟨</code><var>body</var><code>⟩</code> è un'espressione che restituirà il valore dell'applicazione della procedura quando i parametri formali saranno sostituiti dagli argomenti effettivi a cui la procedura viene applicata.<a class="footnote_link" href="#FOOT14" id="DOCF14"><sup>14</sup></a> Il <code>⟨</code><var>name</var><code>⟩</code> e il <code>⟨</code><var>formal parameters</var><code>⟩</code> sono raggruppati all'interno di parentesi, proprio come si farebbe in una chiamata effettiva alla procedura in definizione.
+</p>
+<p>Avendo definito <code>square</code>, possiamo ora utilizzarlo:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">square </span><span class="lit">21</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">441</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">square </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">2</span><span class="pln"> </span><span class="lit">5</span><span class="clo">))</span><span class="pln">
+</span><i><span class="lit">49</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">square </span><span class="opn">(</span><span class="pln">square </span><span class="lit">3</span><span class="clo">))</span><span class="pln">
+</span><i><span class="lit">81</span></i>
+</pre></div>
+<p>Possiamo anche utilizzare <code>square</code> come elemento di costruzione nella definizione di altre procedure. Ad esempio, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+<mo>+</mo>
+<msup>
+<mi>y</mi>
+<mn>2</mn>
+</msup>
+</math> può essere espresso come
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square y</span><span class="clo">))</span></pre></div>
+<p>Possiamo facilmente definire una procedura <code>sum-of-squares</code> che, dati due numeri come argomenti, produce la somma dei loro quadrati.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sum-of-squares x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square y</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">sum-of-squares </span><span class="lit">3</span><span class="pln"> </span><span class="lit">4</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">25</span></i>
+</pre></div>
+<p>Ora possiamo usare <code>sum-of-squares</code> come blocco di costruzione per costruire ulteriori procedure:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">f a</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">sum-of-squares </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> a </span><span class="lit">2</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">f </span><span class="lit">5</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">136</span></i>
+</pre></div>
+<p>Le procedure composte vengono utilizzate esattamente allo stesso modo delle procedure primitive. Infatti, guardando la definizione di <code>sum-of-squares</code> fornita sopra, non si potrebbe dire se <code>square</code> fosse integrata nell'interprete, come <code>+</code> e <code>*</code>, o definita come una procedura composta.
+</p>
+<a id="g_t1_002e1_002e5"></a>
+<a id="The-Substitution-Model-for-Procedure-Application"></a>
+<h4 class="subsection"><span class="secnum">1.1.5</span><span class="sectitle">Il modello di sostituzione per l'applicazione di procedure</span></h4>
+<p>Per valutare una combinazione il cui operatore indica una procedura composta, l'interprete segue un processo molto simile a quello delle combinazioni i cui operatori indicano procedure primitive, che abbiamo descritto in <a href="#g_t1_002e1_002e3">1.1.3</a>. Ciò significa che l'interprete valuta gli elementi della combinazione e applica la procedura (che è il valore dell'operatore della combinazione) ai suoi argomenti (che sono i valori degli operandi della combinazione).
+</p>
+<p>Possiamo supporre che il meccanismo per applicare le procedure primitive agli argomenti sia integrato nell'interprete. Per le procedure composte, il processo di applicazione è il seguente:
+</p>
+<blockquote>
+<p>Per applicare una procedura composta a degli argomenti, valutare il corpo della procedura sostituendo ogni parametro formale con l'argomento corrispondente.
+</p></blockquote>
+<p>Per illustrare questo processo, valutiamo la combinazione
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">f </span><span class="lit">5</span><span class="clo">)</span></pre></div>
+<p>dove <code>f</code> è la procedura definita in <a href="#g_t1_002e1_002e4">1.1.4</a>. Iniziamo recuperando il corpo di <code>f</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">sum-of-squares </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> a </span><span class="lit">2</span><span class="clo">))</span></pre></div>
+<p>Successivamente, sostituiamo il parametro formale <code>a</code> con l'argomento 5:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">sum-of-squares </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> </span><span class="lit">2</span><span class="clo">))</span></pre></div>
+<p>Così il problema si riduce alla valutazione di una combinazione con due operandi e un operatore <code>sum-of-squares</code>. La valutazione di questa combinazione comporta tre subproblemi. Bisogna valutare l'operatore per ottenere la procedura da applicare, e bisogna valutare gli operandi per ottenere gli argomenti. Ora <code>(+
+5 1)</code> produce 6 e <code>(* 5 2)</code> produce 10, quindi bisogna applicare la procedura <code>sum-of-squares</code> a 6 e 10. Questi valori vengono sostituiti ai parametri formali <code>x</code> e <code>y</code> nel corpo di <code>sum-of-squares</code>, riducendo l'espressione a
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square </span><span class="lit">6</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square </span><span class="lit">10</span><span class="clo">))</span></pre></div>
+<p>Se utilizziamo la definizione di <code>square</code>, ciò si riduce a
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">6</span><span class="pln"> </span><span class="lit">6</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">10</span><span class="pln"> </span><span class="lit">10</span><span class="clo">))</span></pre></div>
+<p>che si riduce per moltiplicazione a
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">36</span><span class="pln"> </span><span class="lit">100</span><span class="clo">)</span></pre></div>
+<p>e infine a
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="lit">136</span></pre></div>
+<p>Il processo appena descritto viene chiamato <em><a id="index-substitution-model"></a>modello di sostituzione</em> per l'applicazione delle procedure. Può essere considerato un modello che determina il “significato” dell’applicazione delle procedure, per quanto riguarda le procedure trattate in questo capitolo. Tuttavia, ci sono due punti che meritano di essere sottolineati:
+</p>
+<ul>
+<li> Lo scopo della sostituzione è aiutarci a pensare all'applicazione di procedure, non a fornire una descrizione di come funziona realmente l'interprete. I tipici interpreti non valutano le applicazioni di procedure manipolando il testo di una procedura per sostituire i valori ai parametri formali. In pratica, la "sostituzione" viene realizzata utilizzando un ambiente locale per i parametri formali. Ne discuteremo più approfonditamente nel <a href="Chapter-3.html#Chapter-3">Capitolo 3</a> e nel <a href="Chapter-4.html#Chapter-4">Capitolo 4</a> quando esamineremo in dettaglio l'implementazione di un interprete.
+
+</li><li> Nel corso di questo libro, presenteremo una sequenza di modelli sempre più elaborati di come lavorano gli interpreti, culminando con una completa implementazione di un interprete e di un compilatore nel <a href="Chapter-5.html#Chapter-5">Capitolo 5</a>. Il modello di sostituzione è solo il primo di questi modelli, un modo per iniziare a pensare in modo formale al processo di valutazione. In generale, quando modelliamo fenomeni in scienza e ingegneria, partiamo da modelli semplificati e incompleti. Man mano che esaminiamo le cose in modo più dettagliato, questi modelli semplici diventano insufficienti e devono essere sostituiti da modelli più raffinati. Il modello di sostituzione non fa eccezione. In particolare, quando affronteremo nel <a href="Chapter-3.html#Chapter-3">Capitolo 3</a> l'uso di procedure con "dati mutabili", vedremo che il modello di sostituzione si rompe e deve essere sostituito da un modello più complicato di applicazione delle procedure.<a class="footnote_link" href="#FOOT15" id="DOCF15"><sup>15</sup></a>
+</li></ul>
+<a id="Applicative-order-versus-normal-order"></a>
+<h5 class="subsubheading">Ordine applicativo versus ordine normale</h5>
+<p>Secondo la descrizione della valutazione fornita in <a href="#g_t1_002e1_002e3">1.1.3</a>, l'interprete valuta prima l'operatore e gli operandi, e poi applica la procedura risultante agli argomenti ottenuti. Questo non è l'unico modo per eseguire la valutazione. Un modello di valutazione alternativo non valuterebbe gli operandi fino a quando non sarà necessario conoscere i loro valori. Al contrario, sostituirebbe prima le espressioni degli operandi per i parametri, fino a ottenere un'espressione che coinvolge solo operatori primitivi, e poi eseguirebbe la valutazione. Se utilizzassimo questo metodo, la valutazione di <code>(f 5)</code> procederebbe secondo la sequenza di espansioni
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">sum-of-squares </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> </span><span class="lit">2</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> </span><span class="lit">1</span><span class="clo">))</span><span class="pln"> 
+   </span><span class="opn">(</span><span class="pln">square </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> </span><span class="lit">2</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> </span><span class="lit">1</span><span class="clo">))</span><span class="pln"> 
+   </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> </span><span class="lit">2</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> </span><span class="lit">2</span><span class="clo">)))</span></pre></div>
+<p>seguite dalle riduzioni
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">6</span><span class="pln"> </span><span class="lit">6</span><span class="clo">)</span><span class="pln"> 
+   </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">10</span><span class="pln"> </span><span class="lit">10</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">36</span><span class="pln"> </span><span class="lit">100</span><span class="clo">)</span><span class="pln">
+
+</span><span class="lit">136</span></pre></div>
+<p>Questo dà la stessa risposta del nostro modello di valutazione precedente, ma il processo è diverso. In particolare, le valutazioni di <code>(+ 5 1)</code> e <code>(* 5 2)</code> vengono eseguite due volte qui, corrispondendo alla riduzione dell'espressione <code>(* x x)</code> con <code>x</code> sostituito rispettivamente da <code>(+ 5 1)</code> e <code>(* 5 2)</code>.
+</p>
+<p>Questo metodo di valutazione alternativo “espandi completamente e poi riduci” è noto come <em><a id="index-normal_002dorder-evaluation"></a>valutazione di ordine normale</em>, in contrasto con il metodo “valuta gli argomenti e poi applica” che l’interprete utilizza effettivamente, chiamato <em><a id="index-applicative_002dorder-evaluation"></a>valutazione di ordine applicativo</em>. Si può dimostrare che, per le applicazioni di procedure che possono essere modellate mediante sostituzione (comprese tutte le procedure dei primi due capitoli di questo libro) e che restituiscono valori legittimi, la valutazione di ordine normale e di ordine applicativo producono lo stesso valore. (Vedi <a href="#Exercise-1_002e5">Esercizio 1.5</a> per un esempio di valore “illegittimo” in cui la valutazione di ordine normale e di ordine applicativo non danno lo stesso risultato.)
+</p>
+<p>Lisp utilizza la valutazione di ordine applicativo, in parte a causa dell'efficienza aggiuntiva ottenuta evitando più valutazioni di espressioni come quelle illustrate con <code>(+ 5 1)</code> e <code>(* 5 2)</code> sopra e, più significativamente, perché la valutazione di ordine normale diventa molto più complicata da gestire quando lasciamo il regno delle procedure che possono essere modellate tramite sostituzione. D'altra parte, la valutazione di ordine normale può essere uno strumento estremamente valido, ed esploreremo alcune delle sue implicazioni nei <a href="Chapter-3.html#Chapter-3">Capitolo 3</a> e <a href="Chapter-4.html#Chapter-4">Capitolo 4</a>.<a class="footnote_link" href="#FOOT16" id="DOCF16"><sup>16</sup></a>
+</p>
+<a id="g_t1_002e1_002e6"></a>
+<a id="Conditional-Expressions-and-Predicates"></a>
+<h4 class="subsection"><span class="secnum">1.1.6</span><span class="sectitle">Espressioni condizionali e predicati</span></h4>
+<p>Il potere espressivo della classe di procedure che possiamo definire a questo punto è molto limitato, perché non abbiamo modo di effettuare test e di eseguire operazioni diverse a seconda del risultato di un test. Ad esempio, non possiamo definire una procedura che calcoli il valore assoluto di un numero testando se il numero è positivo, negativo o zero e intraprendendo azioni diverse nei diversi casi secondo la regola <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow>
+<mo>|</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+</mrow>
+<mo>|</mo>
+</mrow>
+<mspace width="thickmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thickmathspace"></mspace>
+<mrow>
+<mo>{</mo>
+<mtable columnalign="right left left" columnspacing="1em" rowspacing="4pt">
+<mtr>
+<mtd>
+<mi>x</mi>
+</mtd>
+<mtd>
+<mspace width="thickmathspace"></mspace>
+<mtext>if</mtext>
+</mtd>
+<mtd>
+<mi>x</mi>
+<mo>&gt;<!-- > --></mo>
+<mn>0</mn>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mn>0</mn>
+</mtd>
+<mtd>
+<mspace width="thickmathspace"></mspace>
+<mtext>if</mtext>
+</mtd>
+<mtd>
+<mi>x</mi>
+<mo>=</mo>
+<mn>0</mn>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mo>−<!-- − --></mo>
+<mi>x</mi>
+</mtd>
+<mtd>
+<mspace width="thickmathspace"></mspace>
+<mtext>if</mtext>
+</mtd>
+<mtd>
+<mi>x</mi>
+<mo>&lt;<!-- < --></mo>
+<mn>0.</mn>
+</mtd>
+</mtr>
+</mtable>
+</mrow>
+</math> Questo costrutto è chiamato <em><a id="index-case-analysis"></a>analisi per casi</em>, e in Lisp esiste una forma speciale per denotare un'analisi per casi di questo tipo. Si chiama <code>cond</code> (che sta per "condizionale") e viene utilizzato come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">abs x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">&gt;</span><span class="pln"> x </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> x </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pun">&lt;</span><span class="pln"> x </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> x</span><span class="clo">))))</span></pre></div>
+<p>La forma generale di un'espressione condizionale è
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">(</span><span class="pln">⟨</span><var><span class="pln">p</span><span class="pun">₁</span></var><span class="pln">⟩ ⟨</span><var><span class="pln">e</span><span class="pun">₁</span></var><span class="pln">⟩</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">⟨</span><var><span class="pln">p</span><span class="pun">₂</span></var><span class="pln">⟩ ⟨</span><var><span class="pln">e</span><span class="pun">₂</span></var><span class="pln">⟩</span><span class="clo">)</span><span class="pln">
+      </span><span class="roman"><span class="pun">…</span></span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">⟨</span><var><span class="pln">p</span><span class="pun">ₙ</span></var><span class="pln">⟩ ⟨</span><var><span class="pln">e</span><span class="pun">ₙ</span></var><span class="pln">⟩</span><span class="clo">))</span></pre></div>
+<p>composto dal simbolo <code>cond</code> seguito da coppie di espressioni tra parentesi
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">⟨</span><var><span class="pln">p</span></var><span class="pln">⟩ ⟨</span><var><span class="pln">e</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>si chiamano <em><a id="index-clauses"></a>clausole</em>. La prima espressione di ogni coppia è un <em><a id="index-predicate"></a>predicato</em>—cioè, un'espressione il cui valore viene interpretato come vero o falso.<a class="footnote_link" href="#FOOT17" id="DOCF17"><sup>17</sup></a>
+</p>
+<p>Le espressioni condizionali vengono valutate come segue. Il predicato <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">⟨</mo>
+<msub>
+<mi>p</mi>
+<mn>1</mn>
+</msub>
+<mo stretchy="false">⟩</mo>
+</mrow>
+</math> viene valutato per primo. Se il suo valore è falso, viene valutato <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">⟨</mo>
+<msub>
+<mi>p</mi>
+<mn>2</mn>
+</msub>
+<mo stretchy="false">⟩</mo>
+</mrow>
+</math>. Se anche il valore di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">⟨</mo>
+<msub>
+<mi>p</mi>
+<mn>2</mn>
+</msub>
+<mo stretchy="false">⟩</mo>
+</mrow>
+</math> è falso, viene valutato <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">⟨</mo>
+<msub>
+<mi>p</mi>
+<mn>3</mn>
+</msub>
+<mo stretchy="false">⟩</mo>
+</mrow>
+</math>. Questo processo continua fino a trovare un predicato il cui valore è vero, in cui caso l’interprete restituisce il valore della corrispondente <em><a id="index-consequent-expression"></a>espressione conseguente</em> <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">⟨</mo>
+<mi>e</mi>
+<mo stretchy="false">⟩</mo>
+</mrow>
+</math> della clausola come valore dell’espressione condizionale. Se nessuno dei <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">⟨</mo>
+<mi>p</mi>
+<mo stretchy="false">⟩</mo>
+</mrow>
+</math> risulta vero, il valore di <code>cond</code> è indefinito.
+</p>
+<p>La parola <em><a id="index-predicate-1"></a>predicate</em> viene utilizzata per le procedure che restituiscono vero o falso, nonché per espressioni che valutano a vero o falso. La procedura di valore assoluto <code>abs</code> fa uso dei predicati primitivi <code>&gt;</code>, <code>&lt;</code> e <code>=</code>.<a class="footnote_link" href="#FOOT18" id="DOCF18"><sup>18</sup></a> Questi prendono due numeri come argomenti e verificano se il primo numero è, rispettivamente, maggiore, minore o uguale al secondo numero, restituendo vero o falso di conseguenza.
+</p>
+<p>Un altro modo per scrivere la procedura di valore assoluto è
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">abs x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">&lt;</span><span class="pln"> x </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> x</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> x</span><span class="clo">)))</span></pre></div>
+<p>Questo può essere espresso in inglese come “Se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> è inferiore a zero, restituisci <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo>−<!-- − --></mo>
+<mi>x</mi>
+</mrow>
+</math>; altrimenti restituisci <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math>.” <code>Else</code> è un simbolo speciale che può essere utilizzato al posto di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">⟨</mo>
+<mi>p</mi>
+<mo stretchy="false">⟩</mo>
+</mrow>
+</math> nella clausola finale di un <code>cond</code>. Ciò fa sì che <code>cond</code> restituisca come valore il valore del corrispondente <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">⟨</mo>
+<mi>e</mi>
+<mo stretchy="false">⟩</mo>
+</mrow>
+</math> ogni volta che tutte le clausole precedenti sono state ignorate. In realtà, qualsiasi espressione che valuti sempre a un valore vero potrebbe essere utilizzata come <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">⟨</mo>
+<mi>p</mi>
+<mo stretchy="false">⟩</mo>
+</mrow>
+</math> in questo caso.
+</p>
+<p>Ecco ancora un'altra forma per scrivere la procedura di valore assoluto:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">abs x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&lt;</span><span class="pln"> x </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> x</span><span class="clo">)</span><span class="pln">
+      x</span><span class="clo">))</span></pre></div>
+<p>Questo utilizza la forma speciale <code>if</code>, un tipo limitato di condizionale che può essere utilizzato quando ci sono esattamente due casi nell'analisi dei casi. La forma generale di un'espressione <code>if</code> è
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">if</span><span class="pln"> ⟨</span><var><span class="pln">predicate</span></var><span class="pln">⟩ ⟨</span><var><span class="pln">consequent</span></var><span class="pln">⟩ ⟨</span><var><span class="pln">alternative</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
+<p>Per valutare un'espressione <code>if</code>, l'interprete inizia valutando la parte <code>⟨</code><var>predicate</var><code>⟩</code> dell'espressione. Se <code>⟨</code><var>predicate</var><code>⟩</code> valuta a un valore vero, l'interprete valuta poi <code>⟨</code><var>consequent</var><code>⟩</code> e restituisce il suo valore. Altrimenti valuta <code>⟨</code><var>alternative</var><code>⟩</code> e restituisce il suo valore.<a class="footnote_link" href="#FOOT19" id="DOCF19"><sup>19</sup></a>
+</p>
+<p>Oltre ai predicati primitivi come <code>&lt;</code>, <code>=</code> e <code>&gt;</code>, ci sono operazioni di composizione logica, che ci permettono di costruire predicati composti. I tre più frequentemente utilizzati sono i seguenti:
+</p>
+<ul>
+<li> <code>(and ⟨<var>e₁</var>⟩ <span class="roman">…</span> ⟨<var>eₙ</var>⟩)</code>
+<p>L'interprete valuta le espressioni <code>⟨</code><var>e</var><code>⟩</code> una alla volta, in ordine da sinistra a destra. Se una qualsiasi delle <code>⟨</code><var>e</var><code>⟩</code> valuta a false, il valore dell'espressione <code>and</code> è false e il resto delle <code>⟨</code><var>e</var><code>⟩</code> non viene valutato. Se tutte le <code>⟨</code><var>e</var><code>⟩</code> valutano a valori veri, il valore dell'espressione <code>and</code> è il valore dell'ultima.
+</p>
+</li><li> <code>(or ⟨<var>e₁</var>⟩ <span class="roman">…</span> ⟨<var>eₙ</var>⟩)</code>
+<p>L’interprete valuta le espressioni <code>⟨</code><var>e</var><code>⟩</code> una alla volta, in ordine da sinistra a destra. Se una qualsiasi delle <code>⟨</code><var>e</var><code>⟩</code> restituisce un valore vero, questo valore viene restituito come valore dell’espressione <code>or</code>, e il resto delle <code>⟨</code><var>e</var><code>⟩</code> non viene valutato. Se tutte le <code>⟨</code><var>e</var><code>⟩</code> valutano a falso, il valore dell’espressione <code>or</code> è falso.
+</p>
+</li><li> <code>(not ⟨<var>e</var>⟩)</code>
+<p>Il valore di un'espressione <code>not</code> è vero quando l'espressione <code>⟨</code><var>e</var><code>⟩</code> valuta a falso, e falso altrimenti.
+</p>
+</li></ul>
+<p>Notate che <code>and</code> e <code>or</code> sono forme speciali, non procedure, perché le sottespressioni non sono necessariamente tutte valutate. <code>Not</code> è una procedura ordinaria.
+</p>
+<p>A titolo di esempio di come vengono utilizzate queste espressioni, la condizione che un numero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> sia compreso tra <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mn>5</mn>
+<mo>&lt;</mo>
+<mi>x</mi>
+<mo>&lt;</mo>
+<mn>10</mn>
+</math> può essere espressa come
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">and</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;</span><span class="pln"> x </span><span class="lit">5</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&lt;</span><span class="pln"> x </span><span class="lit">10</span><span class="clo">))</span></pre></div>
+<p>Come altro esempio, possiamo definire un predicato per verificare se un numero è maggiore o uguale a un altro come 
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;=</span><span class="pln"> x y</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="kwd">or</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;</span><span class="pln"> x y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> x y</span><span class="clo">)))</span></pre></div>
+<p>o alternativamente come 
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;=</span><span class="pln"> x y</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pln">not </span><span class="opn">(</span><span class="pun">&lt;</span><span class="pln"> x y</span><span class="clo">)))</span></pre></div>
+<blockquote>
+<p><strong><a id="Exercise-1_002e1"></a>Esercizio 1.1:</strong> Di seguito è riportata una sequenza di espressioni. Qual è il risultato stampato dall'interprete in risposta a ciascuna espressione? Supponiamo che la sequenza debba essere valutata nell'ordine in cui è presentata.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="lit">10</span><span class="pln">
+</span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">4</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="lit">9</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="lit">6</span><span class="pln"> </span><span class="lit">2</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="lit">2</span><span class="pln"> </span><span class="lit">4</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="lit">4</span><span class="pln"> </span><span class="lit">6</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> a </span><span class="lit">3</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> b </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a </span><span class="lit">1</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a b </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> a b</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="pun">=</span><span class="pln"> a b</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">and</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;</span><span class="pln"> b a</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&lt;</span><span class="pln"> b </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> a b</span><span class="clo">)))</span><span class="pln">
+    b
+    a</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> a </span><span class="lit">4</span><span class="clo">)</span><span class="pln"> </span><span class="lit">6</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> b </span><span class="lit">4</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">6</span><span class="pln"> </span><span class="lit">7</span><span class="pln"> a</span><span class="clo">))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="lit">25</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">2</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;</span><span class="pln"> b a</span><span class="clo">)</span><span class="pln"> b a</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">&gt;</span><span class="pln"> a b</span><span class="clo">)</span><span class="pln"> a</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">((</span><span class="pun">&lt;</span><span class="pln"> a b</span><span class="clo">)</span><span class="pln"> b</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="lit">-1</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> a </span><span class="lit">1</span><span class="clo">))</span></pre></div>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e2"></a>Esercizio 1.2:</strong> Tradurre l'espressione seguente in notazione prefissa: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<mn>5</mn>
+<mo>+</mo>
+<mn>4</mn>
+<mo>+</mo>
+<mo stretchy="false">(</mo>
+<mn>2</mn>
+<mo>−<!-- − --></mo>
+<mo stretchy="false">(</mo>
+<mn>3</mn>
+<mo>−<!-- − --></mo>
+<mo stretchy="false">(</mo>
+<mn>6</mn>
+<mo>+</mo>
+<mfrac>
+<mn>4</mn>
+<mn>5</mn>
+</mfrac>
+<mo stretchy="false">)</mo>
+<mo stretchy="false">)</mo>
+<mo stretchy="false">)</mo>
+</mrow>
+<mrow>
+<mn>3</mn>
+<mo stretchy="false">(</mo>
+<mn>6</mn>
+<mo>−<!-- − --></mo>
+<mn>2</mn>
+<mo stretchy="false">)</mo>
+<mo stretchy="false">(</mo>
+<mn>2</mn>
+<mo>−<!-- − --></mo>
+<mn>7</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+</mfrac>
+<mo>.</mo>
+</mrow>
+</math>
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e3"></a>Esercizio 1.3:</strong> Definire una procedura che accetti tre numeri come argomenti e restituisca la somma dei quadrati dei due numeri più grandi.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e4"></a>Esercizio 1.4:</strong> Osserva che il nostro modello di valutazione consente combinazioni i cui operatori sono espressioni composte. Utilizza questa osservazione per descrivere il comportamento della seguente procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">a-plus-abs-b a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">((</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;</span><span class="pln"> b </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> </span><span class="pun">-</span><span class="clo">)</span><span class="pln"> a b</span><span class="clo">))</span></pre></div>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e5"></a>Esercizio 1.5:</strong> Ben Bitdiddle ha inventato un test per determinare se l'interprete con cui si trova a che fare utilizza la valutazione in ordine applicativo o in ordine normale. Definisce le seguenti due procedure:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">p</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">p</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">test x y</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> x </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> 
+      </span><span class="lit">0</span><span class="pln"> 
+      y</span><span class="clo">))</span></pre></div>
+<p>Poi egli valuta l'espressione
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">test </span><span class="lit">0</span><span class="pln"> </span><span class="opn">(</span><span class="pln">p</span><span class="clo">))</span></pre></div>
+<p>Quale comportamento osserverà Ben con un interprete che utilizza la valutazione di ordine applicativo? Quale comportamento osserverà con un interprete che utilizza la valutazione di ordine normale? Spieghi la sua risposta. (Supponiamo che la regola di valutazione per la forma speciale <code>if</code> sia la stessa sia che l'interprete utilizzi l'ordine normale che l'ordine applicativo: l'espressione predicato viene valutata per prima, e il risultato determina se valutare l'espressione conseguente o l'espressione alternativa.)
+</p></blockquote>
+<a id="Sec_002e1_002e1_002e7"></a><a id="g_t1_002e1_002e7"></a>
+<a id="Example_003a-Square-Roots-by-Newton_0027s-Method"></a>
+<h4 class="subsection"><span class="secnum">1.1.7</span><span class="sectitle">Esempio: Radici quadrate mediante il metodo di Newton</span></h4>
+<p>Le procedure, come descritte sopra, sono molto simili alle funzioni matematiche ordinarie. Specificano un valore determinato da uno o più parametri. Ma c'è una differenza importante tra le funzioni matematiche e le procedure informatiche. Le procedure devono essere effettive.
+</p>
+<p>Come esempio, consideriamo il problema del calcolo delle radici quadrate. Possiamo definire la funzione radice quadrata come <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<msqrt>
+<mi>x</mi>
+</msqrt>
+<mspace width="thickmathspace"></mspace>
+<mspace width="thickmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thickmathspace"></mspace>
+<mspace width="thickmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>the</mtext>
+<mspace width="thickmathspace"></mspace>
+<mspace width="thickmathspace"></mspace>
+<mi>y</mi>
+</mrow>
+<mspace width="thickmathspace"></mspace>
+<mspace width="thickmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>such that</mtext>
+</mrow>
+<mspace width="thickmathspace"></mspace>
+<mspace width="thickmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo>≥<!-- ≥ --></mo>
+<mn>0</mn>
+</mrow>
+<mspace width="thickmathspace"></mspace>
+<mspace width="thickmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mtext>and</mtext>
+<mspace width="thickmathspace"></mspace>
+<mspace width="thickmathspace"></mspace>
+<msup>
+<mi>y</mi>
+<mn>2</mn>
+</msup>
+<mo>=</mo>
+<mi>x</mi>
+<mo>.</mo>
+</mrow>
+</math> Questa definizione descrive una funzione matematica perfettamente legittima. La potremmo usare per riconoscere se un numero è la radice quadrata di un altro, o per derivare fatti sulle radici quadrate in generale. D'altra parte, la definizione non descrive una procedura. Infatti, non ci dice quasi nulla su come trovare realmente la radice quadrata di un numero dato. Non aiuterà a risolvere il problema riformulare questa definizione in pseudo-Lisp:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">the y </span><span class="opn">(</span><span class="kwd">and</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;=</span><span class="pln"> y </span><span class="lit">0</span><span class="clo">)</span><span class="pln"> 
+              </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square y</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">))))</span></pre></div>
+<p>Questo solleva solo la questione.
+</p>
+<p>Il contrasto tra funzione e procedura riflette la distinzione generale tra la descrizione delle proprietà delle cose e la descrizione del modo di fare le cose, o, come viene spesso definita, la distinzione tra conoscenza dichiarativa e conoscenza imperativa. In matematica ci occupiamo solitamente di descrizioni dichiarative (cosa è), mentre in informatica ci occupiamo solitamente di descrizioni imperative (come fare).<a class="footnote_link" href="#FOOT20" id="DOCF20"><sup>20</sup></a>
+</p>
+<p>Come si calcola la radice quadrata? Il metodo più comune è quello di Newton, che prevede che ogni volta che abbiamo una stima <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> per il valore della radice quadrata di un numero <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math>, possiamo eseguire una semplice manipolazione per ottenere una stima migliore (più vicina alla radice quadrata reale) facendo la media di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> con <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>y</mi>
+</mrow>
+</math>. <a class="footnote_link" href="#FOOT21" id="DOCF21"><sup>21</sup></a> Ad esempio, possiamo calcolare la radice quadrata di 2 come segue. Supponiamo che la nostra stima iniziale sia 1:
+</p>
+<div class="example">
+<pre class="example">Guess     Quotient      Average
+
+1         (2/1)  = 2    ((2 + 1)/2)  = 1.5
+
+1.5       (2/1.5)       ((1.3333 + 1.5)/2)
+            = 1.3333      = 1.4167
+
+1.4167    (2/1.4167)    ((1.4167 + 1.4118)/2) 
+            = 1.4118      = 1.4142  
+
+1.4142    ...           ...
+</pre></div>
+<p>Continuando questo processo, otteniamo approssimazioni sempre migliori della radice quadrata.
+</p>
+<p>Ora formalizziamo il processo in termini di procedure. Iniziamo con un valore per il radicando (il numero di cui stiamo cercando di calcolare la radice quadrata) e un valore per la stima. Se la stima è sufficientemente buona per i nostri scopi, abbiamo finito; altrimenti dobbiamo ripetere il processo con una stima migliorata. Scriviamo questa strategia di base come una procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt-iter guess x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">good-enough? guess x</span><span class="clo">)</span><span class="pln">
+      guess
+      </span><span class="opn">(</span><span class="pln">sqrt-iter </span><span class="opn">(</span><span class="pln">improve guess x</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">)))</span></pre></div>
+<p>Una stima viene migliorata facendone la media con il quoziente del radicando e della stima precedente:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">improve guess x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">average guess </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> x guess</span><span class="clo">)))</span></pre></div>
+<p>dove
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">average x y</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x y</span><span class="clo">)</span><span class="pln"> </span><span class="lit">2</span><span class="clo">))</span></pre></div>
+<p>Dobbiamo anche dire cosa intendiamo per “sufficientemente buono”. Il seguente esempio serve a illustrare il concetto, ma non è un test particolarmente valido (vedi <a href="#Exercise-1_002e7">Esercizio 1.7</a>). L’idea è migliorare la risposta fino a renderla abbastanza vicina affinché il suo quadrato differisca dal radicando di meno di una tolleranza predefinita (qui 0,001):<a class="footnote_link" href="#FOOT22" id="DOCF22"><sup>22</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">good-enough? guess x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">&lt;</span><span class="pln"> </span><span class="opn">(</span><span class="pln">abs </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square guess</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">))</span><span class="pln"> </span><span class="lit">0.001</span><span class="clo">))</span></pre></div>
+<p>Infine, abbiamo bisogno di un modo per iniziare. Ad esempio, possiamo sempre supporre che la radice quadrata di qualsiasi numero sia 1:<a class="footnote_link" href="#FOOT23" id="DOCF23"><sup>23</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">sqrt-iter </span><span class="lit">1.0</span><span class="pln"> x</span><span class="clo">))</span></pre></div>
+<p>Se digitiamo queste definizioni all'interprete, possiamo utilizzare <code>sqrt</code> proprio come qualsiasi procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">sqrt </span><span class="lit">9</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">3.00009155413138</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">sqrt </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">100</span><span class="pln"> </span><span class="lit">37</span><span class="clo">))</span><span class="pln">
+</span><i><span class="lit">11.704699917758145</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">sqrt </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt </span><span class="lit">2</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt </span><span class="lit">3</span><span class="clo">)))</span><span class="pln">
+</span><i><span class="lit">1.7739279023207892</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">square </span><span class="opn">(</span><span class="pln">sqrt </span><span class="lit">1000</span><span class="clo">))</span><span class="pln">
+</span><i><span class="lit">1000.000369924366</span></i>
+</pre></div>
+<p>Il programma <code>sqrt</code> illustra anche che il semplice linguaggio procedurale che abbiamo introdotto finora è sufficiente per scrivere qualsiasi programma puramente numerico che si potrebbe scrivere in, ad esempio, C o Pascal. Questo potrebbe sembrare sorprendente, poiché non abbiamo incluso nel nostro linguaggio alcuna struttura iterativa (looping) che indichi al computer di fare qualcosa ancora e ancora. <code>Sqrt-iter</code>, d'altra parte, dimostra come l'iterazione possa essere realizzata senza alcuna struttura speciale diversa dalla normale capacità di chiamare una procedura.<a class="footnote_link" href="#FOOT24" id="DOCF24"><sup>24</sup></a>
+</p>
+<blockquote>
+<p><strong><a id="Exercise-1_002e6"></a>Esercizio 1.6:</strong> Alyssa P. Hacker non capisce perché <code>if</code> debba essere fornito come forma speciale. “Perché non posso semplicemente definirlo come una procedura ordinaria in termini di <code>cond</code>?” chiede. La sua amica Eva Lu Ator sostiene che questo può effettivamente essere fatto, e definisce una nuova versione di <code>if</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">new-if predicate 
+                then-clause 
+                else-clause</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">(</span><span class="pln">predicate then-clause</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> else-clause</span><span class="clo">)))</span></pre></div>
+<p>Eva mostra il programma ad Alyssa:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">new-if </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> </span><span class="lit">2</span><span class="pln"> </span><span class="lit">3</span><span class="clo">)</span><span class="pln"> </span><span class="lit">0</span><span class="pln"> </span><span class="lit">5</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">5</span></i><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">new-if </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="lit">0</span><span class="pln"> </span><span class="lit">5</span><span class="clo">)</span><span class="pln">
+</span><i><span class="lit">0</span></i>
+</pre></div>
+<p>Felice, Alyssa usa <code>new-if</code> per riscrivere il programma per la radice quadrata:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt-iter guess x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">new-if </span><span class="opn">(</span><span class="pln">good-enough? guess x</span><span class="clo">)</span><span class="pln">
+          guess
+          </span><span class="opn">(</span><span class="pln">sqrt-iter </span><span class="opn">(</span><span class="pln">improve guess x</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">)))</span></pre></div>
+<p>Che cosa accade quando Alyssa tenta di utilizzare questo metodo per calcolare radici quadrate? Spiegare.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e7"></a>Esercizio 1.7:</strong> Il <code>good-enough?</code>test utilizzato per calcolare le radici quadrate non sarà molto efficace per trovare le radici quadrate di numeri molto piccoli. Inoltre, nei computer reali, le operazioni aritmetiche vengono quasi sempre eseguite con una precisione limitata. Questo rende il nostro test inadeguato per i numeri molto grandi. Spieghi queste affermazioni, fornendo esempi che mostrano come il test fallisca per i numeri piccoli e grandi. Una strategia alternativa per implementare <code>good-enough?</code> è osservare come <code>guess</code> cambia da un'iterazione all'altra e interrompere quando il cambiamento è una frazione molto piccola della stima. Progetta una procedura di radice quadrata che utilizzi questo tipo di test finale. Funziona meglio per i numeri piccoli e grandi?
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-1_002e8"></a>Esercizio 1.8:</strong> Il metodo di Newton per le radici cubiche si basa sul fatto che se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> è un'approssimazione della radice cubica di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math>, allora una migliore approssimazione è data dal valore <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<msup>
+<mi>y</mi>
+<mn>2</mn>
+</msup>
+</mrow>
+<mo>+</mo>
+<mn>2</mn>
+<mi>y</mi>
+</mrow>
+<mn>3</mn>
+</mfrac>
+<mo>.</mo>
+</mrow>
+</math> Usa questa formula per implementare una procedura di radice cubica analoga alla procedura di radice quadrata. (In <a href="1_002e3.html#g_t1_002e3_002e4">1.3.4</a> vedremo come implementare il metodo di Newton in generale come un'astrazione di queste procedure di radice quadrata e cubica.)
+</p></blockquote>
+<a id="g_t1_002e1_002e8"></a>
+<a id="Procedures-as-Black_002dBox-Abstractions"></a>
+<h4 class="subsection"><span class="secnum">1.1.8</span><span class="sectitle">Procedure come astrazioni a scatola nera</span></h4>
+<p><code>Sqrt</code> Questo è il nostro primo esempio di un processo definito da un insieme di procedure definite reciprocamente. Osserva che la definizione di <code>sqrt-iter</code> è <em><a id="index-recursive-1"></a>ricorsiva</em>; cioè, la procedura è definita in termini di sé stessa. L'idea di poter definire una procedura in termini di sé stessa può essere disturbante; può sembrare poco chiaro come una definizione "circolare" possa avere senso, e tanto meno specificare un processo ben definito da eseguire da un computer. Ciò verrà affrontato con maggiore attenzione in <a href="1_002e2.html#g_t1_002e2">1.2</a>. Ma prima consideriamo alcuni altri punti importanti illustrati dall'esempio <code>sqrt</code>.
+</p>
+<p>Osserva che il problema del calcolo delle radici quadrate si divide naturalmente in una serie di sottoproblemi: come capire se una stima è sufficientemente buona, come migliorare una stima, e così via. Ognuna di queste attività viene realizzata da una procedura separata. L'intero programma <code>sqrt</code> può essere considerato come un insieme di procedure (mostrate nella <a href="#Figure-1_002e2">Figura 1.2</a>) che riflette la decomposizione del problema in sottoproblemi.
+</p>
+<figure class="float">
+<a id="Figure-1_002e2"></a>
+<object data="../assets/Fig1.2.std.svg" style="width: 34.97ex; height: 15.63ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 1.2:</strong> Decomposizione procedurale del programma <code>sqrt</code>.</p>
+</figcaption>
+</figure>
+<p>L'importanza di questa strategia di decomposizione non consiste semplicemente nel dividere il programma in parti. In fondo, potremmo prendere qualsiasi programma grande e dividerlo in parti: le prime dieci righe, le successive dieci righe, le successive dieci righe e così via. Piuttosto, è cruciale che ogni procedura compia un'attività identificabile che possa essere utilizzata come modulo nella definizione di altre procedure. Ad esempio, quando definiamo la procedura <code>good-enough?</code> in termini di <code>square</code>, siamo in grado di considerare la procedura <code>square</code> come una “scatola nera”. In quel momento non ci preoccupiamo di <em>come</em> la procedura calcola il suo risultato, ma solo del fatto che calcoli il quadrato. I dettagli di come il quadrato viene calcolato possono essere omessi, per essere considerati in un momento successivo. Infatti, per quanto riguarda la procedura <code>good-enough?</code>, <code>square</code> non è proprio una procedura, ma piuttosto un'astrazione di una procedura, una cosiddetta <em><a id="index-procedural-abstraction"></a>astrazione procedurale</em>. A questo livello di astrazione, qualsiasi procedura che calcoli il quadrato è ugualmente buona.
+</p>
+<p>Quindi, considerando solo i valori che restituiscono, i seguenti due procedimenti per il quadrato di un numero dovrebbero essere indistinguibili. Ogni procedimento prende un argomento numerico e produce il quadrato di quel numero come valore. <a class="footnote_link" href="#FOOT25" id="DOCF25"><sup>25</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x x</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square x</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pln">exp </span><span class="opn">(</span><span class="pln">double </span><span class="opn">(</span><span class="pln">log x</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">double x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x x</span><span class="clo">))</span></pre></div>
+<p>Quindi una definizione di procedura dovrebbe essere in grado di nascondere i dettagli. Gli utenti della procedura potrebbero non averla scritta loro stessi, ma averla ottenuta da un altro programmatore come una scatola nera. Un utente non dovrebbe aver bisogno di sapere come la procedura è implementata per poterla utilizzare.
+</p>
+<a id="Local-names"></a>
+<h5 class="subsubheading">Nomi locali</h5>
+<p>Un dettaglio dell'implementazione di una procedura che non dovrebbe interessare all'utente della procedura è la scelta dei nomi dei parametri formali della procedura da parte dell'implementatore. Pertanto, le seguenti procedure non dovrebbero essere distinguibili:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x x</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> y y</span><span class="clo">))</span></pre></div>
+<p>Questo principio – che il significato di una procedura debba essere indipendente dai nomi dei parametri utilizzati dal suo autore – sembra essere ovvio, ma le sue conseguenze sono profonde. La conseguenza più semplice è che i nomi dei parametri di una procedura devono essere locali al corpo della procedura. Ad esempio, abbiamo utilizzato <code>square</code> nella definizione di <code>good-enough?</code> nella nostra procedura per la radice quadrata:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">good-enough? guess x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">&lt;</span><span class="pln"> </span><span class="opn">(</span><span class="pln">abs </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square guess</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">))</span><span class="pln"> </span><span class="lit">0.001</span><span class="clo">))</span></pre></div>
+<p>L'intenzione dell'autore di <code>good-enough?</code> è determinare se il quadrato del primo argomento è all'interno di una data tolleranza rispetto al secondo argomento. Vediamo che l'autore di <code>good-enough?</code> ha usato il nome <code>guess</code> per riferirsi al primo argomento e <code>x</code> per riferirsi al secondo argomento. L'argomento di <code>square</code> è <code>guess</code>. Se l'autore di <code>square</code> usasse <code>x</code> (come sopra) per riferirsi a quell'argomento, vedremmo che il <code>x</code> in <code>good-enough?</code> deve essere un <code>x</code> diverso da quello in <code>square</code>. L'esecuzione della procedura <code>square</code> non deve influire sul valore di <code>x</code> usato da <code>good-enough?</code>, perché quel valore di <code>x</code> potrebbe servire a <code>good-enough?</code> dopo che <code>square</code> ha finito di calcolare.
+</p>
+<p>Se i parametri non fossero locali ai corpi delle rispettive procedure, il parametro <code>x</code> in <code>square</code> potrebbe essere confuso con il parametro <code>x</code> in <code>good-enough?</code>, e il comportamento di <code>good-enough?</code> dipenderebbe dalla versione di <code>square</code> che usiamo. Pertanto, <code>square</code> non sarebbe la scatola nera che desideriamo.
+</p>
+<p>Un parametro formale di una procedura ha un ruolo molto speciale nella definizione della procedura, in quanto non importa quale nome abbia il parametro formale. Un tale nome viene chiamato <em><a id="index-bound-variable"></a>variabile legata</em>, e diciamo che la definizione della procedura <em><a id="index-binds"></a>lega</em> i suoi parametri formali. Il significato di una definizione di procedura rimane invariato se una variabile legata viene costantemente rinominata in tutta la definizione.<a class="footnote_link" href="#FOOT26" id="DOCF26"><sup>26</sup></a> Se una variabile non è legata, diciamo che è <em><a id="index-free"></a>libera</em>. L'insieme di espressioni per le quali una binding definisce un nome viene chiamato il <em><a id="index-scope"></a>scope</em> di quel nome. In una definizione di procedura, le variabili legate dichiarate come i parametri formali della procedura hanno il corpo della procedura come loro scope.
+</p>
+<p>Nella definizione di <code>good-enough?</code> sopra, <code>guess</code> e <code>x</code> sono variabili legate, ma <code>&lt;</code>, <code>-</code>, <code>abs</code> e <code>square</code> sono libere. Il significato di <code>good-enough?</code> dovrebbe essere indipendente dai nomi che scegliamo per <code>guess</code> e <code>x</code>, purché siano distinti e diversi da <code>&lt;</code>, <code>-</code>, <code>abs</code> e <code>square</code>. (Se avessimo rinominato <code>guess</code> in <code>abs</code>, avremmo introdotto un errore, poiché <em><a id="index-capturing"></a>catturerebbe</em> la variabile <code>abs</code>. Sarebbe passata da libera a legata.) Il significato di <code>good-enough?</code> non è indipendente dai nomi delle sue variabili libere, tuttavia. Dipende sicuramente dal fatto (esterno a questa definizione) che il simbolo <code>abs</code> indica una procedura per calcolare il valore assoluto di un numero. <code>Good-enough?</code> calcolerà una funzione diversa se sostituiremo <code>cos</code> con <code>abs</code> nella sua definizione.
+</p>
+<a id="Internal-definitions-and-block-structure"></a>
+<h5 class="subsubheading">Definizioni interne e struttura a blocchi</h5>
+<p>Abbiamo a disposizione un tipo di isolamento dei nomi: i parametri formali di una procedura sono locali al corpo della procedura. Il programma per la radice quadrata illustra un altro modo in cui vorremmo controllare l'uso dei nomi. Il programma esistente è composto da procedure separate:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt x</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pln">sqrt-iter </span><span class="lit">1.0</span><span class="pln"> x</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt-iter guess x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">good-enough? guess x</span><span class="clo">)</span><span class="pln">
+      guess
+      </span><span class="opn">(</span><span class="pln">sqrt-iter </span><span class="opn">(</span><span class="pln">improve guess x</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">good-enough? guess x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">&lt;</span><span class="pln"> </span><span class="opn">(</span><span class="pln">abs </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square guess</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">))</span><span class="pln"> </span><span class="lit">0.001</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">improve guess x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">average guess </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> x guess</span><span class="clo">)))</span></pre></div>
+<p>Il problema di questo programma è che la sola procedura importante per gli utenti di <code>sqrt</code> è <code>sqrt</code>. Le altre procedure (<code>sqrt-iter</code>, <code>good-enough?</code> e <code>improve</code>) non fanno che ingombrare la loro mente. Non possono definire un'altra procedura chiamata <code>good-enough?</code> come parte di un altro programma per lavorare insieme al programma della radice quadrata, perché <code>sqrt</code> ne ha bisogno. Il problema è particolarmente grave nella costruzione di grandi sistemi da parte di molti programmatori separati. Ad esempio, nella costruzione di una grande libreria di procedure numeriche, molte funzioni numeriche vengono calcolate come successive approssimazioni e quindi potrebbero avere procedure denominate <code>good-enough?</code> e <code>improve</code> come procedure ausiliarie. Vorremmo localizzare le sottoprocedure, nascondendole all'interno di <code>sqrt</code> in modo che <code>sqrt</code> possa coesistere con altre successive approssimazioni, ognuna con la propria procedura privata <code>good-enough?</code>. Per rendere possibile questo, permettiamo a una procedura di avere definizioni interne che sono locali a quella procedura. Ad esempio, nel problema della radice quadrata possiamo scrivere
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">good-enough? guess x</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pun">&lt;</span><span class="pln"> </span><span class="opn">(</span><span class="pln">abs </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square guess</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">))</span><span class="pln"> </span><span class="lit">0.001</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">improve guess x</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">average guess </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> x guess</span><span class="clo">)))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt-iter guess x</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">good-enough? guess x</span><span class="clo">)</span><span class="pln">
+        guess
+        </span><span class="opn">(</span><span class="pln">sqrt-iter </span><span class="opn">(</span><span class="pln">improve guess x</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">)))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">sqrt-iter </span><span class="lit">1.0</span><span class="pln"> x</span><span class="clo">))</span></pre></div>
+<p>Questa annidamento di definizioni, chiamata <em><a id="index-block-structure"></a>struttura a blocchi</em>, è fondamentalmente la soluzione giusta al problema più semplice di pacchettizzazione dei nomi. Ma c'è un'idea migliore che si cela qui. Oltre a internalizzare le definizioni delle procedure ausiliarie, possiamo semplificarle. Poiché <code>x</code> è legato nella definizione di <code>sqrt</code>, le procedure <code>good-enough?</code>, <code>improve</code> e <code>sqrt-iter</code>, definite internamente a <code>sqrt</code>, sono nell'scope di <code>x</code>. Pertanto, non è necessario passare <code>x</code> esplicitamente a ciascuna di queste procedure. Al contrario, permettiamo a <code>x</code> di essere una variabile libera nelle definizioni interne, come mostrato di seguito. Allora <code>x</code> ottiene il suo valore dall'argomento con cui viene chiamata la procedura contenitrice <code>sqrt</code>. Questa disciplina è chiamata <em><a id="index-lexical-scoping"></a>lexical scoping</em>.<a class="footnote_link" href="#FOOT27" id="DOCF27"><sup>27</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">good-enough? guess</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pun">&lt;</span><span class="pln"> </span><span class="opn">(</span><span class="pln">abs </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square guess</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">))</span><span class="pln"> </span><span class="lit">0.001</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">improve guess</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">average guess </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> x guess</span><span class="clo">)))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt-iter guess</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">good-enough? guess</span><span class="clo">)</span><span class="pln">
+        guess
+        </span><span class="opn">(</span><span class="pln">sqrt-iter </span><span class="opn">(</span><span class="pln">improve guess</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">sqrt-iter </span><span class="lit">1.0</span><span class="clo">))</span></pre></div>
+<p>Utilizzeremo la struttura a blocchi in modo esteso per aiutarci a dividere i programmi grandi in pezzi gestibili.<a class="footnote_link" href="#FOOT28" id="DOCF28"><sup>28</sup></a> L'idea della struttura a blocchi è nata con il linguaggio di programmazione Algol 60. Si trova nella maggior parte dei linguaggi di programmazione avanzati ed è un importante strumento per aiutare a organizzare la costruzione di programmi grandi.
+</p>
+<div class="footnote">
+<h4 class="footnotes-heading">Note a piè di pagina</h4>
+<div id="FOOT4"><p><a class="footnote_backlink" href="#DOCF4"><sup>4</sup></a> La caratterizzazione dei numeri come “dati semplici” è una spudorata menzogna. In realtà, il trattamento dei numeri è uno degli aspetti più complicati e più confusi di qualsiasi linguaggio di programmazione. Alcuni problemi tipici sono i seguenti: alcuni sistemi informatici distinguono gli <em><a id="index-integers"></a>interi</em>, come 2, dai <em><a id="index-real-numbers"></a>numeri reali</em>, come 2,71. Il numero reale 2,00 è diverso dall’intero 2? Le operazioni aritmetiche utilizzate per gli interi sono le stesse delle operazioni utilizzate per i numeri reali? 6 diviso 2 produce 3 o 3,0? Fino a che numero possiamo rappresentare? Quanti posti decimali di precisione possiamo rappresentare? L’intervallo degli interi è lo stesso dell’intervallo dei numeri reali? Oltre a queste domande, naturalmente, c’è una serie di problemi relativi agli errori di arrotondamento e di troncamento – tutta la scienza dell’analisi numerica. Poiché il nostro obiettivo in questo libro è la progettazione di programmi su larga scala piuttosto che le tecniche numeriche, ignoreremo questi problemi. Gli esempi numerici in questo capitolo mostreranno il solito comportamento di arrotondamento che si osserva quando si utilizzano operazioni aritmetiche che preservano un numero limitato di posti decimali di precisione in operazioni non intere.</p>
+</div>
+<div id="FOOT5"><p><a class="footnote_backlink" href="#DOCF5"><sup>5</sup></a> In tutto questo libro, quando vogliamo sottolineare la distinzione tra l'input digitato dall'utente e la risposta stampata dall'interprete, mostreremo quest'ultima in caratteri obliqui.</p>
+</div>
+<div id="FOOT6"><p><a class="footnote_backlink" href="#DOCF6"><sup>6</sup></a> Lisp sistemi offrono solitamente funzionalità per aiutare l'utente nella formattazione delle espressioni. Due funzionalità particolarmente utili sono quella che indenta automaticamente alla posizione corretta di stampa quando viene iniziata una nuova riga e quella che evidenzia la parentesi di apertura corrispondente quando viene digitata una parentesi di chiusura.</p>
+</div>
+<div id="FOOT7"><p><a class="footnote_backlink" href="#DOCF7"><sup>7</sup></a> Lisp rispetta la convenzione che ogni espressione abbia un valore. Questa convenzione, insieme alla vecchia reputazione di Lisp come linguaggio inefficiente, è la fonte della battuta di Alan Perlis (parafrasando Oscar Wilde) che "i programmatori di Lisp conoscono il valore di tutto, ma il costo di nulla".</p>
+</div>
+<div id="FOOT8"><p><a class="footnote_backlink" href="#DOCF8"><sup>8</sup></a> In questo libro, non mostriamo la risposta dell'interprete alla valutazione delle definizioni, poiché questa dipende fortemente dall'implementazione.</p>
+</div>
+<div id="FOOT9"><p><a class="footnote_backlink" href="#DOCF9"><sup>9</sup></a> <a href="Chapter-3.html#Chapter-3">Capitolo 3</a> dimostrerà che questa nozione di ambiente è fondamentale, sia per comprendere come funziona l'interprete che per implementare gli interpreti.</p>
+</div>
+<div id="FOOT10"><p><a class="footnote_backlink" href="#DOCF10"><sup>10</sup></a> Potrebbe sembrare strano che la regola di valutazione dica, come parte del primo passo, che dobbiamo valutare l'elemento più a sinistra di una combinazione, dato che a questo punto può essere solo un operatore come <code>+</code> o <code>*</code> che rappresenta una procedura primitiva predefinita come l'addizione o la moltiplicazione. Vedremo più avanti che è utile essere in grado di lavorare con combinazioni i cui operatori sono esse stesse espressioni composte.</p>
+</div>
+<div id="FOOT11"><p><a class="footnote_backlink" href="#DOCF11"><sup>11</sup></a> Forme sintattiche speciali che sono semplicemente strutture superficiali alternative convenienti per cose che possono essere scritte in modi più uniformi vengono a volte chiamate <em><a id="index-syntactic-sugar"></a>zucchero sintattico</em>, per usare un'espressione coniata da Peter Landin. In confronto agli utenti di altri linguaggi, i Lisp programmatori, di regola, sono meno preoccupati per questioni di sintassi. (Al contrario, esaminate un qualsiasi manuale di Pascal e notate quanto di esso è dedicato a descrizioni della sintassi.) Questo disprezzo per la sintassi è dovuto in parte alla flessibilità di Lisp, che rende facile cambiare la sintassi superficiale, e in parte all'osservazione che molte costruzioni sintattiche "convenienti", che rendono il linguaggio meno uniforme, finiscono per causare più problemi di quanto non valgano quando i programmi diventano grandi e complessi. Nelle parole di Alan Perlis: "Lo zucchero sintattico causa il cancro del punto e virgola."</p>
+</div>
+<div id="FOOT12"><p><a class="footnote_backlink" href="#DOCF12"><sup>12</sup></a> Osserva che qui si combinano due operazioni diverse: stiamo creando la procedura e stiamo dando a quest'ultima il nome <code>square</code>. È possibile, e di fatto importante, separare queste due nozioni: creare procedure senza dar loro un nome e dare un nome a procedure che sono già state create. Vedremo come fare questo in <a href="1_002e3.html#g_t1_002e3_002e2">1.3.2</a>.</p>
+</div>
+<div id="FOOT13"><p><a class="footnote_backlink" href="#DOCF13"><sup>13</sup></a> Nel corso di questo libro, descriveremo la sintassi generale delle espressioni utilizzando simboli in corsivo delimitati da parentesi angolari—ad esempio, <code>⟨</code><var>name</var><code>⟩</code>—per indicare gli “slot” nell’espressione da riempire quando tale espressione viene effettivamente utilizzata.</p>
+</div>
+<div id="FOOT14"><p><a class="footnote_backlink" href="#DOCF14"><sup>14</sup></a> Più in generale, il corpo della procedura può essere una sequenza di espressioni. In questo caso, l'interprete valuta ogni espressione della sequenza una alla volta e restituisce il valore dell'espressione finale come valore dell'applicazione della procedura.</p>
+</div>
+<div id="FOOT15"><p><a class="footnote_backlink" href="#DOCF15"><sup>15</sup></a> Nonostante la semplicità dell'idea della sostituzione, si rivela sorprendentemente complicato fornire una definizione matematica rigorosa del processo di sostituzione. Il problema deriva dalla possibilità di confusione tra i nomi utilizzati per i parametri formali di una procedura e i (possibilmente identici) nomi utilizzati nelle espressioni a cui la procedura può essere applicata. Infatti, c'è una lunga storia di definizioni errate della <em><a id="index-substitution"></a>sostituzione</em> nella letteratura sulla logica e sulla semantica della programmazione. Vedi <a href="References.html#Stoy-1977">Stoy 1977</a> per un'attenta discussione della sostituzione.</p>
+</div>
+<div id="FOOT16"><p><a class="footnote_backlink" href="#DOCF16"><sup>16</sup></a> Nel <a href="Chapter-3.html#Chapter-3">Capitolo 3</a> introdurremo l'<em><a id="index-stream-processing"></a>stream processing</em>, che è un modo per gestire strutture di dati apparentemente "infiniti" incorporando una forma limitata di valutazione di ordine normale. Nel <a href="4_002e2.html#g_t4_002e2">4.2</a> modificheremo l'interprete Scheme per produrre una variante a ordine normale di Scheme.</p>
+</div>
+<div id="FOOT17"><p><a class="footnote_backlink" href="#DOCF17"><sup>17</sup></a> “Interpretato come vero o falso” significa questo: In Scheme, ci sono due valori distinti che sono indicati dalle costanti <code>#t</code> e <code>#f</code>. Quando l’interprete controlla il valore di un predicato, interpreta <code>#f</code> come falso. Qualsiasi altro valore viene trattato come vero. (Quindi, fornire <code>#t</code> è logicamente inutile, ma è conveniente.) In questo libro utilizzeremo i nomi <code>true</code> e <code>false</code>, che sono associati ai valori <code>#t</code> e <code>#f</code> rispettivamente.</p>
+</div>
+<div id="FOOT18"><p><a class="footnote_backlink" href="#DOCF18"><sup>18</sup></a> <code>Abs</code> utilizza anche l'operatore "minus" <code>-</code>, che, quando utilizzato con un solo operando, come in <code>(- x)</code>, indica la negazione.</p>
+</div>
+<div id="FOOT19"><p><a class="footnote_backlink" href="#DOCF19"><sup>19</sup></a> Una differenza minore tra <code>if</code> e <code>cond</code> è che la parte <code>⟨</code><var>e</var><code>⟩</code> di ogni clausola <code>cond</code> può essere una sequenza di espressioni. Se la corrispondente <code>⟨</code><var>p</var><code>⟩</code> si rivela vera, le espressioni <code>⟨</code><var>e</var><code>⟩</code> vengono valutate in sequenza e il valore dell'espressione finale nella sequenza viene restituito come valore della <code>cond</code>. In un'espressione <code>if</code>, tuttavia, <code>⟨</code><var>consequent</var><code>⟩</code> e <code>⟨</code><var>alternative</var><code>⟩</code> devono essere singole espressioni.</p>
+</div>
+<div id="FOOT20"><p><a class="footnote_backlink" href="#DOCF20"><sup>20</sup></a> Le descrizioni dichiarative e imperative sono strettamente correlate, come lo sono la matematica e l'informatica. Ad esempio, dire che la risposta prodotta da un programma è “corretta” significa fare un'affermazione dichiarativa sul programma. Esiste un'ampia ricerca volta a stabilire tecniche per dimostrare che i programmi sono corretti, e gran parte della difficoltà tecnica di questo argomento riguarda la transizione tra affermazioni imperative (da cui sono costruiti i programmi) e affermazioni dichiarative (che possono essere usate per dedurre proprietà). In un ambito correlato, un'importante area attuale nella progettazione dei linguaggi di programmazione è l'esplorazione dei cosiddetti linguaggi di livello molto alto, in cui si programma effettivamente in termini di affermazioni dichiarative. L'idea è rendere gli interpreti abbastanza sofisticati da generare automaticamente la conoscenza del “come fare” a partire dalla conoscenza del “cosa è” specificata dal programmatore. Questo non è possibile in generale, ma ci sono aree importanti in cui sono stati compiuti progressi. Torneremo su questa idea nel <a href="Chapter-4.html#Chapter-4">Capitolo 4</a>.</p>
+</div>
+<div id="FOOT21"><p><a class="footnote_backlink" href="#DOCF21"><sup>21</sup></a> Questo algoritmo della radice quadrata è in realtà un caso particolare del metodo di Newton, che è una tecnica generale per trovare radici di equazioni. L'algoritmo della radice quadrata stesso è stato sviluppato da Erone di Alessandria nel primo secolo <abbr>A.D.</abbr> Vedremo come esprimere il metodo generale di Newton come una procedura Lisp in <a href="1_002e3.html#g_t1_002e3_002e4">1.3.4</a>.</p>
+</div>
+<div id="FOOT22"><p><a class="footnote_backlink" href="#DOCF22"><sup>22</sup></a> Di solito daremo ai predicati nomi che finiscono con punti interrogativi, per aiutarci a ricordare che si tratta di predicati. Questo è solo una convenzione stilistica. Per quanto riguarda l'interprete, il punto interrogativo è solo un carattere ordinario.</p>
+</div>
+<div id="FOOT23"><p><a class="footnote_backlink" href="#DOCF23"><sup>23</sup></a> Osserviamo che esprimiamo la nostra stima iniziale come 1.0 piuttosto che 1. Ciò non farebbe alcuna differenza in molte implementazioni Lisp. <abbr>MIT</abbr> Scheme, tuttavia, distingue tra interi esatti e valori decimali, e la divisione di due interi produce un numero razionale piuttosto che un decimale. Ad esempio, dividendo 10 per 6 si ottiene 5/3, mentre dividendo 10.0 per 6.0 si ottiene 1.6666666666666667. (Impareremo come implementare l'aritmetica sui numeri razionali in <a href="2_002e1.html#g_t2_002e1_002e1">2.1.1</a>.) Se iniziamo con una stima iniziale di 1 nel nostro programma per la radice quadrata, e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> è un intero esatto, tutti i valori successivi prodotti nel calcolo della radice quadrata saranno numeri razionali piuttosto che decimali. Le operazioni miste su numeri razionali e decimali producono sempre decimali, quindi iniziare con una stima iniziale di 1.0 forza tutti i valori successivi a essere decimali.</p>
+</div>
+<div id="FOOT24"><p><a class="footnote_backlink" href="#DOCF24"><sup>24</sup></a> I lettori che si preoccupano dei problemi di efficienza legati all'uso delle chiamate di procedura per implementare l'iterazione dovrebbero notare le osservazioni su "tail recursion" in <a href="1_002e2.html#g_t1_002e2_002e1">1.2.1</a>.</p>
+</div>
+<div id="FOOT25"><p><a class="footnote_backlink" href="#DOCF25"><sup>25</sup></a> Non è nemmeno chiaro quale di queste procedure sia un'implementazione più efficiente. Questo dipende dall'hardware disponibile. Esistono macchine per le quali l'implementazione "ovvia" è quella meno efficiente. Consideriamo una macchina che dispone di estese tabelle di logaritmi e antilogaritmi memorizzate in modo molto efficiente.</p>
+</div>
+<div id="FOOT26"><p><a class="footnote_backlink" href="#DOCF26"><sup>26</sup></a> Il concetto di rinominazione coerente è in realtà sottile e difficile da definire formalmente. Famosi logici hanno commesso errori imbarazzanti in questo campo.</p>
+</div>
+<div id="FOOT27"><p><a class="footnote_backlink" href="#DOCF27"><sup>27</sup></a> Lexical scoping impone che le variabili libere in una procedura si riferiscano ai bindings creati dalle definizioni di procedura incluse; cioè, vengono ricercate nell'ambiente in cui la procedura è stata definita. Vedremo come funziona questo in dettaglio nel capitolo 3, quando studieremo gli ambienti e il comportamento dettagliato dell'interprete.<a id="Footnote-28"></a></p>
+</div>
+<div id="FOOT28"><p><a class="footnote_backlink" href="#DOCF28"><sup>28</sup></a> Le definizioni incorporate devono venire prima nel corpo di una procedura. La gestione non è responsabile delle conseguenze dell'esecuzione di programmi che intrecciano definizione e utilizzo.</p>
+</div>
+</div>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="1_002e2.html#g_t1_002e2" rel="next">1.2</a>, Precedente: <a accesskey="p" href="Chapter-1.html#Chapter-1" rel="prev">Capitolo 1</a>, Superiore: <a accesskey="u" href="#g_t1_002e1" rel="prev">1.1</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+</section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
+<footer class="sicp-ita-attribution" style="margin-top:2.5em;padding:1em 0;border-top:1px solid #ccc;font-size:0.85em;color:#444;text-align:center;"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>
+</html>

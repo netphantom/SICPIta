@@ -1,0 +1,837 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it" xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<!-- Created by GNU Texinfo 5.1, http://www.gnu.org/software/texinfo/ -->
+<head>
+<title>Structure and Interpretation of Computer Programs, 2e: 2.4</title>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 2.4" name="description"/>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 2.4" name="keywords"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="texi2any" name="Generator"/>
+<meta charset="utf-8"/>
+<link href="index.html#Top" rel="start" title="In alto"/>
+<link href="Term-Index.html#Term-Index" rel="index" title="Indice dei termini"/>
+<link href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti"/>
+<link href="Chapter-2.html#Chapter-2" rel="prev" title="Capitolo 2"/>
+<link href="2_002e5.html#g_t2_002e5" rel="next" title="2.5"/>
+<link href="2_002e3.html#g_t2_002e3_002e4" rel="prev" title="2.3.4"/>
+<link href="../assets/style.css" rel="stylesheet" type="text/css"/>
+<link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
+<script src="../assets/jquery.min.js" type="text/javascript"></script>
+<script src="../assets/footnotes.js" type="text/javascript"></script>
+<script src="../assets/browsertest.js" type="text/javascript"></script>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<body>
+<section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t2_002e4"></a>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="2_002e5.html#g_t2_002e5" rel="next">2.5</a>, Precedente: <a accesskey="p" href="2_002e3.html#g_t2_002e3" rel="prev">2.3</a>, In alto: <a accesskey="u" href="Chapter-2.html#Chapter-2" rel="prev">Capitolo 2</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+<a id="Multiple-Representations-for-Abstract-Data"></a>
+<h3 class="section"><span class="secnum">2.4</span><span class="sectitle">Rappresentazioni multiple per dati astratti</span></h3>
+<p>Abbiamo introdotto l'astrazione dei dati, una metodologia per strutturare i sistemi in modo che gran parte di un programma possa essere specificata indipendentemente dalle scelte necessarie per implementare gli oggetti dati manipolati dal programma. Ad esempio, abbiamo visto in <a href="2_002e1.html#g_t2_002e1_002e1">2.1.1</a> come separare il compito di progettare un programma che utilizza numeri razionali dal compito di implementare i numeri razionali in termini dei meccanismi primitivi del linguaggio informatico per la costruzione di dati composti. L'idea chiave era quella di erigere una barriera di astrazione – in questo caso, i selezionatori e i costruttori per i numeri razionali (<code>make-rat</code>, <code>numer</code>, <code>denom</code>) – che isola il modo in cui i numeri razionali vengono utilizzati dalla loro rappresentazione sottostante in termini di struttura di lista. Una simile barriera di astrazione isola i dettagli delle procedure che eseguono l'aritmetica razionale (<code>add-rat</code>, <code>sub-rat</code>, <code>mul-rat</code>, e <code>div-rat</code>) dalle procedure di livello superiore che utilizzano i numeri razionali. Il programma risultante ha la struttura mostrata in <a href="2_002e1.html#Figure-2_002e1">Figura 2.1</a>.
+</p>
+<p>Queste barriere di astrazione dei dati sono strumenti potenti per il controllo della complessità. Isolando le rappresentazioni sottostanti degli oggetti dati, possiamo dividere il compito di progettazione di un programma grande in compiti più piccoli che possono essere eseguiti separatamente. Ma questo tipo di astrazione dei dati non è ancora abbastanza potente, perché non sempre ha senso parlare di "la rappresentazione sottostante" per un oggetto dati.
+</p>
+<p>In primo luogo, potrebbe esserci più di una rappresentazione utile per un oggetto di dati, e potremmo voler progettare sistemi che possano gestire più rappresentazioni. Per prendere un esempio semplice, i numeri complessi possono essere rappresentati in due modi quasi equivalenti: nella forma rettangolare (parte reale e immaginaria) e nella forma polare (magnitudine e angolo). A volte la forma rettangolare è più appropriata e a volte la forma polare è più appropriata. Infatti, è perfettamente plausibile immaginare un sistema in cui i numeri complessi sono rappresentati in entrambi i modi, e in cui le procedure per manipolare i numeri complessi funzionano con entrambe le rappresentazioni.
+</p>
+<p>Più importante ancora, i sistemi di programmazione sono spesso progettati da molte persone che lavorano per periodi prolungati, soggetti a requisiti che cambiano nel tempo. In un ambiente di questo tipo, non è semplicemente possibile che tutti concordino in anticipo sulle scelte di rappresentazione dei dati. Pertanto, oltre alle barriere di astrazione dei dati che isolano la rappresentazione dall'uso, abbiamo bisogno di barriere di astrazione che isolino le diverse scelte di progettazione l'una dall'altra e permettano a scelte diverse di coesistere in un unico programma. Inoltre, dato che i programmi grandi sono spesso creati combinando moduli preesistenti progettati in modo isolato, abbiamo bisogno di convenzioni che permettano ai programmatori di incorporare i moduli in sistemi più grandi <em><a id="index-additively-1"></a>additivamente</em>, cioè senza doverli ridisegnare o reimplementare.
+</p>
+<p>In questa sezione impareremo a gestire i dati che possono essere rappresentati in modi diversi da diverse parti di un programma. Ciò richiede la costruzione di <em><a id="index-generic-procedures-1"></a>procedure generiche</em>—procedure che possono operare su dati che possono essere rappresentati in più di un modo. La nostra principale tecnica per costruire procedure generiche sarà lavorare in termini di oggetti dati che hanno <em><a id="index-type-tags"></a>etichette di tipo</em>, ossia oggetti dati che includono informazioni esplicite su come devono essere elaborati. Discuteremo anche la programmazione <em><a id="index-data_002ddirected"></a>data-directed</em>, una strategia di implementazione potente e conveniente per assemblare in modo additivo sistemi con operazioni generiche.
+</p>
+<p>Cominciamo con il semplice esempio dei numeri complessi. Vedremo come le etichette di tipo e lo stile data-directed ci permettono di progettare rappresentazioni rettangolari e polari separate per i numeri complessi, mantenendo la nozione di un oggetto di dati “numero complesso” astratto. Lo realizzeremo definendo procedure aritmetiche per i numeri complessi (<code>add-complex</code>, <code>sub-complex</code>, <code>mul-complex</code> e <code>div-complex</code>) in termini di selezionatori generici che accedono a parti di un numero complesso indipendentemente dalla sua rappresentazione. Il sistema di numeri complessi risultante, come mostrato in <a href="#Figure-2_002e19">Figura 2.19</a>, contiene due tipi diversi di barriere di astrazione. Le barriere “orizzontali” svolgono la stessa funzione di quelle in <a href="2_002e1.html#Figure-2_002e1">Figura 2.1</a>. Isolano le operazioni di “livello superiore” dalle rappresentazioni di “livello inferiore”. Inoltre, c'è una barriera “verticale” che ci consente di progettare e installare separatamente rappresentazioni alternative.
+</p>
+<figure class="float">
+<a id="Figure-2_002e19"></a>
+<object data="../assets/Fig2.19a.std.svg" style="width: 40.41ex; height: 33.41ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 2.19:</strong> Barriere di astrazione dei dati nel sistema dei numeri complessi.</p>
+</figcaption>
+</figure>
+<p>In <a href="2_002e5.html#g_t2_002e5">2.5</a> mostreremo come utilizzare etichette di tipo e stile data-directed per sviluppare un pacchetto di aritmetica generica. Questo fornisce procedure (<code>add</code>, <code>mul</code> e così via) che possono essere utilizzate per manipolare tutti i tipi di "numeri" e possono essere facilmente estese quando è necessario un nuovo tipo di numero. In <a href="2_002e5.html#g_t2_002e5_002e3">2.5.3</a>, mostreremo come utilizzare l'aritmetica generica in un sistema che esegue algebra simbolica.
+</p>
+<a id="g_t2_002e4_002e1"></a>
+<a id="Representations-for-Complex-Numbers"></a>
+<h4 class="subsection"><span class="secnum">2.4.1</span><span class="sectitle">Rappresentazioni per i numeri complessi</span></h4>
+<p>Svilupperemo un sistema che esegue operazioni aritmetiche su numeri complessi come esempio semplice, ma irrealistico, di un programma che utilizza operazioni generiche. Cominciamo discutendo due rappresentazioni plausibili per i numeri complessi come coppie ordinate: la forma rettangolare (parte reale e parte immaginaria) e la forma polare (magnitudine e angolo). <a class="footnote_link" href="#FOOT109" id="DOCF109"><sup>109</sup></a> La sezione <a href="#g_t2_002e4_002e2">2.4.2</a> illustrerà come entrambe le rappresentazioni possano coesistere in un unico sistema attraverso l'uso di etichette di tipo e operazioni generiche.
+</p>
+<p>Come i numeri razionali, i numeri complessi sono naturalmente rappresentati come coppie ordinate. L'insieme dei numeri complessi può essere considerato come uno spazio bidimensionale con due assi ortogonali, l'asse "reale" e l'asse "immaginario" (vedi <a href="#Figure-2_002e20">Figura 2.20</a>). Da questo punto di vista, il numero complesso <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>z</mi>
+<mo>=</mo>
+<mi>x</mi>
+<mo>+</mo>
+<mi>i</mi>
+<mi>y</mi>
+</mrow>
+</math> (dove <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msup>
+<mi>i</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mspace width="0.1em"></mspace>
+<mn>2</mn>
+</mrow>
+</msup>
+<mo>=</mo>
+<mtext>−1</mtext>
+</mrow>
+</math>) può essere considerato come il punto nel piano la cui coordinata reale è <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> e la cui coordinata immaginaria è <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math>. L'addizione di numeri complessi si riduce in questa rappresentazione all'addizione delle coordinate: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mtable columnalign="right center left" columnspacing="thickmathspace" rowspacing="3pt">
+<mtr>
+<mtd>
+<mtext>Real-part</mtext>
+<mo stretchy="false">(</mo>
+<msub>
+<mi>z</mi>
+<mn>1</mn>
+</msub>
+<mo>+</mo>
+<msub>
+<mi>z</mi>
+<mn>2</mn>
+</msub>
+<mo stretchy="false">)</mo>
+</mtd>
+<mtd>
+<mo>=</mo>
+</mtd>
+<mtd>
+<mtext>Real-part</mtext>
+<mo stretchy="false">(</mo>
+<msub>
+<mi>z</mi>
+<mn>1</mn>
+</msub>
+<mo stretchy="false">)</mo>
+<mo>+</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd></mtd>
+<mtd></mtd>
+<mtd>
+<mtext>Real-part</mtext>
+<mo stretchy="false">(</mo>
+<msub>
+<mi>z</mi>
+<mn>2</mn>
+</msub>
+<mo stretchy="false">)</mo>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mtext>Imaginary-part</mtext>
+<mo stretchy="false">(</mo>
+<msub>
+<mi>z</mi>
+<mn>1</mn>
+</msub>
+<mo>+</mo>
+<msub>
+<mi>z</mi>
+<mn>2</mn>
+</msub>
+<mo stretchy="false">)</mo>
+</mtd>
+<mtd>
+<mo>=</mo>
+</mtd>
+<mtd>
+<mtext>Imaginary-part</mtext>
+<mo stretchy="false">(</mo>
+<msub>
+<mi>z</mi>
+<mn>1</mn>
+</msub>
+<mo stretchy="false">)</mo>
+<mo>+</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd></mtd>
+<mtd></mtd>
+<mtd>
+<mtext>Imaginary-part</mtext>
+<mo stretchy="false">(</mo>
+<msub>
+<mi>z</mi>
+<mn>2</mn>
+</msub>
+<mo stretchy="false">)</mo>
+<mo>.</mo>
+</mtd>
+</mtr>
+</mtable>
+</math>
+</p>
+<figure class="float">
+<a id="Figure-2_002e20"></a>
+<object data="../assets/Fig2.20.std.svg" style="width: 51.98ex; height: 30.74ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 2.20:</strong> Numeri complessi come punti nel piano.</p>
+</figcaption>
+</figure>
+<p>Quando si moltiplicano i numeri complessi, è più naturale pensare in termini di rappresentazione di un numero complesso in forma polare, come un modulo e un angolo (<math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>r</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>A</mi>
+</math> nella <a href="#Figure-2_002e20">Figura 2.20</a>). Il prodotto di due numeri complessi è il vettore ottenuto allungando un numero complesso per la lunghezza dell'altro e poi ruotandolo dell'angolo dell'altro: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mtable columnalign="right center left" columnspacing="thickmathspace" rowspacing="3pt">
+<mtr>
+<mtd>
+<mtext>Magnitude</mtext>
+<mo stretchy="false">(</mo>
+<msub>
+<mi>z</mi>
+<mn>1</mn>
+</msub>
+<mo>⋅<!-- ⋅ --></mo>
+<msub>
+<mi>z</mi>
+<mn>2</mn>
+</msub>
+<mo stretchy="false">)</mo>
+</mtd>
+<mtd>
+<mo>=</mo>
+</mtd>
+<mtd>
+<mtext>Magnitude</mtext>
+<mo stretchy="false">(</mo>
+<msub>
+<mi>z</mi>
+<mn>1</mn>
+</msub>
+<mo stretchy="false">)</mo>
+<mo>⋅<!-- ⋅ --></mo>
+<mtext>Magnitude</mtext>
+<mo stretchy="false">(</mo>
+<msub>
+<mi>z</mi>
+<mn>2</mn>
+</msub>
+<mo stretchy="false">)</mo>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mtext>Angle</mtext>
+<mo stretchy="false">(</mo>
+<msub>
+<mi>z</mi>
+<mn>1</mn>
+</msub>
+<mo>⋅<!-- ⋅ --></mo>
+<msub>
+<mi>z</mi>
+<mn>2</mn>
+</msub>
+<mo stretchy="false">)</mo>
+</mtd>
+<mtd>
+<mo>=</mo>
+</mtd>
+<mtd>
+<mtext>Angle</mtext>
+<mo stretchy="false">(</mo>
+<msub>
+<mi>z</mi>
+<mn>1</mn>
+</msub>
+<mo stretchy="false">)</mo>
+<mo>+</mo>
+<mtext>Angle</mtext>
+<mo stretchy="false">(</mo>
+<msub>
+<mi>z</mi>
+<mn>2</mn>
+</msub>
+<mo stretchy="false">)</mo>
+<mo>.</mo>
+</mtd>
+</mtr>
+</mtable>
+</math>
+</p>
+<p>Quindi, esistono due rappresentazioni diverse per i numeri complessi, che sono appropriate per operazioni diverse. Tuttavia, dal punto di vista di chi scrive un programma che utilizza i numeri complessi, il principio dell'astrazione dei dati suggerisce che tutte le operazioni per manipolare i numeri complessi dovrebbero essere disponibili indipendentemente dalla rappresentazione utilizzata dal computer. Ad esempio, è spesso utile essere in grado di trovare la grandezza di un numero complesso specificato dalle coordinate rettangolari. Analogamente, è spesso utile essere in grado di determinare la parte reale di un numero complesso specificato dalle coordinate polari.
+</p>
+<p>Per progettare un sistema di questo tipo, possiamo seguire la stessa strategia di astrazione dei dati che abbiamo seguito nel progettare il pacchetto di numeri razionali in <a href="2_002e1.html#g_t2_002e1_002e1">2.1.1</a>. Supponiamo che le operazioni sui numeri complessi siano implementate in termini di quattro selezionatori: <code>real-part</code>, <code>imag-part</code>, <code>magnitude</code> e <code>angle</code>. Supponiamo anche che abbiamo due procedure per la costruzione di numeri complessi: <code>make-from-real-imag</code> restituisce un numero complesso con parti reale e immaginaria specificate, e <code>make-from-mag-ang</code> restituisce un numero complesso con magnitudine e angolo specificati. Queste procedure hanno la proprietà che, per qualsiasi numero complesso <code>z</code>, entrambe
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">make-from-real-imag </span><span class="opn">(</span><span class="pln">real-part z</span><span class="clo">)</span><span class="pln"> 
+                     </span><span class="opn">(</span><span class="pln">imag-part z</span><span class="clo">))</span></pre></div>
+<p>e
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">make-from-mag-ang </span><span class="opn">(</span><span class="pln">magnitude z</span><span class="clo">)</span><span class="pln"> 
+                   </span><span class="opn">(</span><span class="pln">angle z</span><span class="clo">))</span></pre></div>
+<p>produce numeri complessi uguali a <code>z</code>.
+</p>
+<p>Utilizzando questi costruttori e selezionatori, possiamo implementare l'aritmetica sui numeri complessi utilizzando i "dati astratti" specificati dai costruttori e dai selezionatori, proprio come abbiamo fatto per i numeri razionali in <a href="2_002e1.html#g_t2_002e1_002e1">2.1.1</a>. Come mostrato nelle formule sopra, possiamo sommare e sottrarre numeri complessi in termini di parti reali e immaginarie, mentre moltiplichiamo e dividiamo numeri complessi in termini di grandezze e angoli:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">add-complex z1 z2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">make-from-real-imag 
+   </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part z1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part z2</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">imag-part z1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">imag-part z2</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sub-complex z1 z2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">make-from-real-imag 
+   </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part z1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part z2</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">imag-part z1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">imag-part z2</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">mul-complex z1 z2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">make-from-mag-ang 
+   </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude z1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude z2</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">angle z1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">angle z2</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">div-complex z1 z2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">make-from-mag-ang 
+   </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude z1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude z2</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">angle z1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">angle z2</span><span class="clo">))))</span></pre></div>
+<p>Per completare il pacchetto dei numeri complessi, dobbiamo scegliere una rappresentazione e implementare i costruttori e i selezionatori in termini di numeri primitivi e struttura di lista primitiva. Ci sono due modi ovvi per farlo: possiamo rappresentare un numero complesso in "forma rettangolare" come un paio (parte reale, parte immaginaria) o in "forma polare" come un paio (magnitudine, angolo). Quale dovremmo scegliere?
+</p>
+<p>Per rendere concrete le diverse scelte, immaginiamo che ci siano due programmatori, Ben Bitdiddle e Alyssa P. Hacker, che stanno progettando indipendentemente rappresentazioni per il sistema dei numeri complessi. Ben sceglie di rappresentare i numeri complessi in forma rettangolare. Con questa scelta, la selezione delle parti reale e immaginaria di un numero complesso è semplice, così come la costruzione di un numero complesso con date parti reale e immaginaria. Per trovare il modulo e l'angolo, o per costruire un numero complesso con un dato modulo e un dato angolo, utilizza le relazioni trigonometriche.
+</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mtable columnalign="right center left" columnspacing="thickmathspace" rowspacing="3pt">
+<mtr>
+<mtd>
+<mi>x</mi>
+</mtd>
+<mtd>
+<mo>=</mo>
+</mtd>
+<mtd>
+<mi>r</mi>
+<mi>cos</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>A</mi>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mi>y</mi>
+</mtd>
+<mtd>
+<mo>=</mo>
+</mtd>
+<mtd>
+<mi>r</mi>
+<mi>sin</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mi>A</mi>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mi>r</mi>
+</mtd>
+<mtd>
+<mo>=</mo>
+</mtd>
+<mtd>
+<msqrt>
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+<mo>+</mo>
+<msup>
+<mi>y</mi>
+<mn>2</mn>
+</msup>
+<mo>,</mo>
+</msqrt>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<mi>A</mi>
+</mtd>
+<mtd>
+<mo>=</mo>
+</mtd>
+<mtd>
+<mi>arctan</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mo stretchy="false">(</mo>
+<mi>y</mi>
+<mo>,</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+<mo>,</mo>
+</mtd>
+</mtr>
+</mtable>
+</math>
+<p>che relazionano le parti reale e immaginaria <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo>,</mo>
+<mi>y</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> alla grandezza e all'angolo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>r</mi>
+<mo>,</mo>
+<mi>A</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. <a class="footnote_link" href="#FOOT110" id="DOCF110"><sup>110</sup></a> La rappresentazione di Ben è quindi data dai seguenti selezionatori e costruttori:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> z</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">imag-part z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> z</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude z</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">sqrt </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square </span><span class="opn">(</span><span class="pln">real-part z</span><span class="clo">))</span><span class="pln"> 
+           </span><span class="opn">(</span><span class="pln">square </span><span class="opn">(</span><span class="pln">imag-part z</span><span class="clo">)))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">angle z</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">atan </span><span class="opn">(</span><span class="pln">imag-part z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part z</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-from-real-imag x y</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> x y</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-from-mag-ang r a</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> r </span><span class="opn">(</span><span class="pln">cos a</span><span class="clo">))</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> r </span><span class="opn">(</span><span class="pln">sin a</span><span class="clo">))))</span></pre></div>
+<p>Alyssa, al contrario, sceglie di rappresentare i numeri complessi in forma polare. Per lei, la selezione della grandezza e dell'angolo è semplice, ma deve utilizzare le relazioni trigonometriche per ottenere le parti reale e immaginaria. La rappresentazione di Alyssa è:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part z</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">cos </span><span class="opn">(</span><span class="pln">angle z</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">imag-part z</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sin </span><span class="opn">(</span><span class="pln">angle z</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> z</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">angle z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> z</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-from-real-imag x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square y</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">atan y x</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-from-mag-ang r a</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> r a</span><span class="clo">))</span></pre></div>
+<p>La disciplina dell'astrazione dei dati garantisce che la stessa implementazione di <code>add-complex</code>, <code>sub-complex</code>, <code>mul-complex</code>, e <code>div-complex</code> funzioni sia con la rappresentazione di Ben che con quella di Alyssa.
+</p>
+<a id="g_t2_002e4_002e2"></a>
+<a id="Tagged-data"></a>
+<h4 class="subsection"><span class="secnum">2.4.2</span><span class="sectitle">Dati etichettati</span></h4>
+<p>Un modo per considerare l'astrazione dei dati è come un'applicazione del "principio del minimo impegno". Nel realizzare il sistema dei numeri complessi in <a href="#g_t2_002e4_002e1">2.4.1</a>, possiamo utilizzare sia la rappresentazione rettangolare di Ben che la rappresentazione polare di Alyssa. La barriera di astrazione formata dai selezionatori e dai costruttori ci permette di rimandare all'ultimo momento possibile la scelta di una rappresentazione concreta per i nostri oggetti dati, mantenendo così la massima flessibilità nella progettazione del nostro sistema.
+</p>
+<p>Il principio del minimo impegno può essere spinto a estremi ancora maggiori. Se lo desideriamo, possiamo mantenere l’ambiguità della rappresentazione anche <em>dopo</em> aver progettato i selezionatori e i costruttori, e decidere di utilizzare sia la rappresentazione di Ben <em>che</em> quella di Alyssa. Tuttavia, se entrambe le rappresentazioni sono incluse in un unico sistema, avremo bisogno di un modo per distinguere i dati in forma polare da quelli in forma rettangolare. Altrimenti, se ci fosse chiesto, ad esempio, di trovare il <code>magnitude</code> della coppia (3, 4), non sapremmo se rispondere 5 (interpretando il numero in forma rettangolare) o 3 (interpretando il numero in forma polare). Un modo semplice per effettuare questa distinzione è includere una <em><a id="index-type-tag"></a>etichetta di tipo</em>—il simbolo <code>rectangular</code> o <code>polar</code>—come parte di ogni numero complesso. Poi, quando dobbiamo manipolare un numero complesso, possiamo utilizzare l’etichetta per decidere quale selezionatore applicare.
+</p>
+<p>Per manipolare i dati etichettati, supponiamo di avere le procedure <code>type-tag</code> e <code>contents</code> che estraggono da un oggetto di dati l'etichetta e il contenuto effettivo (le coordinate polari o rettangolari, nel caso di un numero complesso). Postuliamo anche una procedura <code>attach-tag</code> che prende un'etichetta e un contenuto e produce un oggetto di dati etichettato. Un modo semplice per implementare questo è utilizzare la struttura di lista ordinaria:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">attach-tag type-tag contents</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> type-tag contents</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">type-tag datum</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">pair? datum</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> datum</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Bad tagged datum: 
+              TYPE-TAG"</span><span class="pln"> datum</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">contents datum</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">pair? datum</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> datum</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Bad tagged datum: 
+              CONTENTS"</span><span class="pln"> datum</span><span class="clo">)))</span></pre></div>
+<p>Utilizzando queste procedure, possiamo definire i predicati <code>rectangular?</code> e <code>polar?</code>, che riconoscono i numeri rettangolari e polari, rispettivamente:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">rectangular? z</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> </span><span class="opn">(</span><span class="pln">type-tag z</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'rectangular</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">polar? z</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> </span><span class="opn">(</span><span class="pln">type-tag z</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'polar</span><span class="clo">))</span></pre></div>
+<p>Con le etichette di tipo, Ben e Alyssa possono ora modificare il loro codice in modo che le due diverse rappresentazioni possano coesistere nello stesso sistema. Ogni volta che Ben costruisce un numero complesso, lo etichetta come rettangolare. Ogni volta che Alyssa costruisce un numero complesso, lo etichetta come polare. Inoltre, Ben e Alyssa devono assicurarsi che i nomi delle loro procedure non entrino in conflitto. Un modo per farlo è che Ben appenda il suffisso <code>rectangular</code> al nome di ciascuna delle sue procedure di rappresentazione e che Alyssa appenda <code>polar</code> ai nomi delle sue. Ecco la rappresentazione rettangolare rivisitata di Ben da <a href="#g_t2_002e4_002e1">2.4.1</a>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part-rectangular z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> z</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">imag-part-rectangular z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> z</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude-rectangular z</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">sqrt </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square </span><span class="opn">(</span><span class="pln">real-part-rectangular z</span><span class="clo">))</span><span class="pln">
+           </span><span class="opn">(</span><span class="pln">square </span><span class="opn">(</span><span class="pln">imag-part-rectangular z</span><span class="clo">)))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">angle-rectangular z</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">atan </span><span class="opn">(</span><span class="pln">imag-part-rectangular z</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">real-part-rectangular z</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-from-real-imag-rectangular x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">attach-tag </span><span class="lit">'rectangular</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> x y</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-from-mag-ang-rectangular r a</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">attach-tag 
+   </span><span class="lit">'rectangular</span><span class="pln">
+   </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> r </span><span class="opn">(</span><span class="pln">cos a</span><span class="clo">))</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> r </span><span class="opn">(</span><span class="pln">sin a</span><span class="clo">)))))</span></pre></div>
+<p>e qui c'è la rappresentazione polare rivista di Alyssa:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part-polar z</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude-polar z</span><span class="clo">)</span><span class="pln"> 
+     </span><span class="opn">(</span><span class="pln">cos </span><span class="opn">(</span><span class="pln">angle-polar z</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">imag-part-polar z</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude-polar z</span><span class="clo">)</span><span class="pln"> 
+     </span><span class="opn">(</span><span class="pln">sin </span><span class="opn">(</span><span class="pln">angle-polar z</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude-polar z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> z</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">angle-polar z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> z</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-from-real-imag-polar x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">attach-tag 
+   </span><span class="lit">'polar</span><span class="pln">
+   </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square y</span><span class="clo">)))</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">atan y x</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-from-mag-ang-polar r a</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">attach-tag </span><span class="lit">'polar</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> r a</span><span class="clo">)))</span></pre></div>
+<p>Ogni selezionatore generico è implementato come una procedura che controlla il tag del suo argomento e chiama la procedura appropriata per gestire i dati di quel tipo. Ad esempio, per ottenere la parte reale di un numero complesso, <code>real-part</code> esamina il tag per determinare se utilizzare quella di Ben <code>real-part-rectangular</code> o quella di Alyssa <code>real-part-polar</code>. In entrambi i casi, utilizziamo <code>contents</code> per estrarre il dato non taggato e inviarlo alla procedura rettangolare o polare come richiesto:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part z</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">rectangular? z</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">real-part-rectangular </span><span class="opn">(</span><span class="pln">contents z</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">polar? z</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">real-part-polar </span><span class="opn">(</span><span class="pln">contents z</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown type: 
+               REAL-PART"</span><span class="pln"> z</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">imag-part z</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">rectangular? z</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">imag-part-rectangular </span><span class="opn">(</span><span class="pln">contents z</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">polar? z</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">imag-part-polar </span><span class="opn">(</span><span class="pln">contents z</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown type: 
+               IMAG-PART"</span><span class="pln"> z</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude z</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">rectangular? z</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">magnitude-rectangular </span><span class="opn">(</span><span class="pln">contents z</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">polar? z</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">magnitude-polar </span><span class="opn">(</span><span class="pln">contents z</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown type: 
+               MAGNITUDE"</span><span class="pln"> z</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">angle z</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">rectangular? z</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">angle-rectangular </span><span class="opn">(</span><span class="pln">contents z</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">polar? z</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">angle-polar </span><span class="opn">(</span><span class="pln">contents z</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown type: 
+               ANGLE"</span><span class="pln"> z</span><span class="clo">))))</span></pre></div>
+<p>Per implementare le operazioni aritmetiche con numeri complessi, possiamo utilizzare le stesse procedure <code>add-complex</code>, <code>sub-complex</code>, <code>mul-complex</code> e <code>div-complex</code> di <a href="#g_t2_002e4_002e1">2.4.1</a>, perché i selezionatori che chiamano sono generici e quindi funzioneranno con entrambe le rappresentazioni. Ad esempio, la procedura <code>add-complex</code> è ancora
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">add-complex z1 z2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">make-from-real-imag 
+   </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part z1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part z2</span><span class="clo">))</span><span class="pln">
+   </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">imag-part z1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">imag-part z2</span><span class="clo">))))</span></pre></div>
+<p>Infine, dobbiamo scegliere se costruire i numeri complessi utilizzando la rappresentazione di Ben o quella di Alyssa. Una scelta ragionevole è costruire i numeri rettangolari ogni volta che abbiamo parti reali e immaginarie, e costruire i numeri polari ogni volta che abbiamo grandezze e angoli:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-from-real-imag x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">make-from-real-imag-rectangular x y</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-from-mag-ang r a</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">make-from-mag-ang-polar r a</span><span class="clo">))</span></pre></div>
+<p>Il sistema di numeri complessi risultante ha la struttura mostrata in <a href="#Figure-2_002e21">Figura 2.21</a>. Il sistema è stato decomposto in tre parti relativamente indipendenti: le operazioni di aritmetica dei numeri complessi, l'implementazione polare di Alyssa e l'implementazione rettangolare di Ben. L'implementazione polare e quella rettangolare avrebbero potuto essere scritte da Ben e Alyssa lavorando separatamente, e entrambe possono essere utilizzate come rappresentazioni sottostanti da un terzo programmatore che implementa le procedure di aritmetica complessa in termini dell'interfaccia astratta di costruttore/selettore.
+</p>
+<figure class="float">
+<a id="Figure-2_002e21"></a>
+<object data="../assets/Fig2.21a.std.svg" style="width: 65.01ex; height: 33.59ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 2.21:</strong> Struttura del sistema di aritmetica complessa generico.</p>
+</figcaption>
+</figure>
+<p>Poiché ogni oggetto di dati è etichettato con il suo tipo, i selettori operano sui dati in modo generico. Ciò significa che ogni selettore è definito per avere un comportamento che dipende dal tipo particolare di dati a cui viene applicato. Osserva il meccanismo generale per interfacciarsi con le rappresentazioni separate: all'interno di una determinata implementazione di rappresentazione (ad esempio, il pacchetto polare di Alyssa), un numero complesso è una coppia non etichettata (magnitudine, angolo). Quando un selettore generico opera su un numero di tipo <code>polar</code>, rimuove l'etichetta e passa il contenuto al codice di Alyssa. Al contrario, quando Alyssa costruisce un numero per un uso generale, lo etichetta con un tipo in modo che possa essere riconosciuto in modo appropriato dalle procedure di livello superiore. Questa disciplina di rimuovere e applicare etichette mentre gli oggetti di dati vengono passati da livello a livello può essere una strategia organizzativa importante, come vedremo in <a href="2_002e5.html#g_t2_002e5">2.5</a>.
+</p>
+<a id="g_t2_002e4_002e3"></a>
+<a id="Data_002dDirected-Programming-and-Additivity"></a>
+<h4 class="subsection"><span class="secnum">2.4.3</span><span class="sectitle">Data-Directed Programming e additività</span></h4>
+<p>La strategia generale di verificare il tipo di un dato e di chiamare una procedura appropriata si chiama <em><a id="index-dispatching-on-type"></a>dispatching on type</em>. Questa è una strategia potente per ottenere modularità nella progettazione del sistema. D'altra parte, l'implementazione del dispatch come in <a href="#g_t2_002e4_002e2">2.4.2</a> presenta due debolezze significative. Una debolezza è che le procedure dell'interfaccia generica (<code>real-part</code>, <code>imag-part</code>, <code>magnitude</code>, e <code>angle</code>) devono conoscere tutte le diverse rappresentazioni. Ad esempio, supponiamo di voler incorporare una nuova rappresentazione per i numeri complessi nel nostro sistema di numeri complessi. Dovremo quindi identificare questa nuova rappresentazione con un tipo, e poi aggiungere una clausola a ciascuna delle procedure dell'interfaccia generica per verificare il nuovo tipo e applicare il selezionatore appropriato per quella rappresentazione.
+</p>
+<p>Un'altra debolezza della tecnica è che, anche se le rappresentazioni individuali possono essere progettate separatamente, dobbiamo garantire che nessuna procedura nel sistema intero abbia lo stesso nome. Per questo motivo, Ben e Alyssa hanno dovuto cambiare i nomi delle loro procedure originali da <a href="#g_t2_002e4_002e1">2.4.1</a>.
+</p>
+<p>Il problema alla base di queste due debolezze è che la tecnica per implementare le interfacce generiche non è <em><a id="index-additive"></a>additiva</em>. La persona che implementa le procedure selezionatrici generiche deve modificare tali procedure ogni volta che viene installata una nuova rappresentazione, e le persone che interfacciano le singole rappresentazioni devono modificare il loro codice per evitare conflitti di nomi. In ciascuno di questi casi, le modifiche che devono essere apportate al codice sono semplici, ma devono essere effettuate comunque, e questo costituisce una fonte di inconvenienti ed errori. Questo non è un problema significativo per il sistema dei numeri complessi come è attualmente strutturato, ma supponiamo che non ci siano due ma centinaia di diverse rappresentazioni per i numeri complessi. E supponiamo che ci siano molti selezionatori generici da mantenere nell'interfaccia dei dati astratti. Supponiamo, in realtà, che nessun programmatore conosca tutte le procedure dell'interfaccia o tutte le rappresentazioni. Il problema è reale e deve essere affrontato in programmi come i sistemi di gestione di basi di dati su larga scala.
+</p>
+<p>Ci serve un modo per modulare ulteriormente la progettazione del sistema. Questo è fornito dalla tecnica di programmazione nota come <em><a id="index-data_002ddirected-programming-1"></a>data-directed programming</em>. Per capire come funziona data-directed programming, partiamo dall'osservazione che ogni volta che ci troviamo di fronte a un insieme di operazioni generiche comuni a un insieme di tipi diversi, in realtà ci troviamo di fronte a una tabella a due dimensioni che contiene le operazioni possibili lungo un asse e i tipi possibili lungo l'altro asse. Le voci della tabella sono le procedure che implementano ogni operazione per ogni tipo di argomento presentato. Nel sistema di numeri complessi sviluppato nella sezione precedente, la corrispondenza tra nome dell'operazione, tipo di dati e procedura effettiva era distribuita tra le diverse clausole condizionali nelle procedure di interfaccia generiche. Ma le stesse informazioni potrebbero essere organizzate in una tabella, come mostrato in <a href="#Figure-2_002e22">Figura 2.22</a>.
+</p>
+<figure class="float">
+<a id="Figure-2_002e22"></a>
+<object data="../assets/Fig2.22.std.svg" style="width: 63.29ex; height: 20.98ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 2.22:</strong> Tabella delle operazioni per il sistema di numeri complessi.</p>
+</figcaption>
+</figure>
+<p>Data-directed programming è la tecnica per progettare programmi che lavorino direttamente con una tabella di questo tipo. Prima, abbiamo implementato il meccanismo che interfaccia il codice di aritmetica complessa con i due pacchetti di rappresentazione come un insieme di procedure che eseguono ciascuna un dispatch esplicito sul tipo. Qui implementeremo l'interfaccia come una singola procedura che cerca nella tabella la combinazione del nome dell'operazione e del tipo dell'argomento per trovare la procedura corretta da applicare, e poi la applica al contenuto dell'argomento. Se facciamo questo, allora per aggiungere un nuovo pacchetto di rappresentazione al sistema non dobbiamo modificare le procedure esistenti; dobbiamo solo aggiungere nuove voci alla tabella.
+</p>
+<p>Per implementare questo piano, supponiamo di avere due procedure, <code>put</code> e <code>get</code>, per manipolare la tabella operazione-tipo:
+</p>
+<ul>
+<li> <code>(put ⟨<var>op</var>⟩ ⟨<var>type</var>⟩ ⟨<var>item</var>⟩)</code> installa <code>⟨</code><var>item</var><code>⟩</code> nella tabella, indicizzata da <code>⟨</code><var>op</var><code>⟩</code> e <code>⟨</code><var>type</var><code>⟩</code>.
+
+</li><li> <code>(get ⟨<var>op</var>⟩ ⟨<var>type</var>⟩)</code> cerca la voce <code>⟨</code><var>op</var><code>⟩</code>, <code>⟨</code><var>type</var><code>⟩</code> nella tabella e restituisce l'elemento trovato. Se non viene trovato alcun elemento, <code>get</code> restituisce false.
+
+</li></ul>
+<p>Per il momento possiamo supporre che <code>put</code> e <code>get</code> siano inclusi nel nostro linguaggio. Nel <a href="Chapter-3.html#Chapter-3">Capitolo 3</a> (<a href="3_002e3.html#g_t3_002e3_002e3">3.3.3</a>) vedremo come implementare queste e altre operazioni per manipolare le tabelle.
+</p>
+<p>Ecco come data-directed programming può essere utilizzato nel sistema dei numeri complessi. Ben, che ha sviluppato la rappresentazione rettangolare, implementa il suo codice esattamente come ha fatto originariamente. Definisce una collezione di procedure, o un <em><a id="index-package"></a>pacchetto</em>, e le interfaccia al resto del sistema aggiungendo voci alla tabella che indicano al sistema come operare sui numeri rettangolari. Questo viene realizzato chiamando la seguente procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">install-rectangular-package</span><span class="clo">)</span><span class="pln">
+  </span><span class="roman"><span class="com">;; internal procedures</span></span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> z</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">imag-part z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> z</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-from-real-imag x y</span><span class="clo">)</span><span class="pln"> 
+    </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> x y</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude z</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">sqrt </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square </span><span class="opn">(</span><span class="pln">real-part z</span><span class="clo">))</span><span class="pln">
+             </span><span class="opn">(</span><span class="pln">square </span><span class="opn">(</span><span class="pln">imag-part z</span><span class="clo">)))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">angle z</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">atan </span><span class="opn">(</span><span class="pln">imag-part z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part z</span><span class="clo">)))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-from-mag-ang r a</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> r </span><span class="opn">(</span><span class="pln">cos a</span><span class="clo">))</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> r </span><span class="opn">(</span><span class="pln">sin a</span><span class="clo">))))</span><span class="pln">
+  </span><span class="roman"><span class="com">;; interface to the rest of the system</span></span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tag x</span><span class="clo">)</span><span class="pln"> 
+    </span><span class="opn">(</span><span class="pln">attach-tag </span><span class="lit">'rectangular</span><span class="pln"> x</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'real-part</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">rectangular</span><span class="clo">)</span><span class="pln"> real-part</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'imag-part</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">rectangular</span><span class="clo">)</span><span class="pln"> imag-part</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'magnitude</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">rectangular</span><span class="clo">)</span><span class="pln"> magnitude</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'angle</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">rectangular</span><span class="clo">)</span><span class="pln"> angle</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'make-from-real-imag</span><span class="pln"> </span><span class="lit">'rectangular</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x y</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">make-from-real-imag x y</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'make-from-mag-ang</span><span class="pln"> </span><span class="lit">'rectangular</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">r a</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">make-from-mag-ang r a</span><span class="clo">))))</span><span class="pln">
+  </span><span class="lit">'done</span><span class="clo">)</span></pre></div>
+<p>Osserva che le procedure interne qui sono le stesse procedure di <a href="#g_t2_002e4_002e1">2.4.1</a> che Ben ha scritto quando lavorava isolatamente. Non sono necessarie modifiche per interfacciarle al resto del sistema. Inoltre, in quanto queste definizioni di procedure sono interne alla procedura di installazione, Ben non deve preoccuparsi di conflitti di nomi con altre procedure esterne al pacchetto rettangolare. Per interfacciarle al resto del sistema, Ben installa la sua procedura <code>real-part</code> sotto il nome di operazione <code>real-part</code> e il tipo <code>(rectangular)</code>, e allo stesso modo per gli altri selezionatori.<a class="footnote_link" href="#FOOT111" id="DOCF111"><sup>111</sup></a> L'interfaccia definisce anche i costruttori da utilizzare dal sistema esterno.<a class="footnote_link" href="#FOOT112" id="DOCF112"><sup>112</sup></a> Questi sono identici ai costruttori definiti internamente da Ben, eccetto che essi associano il tag.
+</p>
+<p>Il pacchetto polare di Alyssa è analogo:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">install-polar-package</span><span class="clo">)</span><span class="pln">
+  </span><span class="roman"><span class="com">;; internal procedures</span></span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> z</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">angle z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> z</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-from-mag-ang r a</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> r a</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part z</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">cos </span><span class="opn">(</span><span class="pln">angle z</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">imag-part z</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sin </span><span class="opn">(</span><span class="pln">angle z</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-from-real-imag x y</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square y</span><span class="clo">)))</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">atan y x</span><span class="clo">)))</span><span class="pln">
+  </span><span class="roman"><span class="com">;; interface to the rest of the system</span></span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tag x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">attach-tag </span><span class="lit">'polar</span><span class="pln"> x</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'real-part</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">polar</span><span class="clo">)</span><span class="pln"> real-part</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'imag-part</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">polar</span><span class="clo">)</span><span class="pln"> imag-part</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'magnitude</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">polar</span><span class="clo">)</span><span class="pln"> magnitude</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'angle</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">polar</span><span class="clo">)</span><span class="pln"> angle</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'make-from-real-imag</span><span class="pln"> </span><span class="lit">'polar</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x y</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">make-from-real-imag x y</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'make-from-mag-ang</span><span class="pln"> </span><span class="lit">'polar</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">r a</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">make-from-mag-ang r a</span><span class="clo">))))</span><span class="pln">
+  </span><span class="lit">'done</span><span class="clo">)</span></pre></div>
+<p>Anche se Ben e Alyssa continuano a utilizzare le loro procedure originali definite con i medesimi nomi di quelle dell'altro (ad esempio, <code>real-part</code>), queste definizioni sono ora interne a procedure diverse (vedi <a href="1_002e1.html#g_t1_002e1_002e8">1.1.8</a>), quindi non c'è conflitto di nomi.
+</p>
+<p>I selezionatori di aritmetica complessa accedono alla tabella tramite una procedura generale di "operazione" chiamata <code>apply-generic</code>, che applica un'operazione generica ad alcuni argomenti. <code>Apply-generic</code> cerca nella tabella sotto il nome dell'operazione e i tipi degli argomenti e applica la procedura risultante, se presente:<a class="footnote_link" href="#FOOT113" id="DOCF113"><sup>113</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">apply-generic op </span><span class="pun">.</span><span class="pln"> args</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">type-tags </span><span class="opn">(</span><span class="pln">map type-tag args</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">proc </span><span class="opn">(</span><span class="pln">get op type-tags</span><span class="clo">)))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> proc
+          </span><span class="opn">(</span><span class="pln">apply proc </span><span class="opn">(</span><span class="pln">map contents args</span><span class="clo">))</span><span class="pln">
+          </span><span class="opn">(</span><span class="err">error</span><span class="pln">
+            </span><span class="str">"No method for these types: 
+             APPLY-GENERIC"</span><span class="pln">
+            </span><span class="opn">(</span><span class="pln">list op type-tags</span><span class="clo">))))))</span></pre></div>
+<p>Utilizzando <code>apply-generic</code>, possiamo definire i nostri selezionatori generici come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part z</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pln">apply-generic </span><span class="lit">'real-part</span><span class="pln"> z</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">imag-part z</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pln">apply-generic </span><span class="lit">'imag-part</span><span class="pln"> z</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude z</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pln">apply-generic </span><span class="lit">'magnitude</span><span class="pln"> z</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">angle z</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pln">apply-generic </span><span class="lit">'angle</span><span class="pln"> z</span><span class="clo">))</span></pre></div>
+<p>Osserva che queste non cambiano affatto se viene aggiunta una nuova rappresentazione al sistema.
+</p>
+<p>Possiamo anche estrarre dalla tabella i costruttori da utilizzare per i programmi esterni ai pacchetti per creare numeri complessi a partire da parti reali e immaginarie e da grandezze e angoli. Come in <a href="#g_t2_002e4_002e2">2.4.2</a>, costruiamo i numeri rettangolari ogni volta che abbiamo parti reali e immaginarie, e i numeri polari ogni volta che abbiamo grandezze e angoli:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-from-real-imag x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">((</span><span class="pln">get </span><span class="lit">'make-from-real-imag</span><span class="pln"> 
+        </span><span class="lit">'rectangular</span><span class="clo">)</span><span class="pln"> 
+   x y</span><span class="clo">))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-from-mag-ang r a</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">((</span><span class="pln">get </span><span class="lit">'make-from-mag-ang</span><span class="pln"> 
+        </span><span class="lit">'polar</span><span class="clo">)</span><span class="pln"> 
+   r a</span><span class="clo">))</span></pre></div>
+<blockquote>
+<p><strong><a id="Exercise-2_002e73"></a>Esercizio 2.73:</strong> <a href="2_002e3.html#g_t2_002e3_002e2">2.3.2</a> ha descritto un programma che effettua la differenziazione simbolica:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">deriv exp var</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">number? exp</span><span class="clo">)</span><span class="pln"> </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">variable? exp</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">same-variable? exp var</span><span class="clo">)</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">0</span><span class="clo">))</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">sum? exp</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">make-sum </span><span class="opn">(</span><span class="pln">deriv </span><span class="opn">(</span><span class="pln">addend exp</span><span class="clo">)</span><span class="pln"> var</span><span class="clo">)</span><span class="pln">
+                   </span><span class="opn">(</span><span class="pln">deriv </span><span class="opn">(</span><span class="pln">augend exp</span><span class="clo">)</span><span class="pln"> var</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">product? exp</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">make-sum
+           </span><span class="opn">(</span><span class="pln">make-product 
+            </span><span class="opn">(</span><span class="pln">multiplier exp</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">(</span><span class="pln">deriv </span><span class="opn">(</span><span class="pln">multiplicand exp</span><span class="clo">)</span><span class="pln"> var</span><span class="clo">))</span><span class="pln">
+           </span><span class="opn">(</span><span class="pln">make-product 
+            </span><span class="opn">(</span><span class="pln">deriv </span><span class="opn">(</span><span class="pln">multiplier exp</span><span class="clo">)</span><span class="pln"> var</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">(</span><span class="pln">multiplicand exp</span><span class="clo">))))</span><span class="pln">
+        ⟨</span><var><span class="pln">more rules can be added here</span></var><span class="pln">⟩
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"unknown expression type:
+                      DERIV"</span><span class="pln"> exp</span><span class="clo">))))</span></pre></div>
+<p>Possiamo considerare questo programma come un dispatch sul tipo dell'espressione da differenziare. In questa situazione, la “etichetta di tipo” del dato è il simbolo dell'operatore algebrico (come <code>+</code>) e l'operazione eseguita è <code>deriv</code>. Possiamo trasformare questo programma in stile data-directed riscrivendo la procedura di derivata di base come
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">deriv exp var</span><span class="clo">)</span><span class="pln">
+   </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">number? exp</span><span class="clo">)</span><span class="pln"> </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+         </span><span class="opn">((</span><span class="pln">variable? exp</span><span class="clo">)</span><span class="pln"> 
+           </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">same-variable? exp var</span><span class="clo">)</span><span class="pln"> 
+               </span><span class="lit">1</span><span class="pln"> 
+               </span><span class="lit">0</span><span class="clo">))</span><span class="pln">
+         </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">((</span><span class="pln">get </span><span class="lit">'deriv</span><span class="pln"> </span><span class="opn">(</span><span class="pln">operator exp</span><span class="clo">))</span><span class="pln"> 
+                </span><span class="opn">(</span><span class="pln">operands exp</span><span class="clo">)</span><span class="pln"> 
+                var</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">operator exp</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> exp</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">operands exp</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> exp</span><span class="clo">))</span></pre></div>
+<ol>
+<li> Spieghiamo cosa è stato fatto sopra. Perché non possiamo assimilare i predicati <code>number?</code> e <code>variable?</code> nel data-directed dispatch?
+
+</li><li> Scrivi le procedure per i derivati di somme e prodotti, e il codice ausiliario necessario per installarle nella tabella utilizzata dal programma sopra.
+
+</li><li> Scegli una qualsiasi regola di differenziazione aggiuntiva che ti piace, come quella per gli esponenti (<a href="2_002e3.html#Exercise-2_002e56">Esercizio 2.56</a>), e installala in questo sistema data-directed.
+
+</li><li> In questo semplice manipolatore algebrico, il tipo di un'espressione è l'operatore algebrico che la lega insieme. Supponiamo, però, di aver indicizzato le procedure in modo opposto, in modo che la riga dispatch in <code>deriv</code> avesse l'aspetto
+
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">((</span><span class="pln">get </span><span class="opn">(</span><span class="pln">operator exp</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'deriv</span><span class="clo">)</span><span class="pln"> 
+ </span><span class="opn">(</span><span class="pln">operands exp</span><span class="clo">)</span><span class="pln"> var</span><span class="clo">)</span></pre></div>
+<p>Quali modifiche corrispondenti al sistema delle derivate sono necessarie?
+</p>
+</li></ol>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e74"></a>Esercizio 2.74:</strong> Insatiable Enterprises, Inc., è una società conglomerata altamente decentralizzata composta da un gran numero di divisioni indipendenti situate in tutto il mondo. Le strutture informatiche della società sono state appena interconnesse tramite un scheme di interfacciamento di rete intelligente che fa apparire a tutti gli utenti l’intera rete come un unico computer. La presidente di Insatiable, nel suo primo tentativo di sfruttare la capacità della rete di estrarre informazioni amministrative dai file delle divisioni, è sconvolta di scoprire che, anche se tutti i file delle divisioni sono stati implementati come strutture dati in Scheme, la struttura dati specifica utilizzata varia da divisione a divisione. Una riunione dei manager delle divisioni è stata convocata in fretta per cercare una strategia per integrare i file che soddisfi le esigenze della sede centrale preservando l’autonomia esistente delle divisioni.
+</p>
+<p>Mostra come si possa implementare una strategia di questo tipo con data-directed programming. A titolo di esempio, supponiamo che i registri del personale di ciascuna divisione siano costituiti da un unico file, che contiene un insieme di registri chiave sui nomi degli impiegati. La struttura dell'insieme varia da divisione a divisione. Inoltre, ogni registro di un impiegato è in sé un insieme (strutturato in modo diverso da divisione a divisione) che contiene informazioni chiave sotto identificatori come <code>address</code> e <code>salary</code>. In particolare:
+</p>
+<ol>
+<li> Implementa per la sede centrale una procedura <code>get-record</code> che recupera il registro di un determinato dipendente da un determinato file del personale. La procedura deve essere applicabile a qualsiasi file di divisione. Spiega come dovrebbero essere strutturati i file delle singole divisioni. In particolare, quali informazioni di tipo devono essere fornite?
+
+</li><li> Implementa per la sede centrale una procedura <code>get-salary</code> che restituisca le informazioni salariali del record di un determinato dipendente dal file del personale di qualsiasi divisione. Come dovrebbe essere strutturato il record per permettere di eseguire questa operazione?
+
+</li><li> Implementa per la sede centrale una procedura <code>find-employee-record</code>. Questa dovrebbe cercare in tutti i file delle divisioni il registro di un determinato dipendente e restituirlo. Supponiamo che questa procedura prenda come argomenti il nome di un dipendente e una lista di tutti i file delle divisioni.
+
+</li><li> Quando Insatiable rileva una nuova azienda, quali modifiche devono essere apportate per integrare le nuove informazioni sul personale nel sistema centrale?
+
+</li></ol>
+</blockquote>
+<a id="Message-passing"></a>
+<h5 class="subsubheading">Message passing</h5>
+<p>L'idea chiave di data-directed programming è quella di gestire le operazioni generiche nei programmi trattando esplicitamente tabelle di operazioni e tipi, come quella della <a href="#Figure-2_002e22">Figura 2.22</a>. Lo stile di programmazione utilizzato in <a href="#g_t2_002e4_002e2">2.4.2</a> ha organizzato i dispatching richiesti per tipo, facendo in modo che ogni operazione si occupasse del suo dispatching. In effetti, questo decompone la tabella di operazioni e tipi in righe, con ogni procedura di operazione generica che rappresenta una riga della tabella.
+</p>
+<p>Una strategia di implementazione alternativa consiste nel decomporre la tabella in colonne e, anziché utilizzare "operazioni intelligenti" che dispatch sui tipi di dati, lavorare con "oggetti dati intelligenti" che dispatch sui nomi delle operazioni. Possiamo farlo organizzando le cose in modo che un oggetto di dati, come un numero rettangolare, sia rappresentato come una procedura che prende in input il nome dell'operazione richiesta ed esegue l'operazione indicata. In una disciplina di questo tipo, <code>make-from-real-imag</code> potrebbe essere scritto come
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-from-real-imag x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">dispatch op</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> op </span><span class="lit">'real-part</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> op </span><span class="lit">'imag-part</span><span class="clo">)</span><span class="pln"> y</span><span class="clo">)</span><span class="pln">
+          </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> op </span><span class="lit">'magnitude</span><span class="clo">)</span><span class="pln">
+           </span><span class="opn">(</span><span class="pln">sqrt </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">square y</span><span class="clo">))))</span><span class="pln">
+          </span><span class="opn">((</span><span class="kwd">eq</span><span class="pun">?</span><span class="pln"> op </span><span class="lit">'angle</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">atan y x</span><span class="clo">))</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">else</span><span class="pln">
+           </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown op: 
+            MAKE-FROM-REAL-IMAG"</span><span class="pln"> op</span><span class="clo">))))</span><span class="pln">
+  dispatch</span><span class="clo">)</span></pre></div>
+<p>La procedura corrispondente <code>apply-generic</code>, che applica un'operazione generica a un argomento, ora semplicemente fornisce il nome dell'operazione all'oggetto di dati e lascia all'oggetto il compito:<a class="footnote_link" href="#FOOT114" id="DOCF114"><sup>114</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">apply-generic op arg</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">arg op</span><span class="clo">))</span></pre></div>
+<p>Nota che il valore restituito da <code>make-from-real-imag</code> è una procedura, la procedura interna <code>dispatch</code>. Questa è la procedura che viene invocata quando <code>apply-generic</code> richiede l'esecuzione di un'operazione.
+</p>
+<p>Questo stile di programmazione si chiama <em><a id="index-message-passing-1"></a>message passing</em>. Il nome deriva dall'immagine che un oggetto di dati è un'entità che riceve il nome dell'operazione richiesta come un "messaggio". Abbiamo già visto un esempio di message passing in <a href="2_002e1.html#g_t2_002e1_002e3">2.1.3</a>, dove abbiamo visto come <code>cons</code>, <code>car</code> e <code>cdr</code> potessero essere definiti senza oggetti di dati, ma solo con procedure. Qui vediamo che message passing non è un trucco matematico, ma una tecnica utile per organizzare sistemi con operazioni generiche. Nel resto di questo capitolo continueremo a usare data-directed programming, anziché message passing, per discutere operazioni aritmetiche generiche. In <a href="Chapter-3.html#Chapter-3">Capitolo 3</a> torneremo a message passing, e vedremo che può essere un potente strumento per strutturare programmi di simulazione.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-2_002e75"></a>Esercizio 2.75:</strong> Implementa il costruttore <code>make-from-mag-ang</code> in stile message-passing. Questa procedura dovrebbe essere analoga alla procedura <code>make-from-real-imag</code> fornita sopra.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e76"></a>Esercizio 2.76:</strong> Con l'evoluzione di un grande sistema con operazioni generiche, possono essere necessari nuovi tipi di oggetti dati o nuove operazioni. Per ciascuna delle tre strategie—operazioni generiche con dispatch esplicito, stile data-directed e stile message-passing—descrivere le modifiche che devono essere apportate a un sistema per aggiungere nuovi tipi o nuove operazioni. Quale organizzazione sarebbe più adatta per un sistema in cui devono spesso essere aggiunti nuovi tipi? Quale sarebbe più adatta per un sistema in cui devono spesso essere aggiunte nuove operazioni?
+</p></blockquote>
+<div class="footnote">
+<h4 class="footnotes-heading">Note a piè di pagina</h4>
+<div id="FOOT109"><p><a class="footnote_backlink" href="#DOCF109"><sup>109</sup></a> In sistemi di calcolo reali, la forma rettangolare è preferibile alla forma polare la maggior parte del tempo a causa degli errori di arrotondamento nella conversione tra forma rettangolare e forma polare. Per questo motivo, l'esempio relativo ai numeri complessi è irrealistico. Tuttavia, fornisce una chiara illustrazione del design di un sistema che utilizza operazioni generiche e una buona introduzione ai sistemi più sostanziali che verranno sviluppati più avanti in questo capitolo.</p>
+</div>
+<div id="FOOT110"><p><a class="footnote_backlink" href="#DOCF110"><sup>110</sup></a> La funzione arctangente citata qui, calcolata dalla procedura <code>atan</code> di Scheme, è definita in modo da accettare due argomenti <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> e restituire l’angolo la cui tangente è <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mo>/</mo>
+</mrow>
+<mi>x</mi>
+</mrow>
+</math>. I segni degli argomenti determinano il quadrante dell’angolo.</p>
+</div>
+<div id="FOOT111"><p><a class="footnote_backlink" href="#DOCF111"><sup>111</sup></a> Utilizziamo la lista <code>(rectangular)</code> piuttosto che il simbolo <code>rectangular</code> per permettere la possibilità di operazioni con più argomenti, non tutti dello stesso tipo.</p>
+</div>
+<div id="FOOT112"><p><a class="footnote_backlink" href="#DOCF112"><sup>112</sup></a> Il tipo sotto cui sono installati i costruttori non deve essere una lista, perché un costruttore viene sempre utilizzato per creare un oggetto di un determinato tipo.</p>
+</div>
+<div id="FOOT113"><p><a class="footnote_backlink" href="#DOCF113"><sup>113</sup></a> <code>Apply-generic</code> utilizza la notazione a coda puntellata descritta in <a href="2_002e2.html#Exercise-2_002e20">Esercizio 2.20</a>, perché operazioni generiche diverse possono avere un numero diverso di argomenti. In <code>apply-generic</code>, <code>op</code> ha come valore il primo argomento di <code>apply-generic</code> e <code>args</code> ha come valore una lista degli argomenti rimanenti.
+</p>
+<p><code>Apply-generic</code> utilizza anche la procedura primitiva <code>apply</code>, che prende due argomenti, una procedura e una lista. <code>Apply</code> applica la procedura, utilizzando gli elementi nella lista come argomenti. Ad esempio,
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">apply </span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">list </span><span class="lit">1</span><span class="pln"> </span><span class="lit">2</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">4</span><span class="clo">))</span></pre></div>
+<p>restituisce 10.</p>
+</div>
+<div id="FOOT114"><p><a class="footnote_backlink" href="#DOCF114"><sup>114</sup></a> Una limitazione di questa organizzazione è che permette solo procedure generiche con un solo argomento.</p>
+</div>
+</div>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="2_002e5.html#g_t2_002e5" rel="next">2.5</a>, Precedente: <a accesskey="p" href="2_002e3.html#g_t2_002e3" rel="prev">2.3</a>, Superiore: <a accesskey="u" href="#g_t2_002e4" rel="prev">2.4</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+</section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
+<footer class="sicp-ita-attribution" style="margin-top:2.5em;padding:1em 0;border-top:1px solid #ccc;font-size:0.85em;color:#444;text-align:center;"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>
+</html>

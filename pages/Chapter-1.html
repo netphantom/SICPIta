@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it" xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<!-- Created by GNU Texinfo 5.1, http://www.gnu.org/software/texinfo/ -->
+<head>
+<title>Structure and Interpretation of Computer Programs, 2e: Capitolo 1</title>
+<meta content="Structure and Interpretation of Computer Programs, 2e: Chapter 1" name="description"/>
+<meta content="Structure and Interpretation of Computer Programs, 2e: Chapter 1" name="keywords"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="texi2any" name="Generator"/>
+<meta charset="utf-8"/>
+<link href="index.html#Top" rel="start" title="In alto"/>
+<link href="Term-Index.html#Term-Index" rel="index" title="Indice dei termini"/>
+<link href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti"/>
+<link href="index.html#Top" rel="prev" title="In alto"/>
+<link href="1_002e1.html#g_t1_002e1" rel="next" title="1.1"/>
+<link href="Acknowledgments.html#Acknowledgments" rel="prev" title="Ringraziamenti"/>
+<link href="../assets/style.css" rel="stylesheet" type="text/css"/>
+<link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
+<script src="../assets/jquery.min.js" type="text/javascript"></script>
+<script src="../assets/footnotes.js" type="text/javascript"></script>
+<script src="../assets/browsertest.js" type="text/javascript"></script>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<body>
+<section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="Chapter-1"></a>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="1_002e1.html#g_t1_002e1" rel="next">1.1</a>, Precedente: <a accesskey="p" href="Acknowledgments.html#Acknowledgments" rel="prev">Ringraziamenti</a>, Superiore: <a accesskey="u" href="index.html#Top" rel="prev">Pagina principale</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+<a id="Building-Abstractions-with-Procedures"></a>
+<h2 class="chapter"><span class="chapnum">1</span><span class="chaptitle">Costruzione di astrazioni con procedure</span></h2>
+<blockquote>
+<p>Gli atti della mente, in cui essa esercita il suo potere sulle idee semplici, sono principalmente questi tre: 1. Combinare<!-- /@w --> diverse idee semplici in una sola idea complessa, e così tutte le idee complesse vengono create. 2. La seconda<!-- /@w --> consiste nel mettere insieme due idee, siano esse semplici o complesse, e porle una accanto all'altra in modo da poterle osservare contemporaneamente, senza unirle in una sola, grazie a cui ottiene tutte le sue idee di relazione. 3. Il terzo<!-- /@w --> consiste nel separarle da tutte le altre idee che le accompagnano nella loro esistenza reale: ciò si chiama astrazione, e così vengono create tutte le sue idee generali.
+</p>
+<p>—John Locke, <cite>An Essay Concerning Human Understanding</cite> (1690)
+</p></blockquote>
+<p>Stiamo per studiare l'idea di un <em><a id="index-computational-process"></a>processo computazionale</em>. I processi computazionali sono entità astratte che abitano i computer. Nel corso della loro evoluzione, i processi manipolano altre entità astratte chiamate <em><a id="index-data"></a>dati</em>. L'evoluzione di un processo è diretta da un modello di regole chiamato <em><a id="index-program"></a>programma</em>. Le persone creano programmi per dirigere i processi. In effetti, con i nostri incantesimi evociamo gli spiriti del computer.
+</p>
+<p>Un processo computazionale è molto simile all'idea di uno spirito che ha un mago. Non può essere visto o toccato. Non è composto di materia in alcun modo. Tuttavia, è molto reale. Può svolgere lavoro intellettuale. Può rispondere a domande. Può influenzare il mondo distribuendo denaro in una banca o controllando un braccio robotico in una fabbrica. I programmi che usiamo per evocare i processi sono simili agli incantesimi che un mago recita. Sono composti con cura da espressioni simboliche in arcani ed esoterici <em><a id="index-programming-languages"></a>linguaggi di programmazione</em> che prescrivono le attività che vogliamo che i nostri processi svolgano.
+</p>
+<p>Un processo computazionale, in un computer che funziona correttamente, esegue i programmi in modo preciso e accurato. Così, come l’apprendista del mago, i programmatori principianti devono imparare a comprendere e a prevedere le conseguenze delle loro magie. Anche piccoli errori (di solito chiamati <em><a id="index-bugs"></a>bugs</em> o <em><a id="index-glitches"></a>glitches</em>) nei programmi possono avere conseguenze complesse e imprevedibili.
+</p>
+<p>Fortunatamente, imparare a programmare è molto meno pericoloso che imparare la magia, perché gli spiriti con cui abbiamo a che fare sono convenientemente contenuti in modo sicuro. Tuttavia, la programmazione nel mondo reale richiede attenzione, competenza e saggezza. Un piccolo errore in un programma di progettazione assistita da computer, ad esempio, può portare al catastrofico crollo di un aereo o di una diga o all'autodistruzione di un robot industriale.
+</p>
+<p>I software engineer esperti hanno la capacità di organizzare i programmi in modo da poter essere ragionevolmente sicuri che i processi risultanti eseguiranno le attività previste. Possono visualizzare il comportamento dei loro sistemi in anticipo. Sanno come strutturare i programmi in modo che i problemi imprevisti non conducano a conseguenze catastrofiche, e quando sorgono problemi, possono <em><a id="index-debug"></a>debug</em> i loro programmi. I sistemi computazionali ben progettati, come le automobili o i reattori nucleari ben progettati, sono progettati in modo modulare, in modo che le parti possano essere costruite, sostituite e debuggate separatamente.
+</p>
+<a id="Programming-in-Lisp"></a>
+<h5 class="subsubheading">Programmazione in Lisp</h5>
+<p>Abbiamo bisogno di un linguaggio appropriato per descrivere i processi, e per questo scopo utilizzeremo il linguaggio di programmazione Lisp. Proprio come i nostri pensieri quotidiani sono solitamente espressi nella nostra lingua naturale (come l'inglese, il francese o il giapponese), e le descrizioni di fenomeni quantitativi sono espresse con notazioni matematiche, i nostri pensieri procedurali saranno espressi in Lisp. Lisp fu inventato alla fine degli anni '50 come formalismo per ragionare sull'uso di determinati tipi di espressioni logiche, chiamate <em><a id="index-recursion-equations"></a>equazioni di ricorsione</em>, come modello per la computazione. Il linguaggio fu concepito da John McCarthy e si basa sul suo articolo “Recursive Functions of Symbolic Expressions and Their Computation by Machine” (<a href="References.html#McCarthy-1960">McCarthy 1960</a>).
+</p>
+<p>Nonostante sia stato concepito come un formalismo matematico, Lisp è un linguaggio di programmazione pratico. Un Lisp <em><a id="index-interpreter"></a>interprete</em> è una macchina che esegue processi descritti nel linguaggio Lisp. Il primo Lisp interprete fu implementato da McCarthy con l'aiuto di colleghi e studenti del Gruppo di Intelligenza Artificiale del <abbr>MIT</abbr> Research Laboratory of Electronics e del <abbr>MIT</abbr> Computation Center.<a class="footnote_link" href="#FOOT1" id="DOCF1"><sup>1</sup></a> Lisp, il cui nome è un acronimo per LISt Processing, fu progettato per fornire capacità di manipolazione di simboli per affrontare problemi di programmazione come la differenziazione e l'integrazione simbolica di espressioni algebriche. Includeva per questo scopo nuovi oggetti dati noti come atomi e liste, che lo distinguevano in modo evidente da tutti gli altri linguaggi dell'epoca.
+</p>
+<p>Lisp non è il risultato di un progetto concertato. Al contrario, è evoluto informalmente in modo sperimentale in risposta alle esigenze degli utenti e a considerazioni pragmatiche di implementazione. L'evoluzione informale di Lisp è proseguita negli anni, e la comunità degli utenti di Lisp ha tradizionalmente resistito agli sforzi di promulgare una definizione “ufficiale” del linguaggio. Questa evoluzione, insieme alla flessibilità e all'eleganza della concezione iniziale, ha permesso a Lisp, che è il secondo linguaggio più antico in uso oggi (solo il Fortran è più antico), di adattarsi continuamente per includere le idee più moderne sulla progettazione dei programmi. Così, Lisp è ora una famiglia di dialetti, che, pur condividendo la maggior parte delle caratteristiche originali, possono differire l'uno dall'altro in modi significativi. Il dialetto di Lisp utilizzato in questo libro si chiama Scheme.<a class="footnote_link" href="#FOOT2" id="DOCF2"><sup>2</sup></a>
+</p>
+<p>A causa del suo carattere sperimentale e della sua enfasi sulla manipolazione dei simboli, Lisp era inizialmente molto inefficiente per i calcoli numerici, almeno in confronto a Fortran. Tuttavia, negli anni, sono stati sviluppati Lisp compilatori che traducono i programmi in codice macchina che possono eseguire calcoli numerici in modo abbastanza efficiente. E per applicazioni speciali, Lisp è stato utilizzato con grande efficacia.<a class="footnote_link" href="#FOOT3" id="DOCF3"><sup>3</sup></a> Anche se Lisp non ha ancora superato la sua vecchia reputazione di inefficienza disperata, Lisp viene ora utilizzato in molte applicazioni in cui l'efficienza non è la preoccupazione centrale. Ad esempio, Lisp è diventato un linguaggio di scelta per i linguaggi di shell dei sistemi operativi e per i linguaggi di estensione per gli editor e i sistemi di progettazione assistita dal computer.
+</p>
+<p>Se Lisp non è un linguaggio mainstream, perché lo stiamo usando come quadro per la nostra discussione sulla programmazione? Perché il linguaggio possiede caratteristiche uniche che lo rendono un ottimo mezzo per studiare importanti costrutti di programmazione e strutture di dati e per relazionarli alle caratteristiche linguistiche che li supportano. La più significativa di queste caratteristiche è il fatto che le descrizioni Lisp dei processi, chiamate <em><a id="index-procedures"></a>procedure</em>, possono esse stesse essere rappresentate e manipulate come dati Lisp. L'importanza di questo sta nel fatto che esistono potenti tecniche di progettazione di programmi che si basano sulla capacità di sfumare la distinzione tradizionale tra dati "passivi" e processi "attivi". Come scopriremo, la flessibilità di Lisp nel trattare le procedure come dati lo rende uno dei linguaggi più convenienti esistenti per esplorare queste tecniche. La capacità di rappresentare le procedure come dati rende anche Lisp un linguaggio eccellente per scrivere programmi che devono manipolare altri programmi come dati, come gli interpreti e i compilatori che supportano i linguaggi informatici. Al di là di queste considerazioni, programmare in Lisp è molto divertente.
+</p>
+<div class="footnote">
+<h4 class="footnotes-heading">Note a piè di pagina</h4>
+<div id="FOOT1"><p><a class="footnote_backlink" href="#DOCF1"><sup>1</sup></a> Il <cite>Lisp 1 Programmer’s Manual</cite> apparve nel 1960 e il <cite>Lisp 1.5
+Programmer’s Manual</cite> (<a href="References.html#McCarthy-et-al_002e-1965">McCarthy et al. 1965</a>) fu pubblicato nel 1962. La storia iniziale di Lisp è descritta in <a href="References.html#McCarthy-1978">McCarthy 1978</a>.</p>
+</div>
+<div id="FOOT2"><p><a class="footnote_backlink" href="#DOCF2"><sup>2</sup></a> I due dialetti in cui sono stati scritti la maggior parte dei principali programmi Lisp degli anni '70 sono MacLisp (<a href="References.html#Moon-1978">Moon 1978</a>; <a href="References.html#Pitman-1983">Pitman 1983</a>), sviluppato presso il <abbr>MIT</abbr> Progetto <abbr>MAC</abbr>, e Interlisp (<a href="References.html#Teitelman-1974">Teitelman 1974</a>), sviluppato da Bolt Beranek and Newman Inc. e dal Xerox Palo Alto Research Center. Portable Standard Lisp (<a href="References.html#Hearn-1969">Hearn 1969</a>; <a href="References.html#Griss-1981">Griss 1981</a>) era un dialetto Lisp progettato per essere facilmente portabile tra diverse macchine. MacLisp ha dato origine a una serie di sottodialetti, come Franz Lisp, sviluppato all'Università della California a Berkeley, e Zetalisp (<a href="References.html#Moon-and-Weinreb-1981">Moon and Weinreb 1981</a>), che era basato su un processore a scopo specifico progettato presso il <abbr>MIT</abbr> Laboratorio di Intelligenza Artificiale per eseguire Lisp in modo molto efficiente. Il dialetto Lisp utilizzato in questo libro, chiamato Scheme (<a href="References.html#Steele-and-Sussman-1975">Steele and Sussman 1975</a>), è stato inventato nel 1975 da Guy Lewis Steele Jr. e Gerald Jay Sussman del <abbr>MIT</abbr> Laboratorio di Intelligenza Artificiale e successivamente riimplementato per l'uso didattico al <abbr>MIT</abbr>. Scheme è diventato un <abbr>IEEE</abbr> standard nel 1990 (<a href="References.html#IEEE-1990">IEEE 1990</a>). Il dialetto Common Lisp (<a href="References.html#Steele-1982">Steele 1982</a>, <a href="References.html#Steele-1990">Steele 1990</a>) è stato sviluppato dalla comunità Lisp per combinare caratteristiche dei dialetti Lisp precedenti per creare uno standard industriale per Lisp. Common Lisp è diventato un <abbr>ANSI</abbr> standard nel 1994 (<a href="References.html#ANSI-1994">ANSI 1994</a>).</p>
+</div>
+<div id="FOOT3"><p><a class="footnote_backlink" href="#DOCF3"><sup>3</sup></a> Una di queste applicazioni speciali fu un calcolo di importanza scientifica di grande rilevanza: un'integrazione del movimento del Sistema Solare che estese i risultati precedenti di quasi due ordini di grandezza e dimostrò che la dinamica del Sistema Solare è caotica. Questo calcolo fu reso possibile da nuovi algoritmi di integrazione, da un compilatore ad uso speciale e da un computer ad uso speciale, tutti implementati con l'aiuto di strumenti software scritti in Lisp (<a href="References.html#Abelson-et-al_002e-1992">Abelson et al. 1992</a>; <a href="References.html#Sussman-and-Wisdom-1992">Sussman and Wisdom 1992</a>).</p>
+</div>
+</div>
+<nav class="header">
+<p>
+Successivo: <a accesskey="n" href="1_002e1.html#g_t1_002e1" rel="next">1.1</a>, Precedente: <a accesskey="p" href="Acknowledgments.html#Acknowledgments" rel="prev">Ringraziamenti</a>, Superiore: <a accesskey="u" href="index.html#Top" rel="prev">Pagina principale</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+</section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
+<footer class="sicp-ita-attribution" style="margin-top:2.5em;padding:1em 0;border-top:1px solid #ccc;font-size:0.85em;color:#444;text-align:center;"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>
+</html>

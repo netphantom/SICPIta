@@ -1,0 +1,1532 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it" xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<!-- Created by GNU Texinfo 5.1, http://www.gnu.org/software/texinfo/ -->
+<head>
+<title>Structure and Interpretation of Computer Programs, 2e: 2.5</title>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 2.5" name="description"/>
+<meta content="Structure and Interpretation of Computer Programs, 2e: 2.5" name="keywords"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="texi2any" name="Generator"/>
+<meta charset="utf-8"/>
+<link href="index.html#Top" rel="start" title="In alto"/>
+<link href="Term-Index.html#Term-Index" rel="index" title="Indice dei termini"/>
+<link href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti"/>
+<link href="Chapter-2.html#Chapter-2" rel="prev" title="Capitolo 2"/>
+<link href="Chapter-3.html#Chapter-3" rel="next" title="Capitolo 3"/>
+<link href="2_002e4.html#g_t2_002e4_002e3" rel="prev" title="2.4.3"/>
+<link href="../assets/style.css" rel="stylesheet" type="text/css"/>
+<link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
+<script src="../assets/jquery.min.js" type="text/javascript"></script>
+<script src="../assets/footnotes.js" type="text/javascript"></script>
+<script src="../assets/browsertest.js" type="text/javascript"></script>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<body>
+<section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t2_002e5"></a>
+<nav class="header">
+<p>
+Prossimo: <a accesskey="n" href="Chapter-3.html#Chapter-3" rel="next">Capitolo 3</a>, Precedente: <a accesskey="p" href="2_002e4.html#g_t2_002e4" rel="prev">2.4</a>, Superiore: <a accesskey="u" href="Chapter-2.html#Chapter-2" rel="prev">Capitolo 2</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+<a id="Systems-with-Generic-Operations"></a>
+<h3 class="section"><span class="secnum">2.5</span><span class="sectitle">Sistemi con operazioni generiche</span></h3>
+<p>Nella sezione precedente abbiamo visto come progettare sistemi in cui gli oggetti dati possono essere rappresentati in più di un modo. L'idea chiave è collegare il codice che specifica le operazioni sui dati alle diverse rappresentazioni mediante procedure di interfaccia generiche. Ora vedremo come utilizzare la stessa idea non solo per definire operazioni generiche su diverse rappresentazioni, ma anche per definire operazioni generiche su diversi tipi di argomenti. Abbiamo già visto diversi pacchetti di operazioni aritmetiche: l'aritmetica primitiva (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>) integrata nel nostro linguaggio, l'aritmetica dei numeri razionali (<code>add-rat</code>, <code>sub-rat</code>, <code>mul-rat</code>, <code>div-rat</code>) di <a href="2_002e1.html#g_t2_002e1_002e1">2.1.1</a>, e l'aritmetica dei numeri complessi che abbiamo implementato in <a href="2_002e4.html#g_t2_002e4_002e3">2.4.3</a>. Ora utilizzeremo le tecniche di data-directed per costruire un pacchetto di operazioni aritmetiche che incorpora tutti i pacchetti di aritmetica che abbiamo già costruito.
+</p>
+<p><a href="#Figure-2_002e23">Figura 2.23</a> mostra la struttura del sistema che costruiremo. Osservate le barriere di astrazione. Dal punto di vista di chi utilizza i “numeri”, esiste un'unica procedura <code>add</code> che opera su qualsiasi numero fornito. <code>Add</code> fa parte di un'interfaccia generica che consente ai singoli pacchetti di aritmetica ordinaria, razionale e complessa di essere accessibili uniformemente da programmi che utilizzano i numeri. Ogni singolo pacchetto di aritmetica (come il pacchetto per i numeri complessi) può essere accessibile tramite procedure generiche (come <code>add-complex</code>) che combinano pacchetti progettati per rappresentazioni diverse (come quella rettangolare e quella polare). Inoltre, la struttura del sistema è additiva, in modo che si possano progettare i singoli pacchetti di aritmetica separatamente e combinarli per ottenere un sistema di aritmetica generico.
+</p>
+<figure class="float">
+<a id="Figure-2_002e23"></a>
+<object data="../assets/Fig2.23b.std.svg" style="width: 59.40ex; height: 54.22ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 2.23:</strong> Sistema aritmetico generico.</p>
+</figcaption>
+</figure>
+<a id="g_t2_002e5_002e1"></a>
+<a id="Generic-Arithmetic-Operations"></a>
+<h4 class="subsection"><span class="secnum">2.5.1</span><span class="sectitle">Operazioni aritmetiche generiche</span></h4>
+<p>La progettazione di operazioni aritmetiche generiche è analoga a quella della progettazione delle operazioni generiche per i numeri complessi. Ad esempio, vorremmo avere una procedura generica <code>add</code> che agisca come l'ordinaria somma primitiva <code>+</code> sui numeri ordinari, come <code>add-rat</code> sui numeri razionali e come <code>add-complex</code> sui numeri complessi. Possiamo implementare <code>add</code>, e le altre operazioni aritmetiche generiche, seguendo la stessa strategia che abbiamo utilizzato in <a href="2_002e4.html#g_t2_002e4_002e3">2.4.3</a> per implementare i selezionatori generici per i numeri complessi. Attaccheremo un tag di tipo a ogni tipo di numero e faremo in modo che la procedura generica dispatch si colleghi a un pacchetto appropriato in base al tipo di dati dei suoi argomenti.
+</p>
+<p>Le procedure aritmetiche generiche sono definite come segue:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">add x y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">apply-generic </span><span class="lit">'add</span><span class="pln"> x y</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sub x y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">apply-generic </span><span class="lit">'sub</span><span class="pln"> x y</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">mul x y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">apply-generic </span><span class="lit">'mul</span><span class="pln"> x y</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">div x y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">apply-generic </span><span class="lit">'div</span><span class="pln"> x y</span><span class="clo">))</span></pre></div>
+<p>Iniziamo installando un pacchetto per gestire i numeri <em><a id="index-ordinary"></a>ordinari</em>, ossia i numeri primitivi del nostro linguaggio. Li etichetteremo con il simbolo <code>scheme-number</code>. Le operazioni aritmetiche in questo pacchetto sono le procedure aritmetiche primitive (quindi non è necessario definire procedure aggiuntive per gestire i numeri non etichettati). Poiché queste operazioni richiedono ciascuna due argomenti, sono installate nella tabella chiaveggiata dalla lista <code>(scheme-number scheme-number)</code>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">install-scheme-number-package</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tag x</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">attach-tag </span><span class="lit">'scheme-number</span><span class="pln"> x</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'add</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">scheme-number scheme-number</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x y</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'sub</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">scheme-number scheme-number</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> x y</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'mul</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">scheme-number scheme-number</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x y</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'div</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">scheme-number scheme-number</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> x y</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'make</span><span class="pln"> </span><span class="lit">'scheme-number</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tag x</span><span class="clo">)))</span><span class="pln">
+  </span><span class="lit">'done</span><span class="clo">)</span></pre></div>
+<p>Gli utenti del pacchetto Scheme-number creeranno numeri ordinari (etichettati) mediante la procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-scheme-number n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">((</span><span class="pln">get </span><span class="lit">'make</span><span class="pln"> </span><span class="lit">'scheme-number</span><span class="clo">)</span><span class="pln"> n</span><span class="clo">))</span></pre></div>
+<p>Ora che il framework del sistema aritmetico generico è in atto, possiamo facilmente includere nuovi tipi di numeri. Ecco un pacchetto che svolge l'aritmetica razionale. Osserva che, come beneficio dell'additività, possiamo utilizzare senza modifiche il codice dei numeri razionali di <a href="2_002e1.html#g_t2_002e1_002e1">2.1.1</a> come procedure interne nel pacchetto:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">install-rational-package</span><span class="clo">)</span><span class="pln">
+  </span><span class="roman"><span class="com">;; internal procedures</span></span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> x</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> x</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-rat n d</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">g </span><span class="opn">(</span><span class="pln">gcd n d</span><span class="clo">)))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> n g</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> d g</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">add-rat x y</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">make-rat </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom y</span><span class="clo">))</span><span class="pln">
+                 </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom x</span><span class="clo">)))</span><span class="pln">
+              </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom y</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sub-rat x y</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">make-rat </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom y</span><span class="clo">))</span><span class="pln">
+                 </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom x</span><span class="clo">)))</span><span class="pln">
+              </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom y</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">mul-rat x y</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">make-rat </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer y</span><span class="clo">))</span><span class="pln">
+              </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom y</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">div-rat x y</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">make-rat </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom y</span><span class="clo">))</span><span class="pln">
+              </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">denom x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">numer y</span><span class="clo">))))</span><span class="pln">
+  </span><span class="roman"><span class="com">;; interface to rest of the system</span></span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tag x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">attach-tag </span><span class="lit">'rational</span><span class="pln"> x</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'add</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">rational rational</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">add-rat x y</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'sub</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">rational rational</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">sub-rat x y</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'mul</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">rational rational</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">mul-rat x y</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'div</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">rational rational</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x y</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">div-rat x y</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'make</span><span class="pln"> </span><span class="lit">'rational</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">n d</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">make-rat n d</span><span class="clo">))))</span><span class="pln">
+  </span><span class="lit">'done</span><span class="clo">)</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-rational n d</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">((</span><span class="pln">get </span><span class="lit">'make</span><span class="pln"> </span><span class="lit">'rational</span><span class="clo">)</span><span class="pln"> n d</span><span class="clo">))</span></pre></div>
+<p>Possiamo installare un pacchetto simile per gestire i numeri complessi, utilizzando il tag <code>complex</code>. Nella creazione del pacchetto, estraiamo dalla tabella le operazioni <code>make-from-real-imag</code> e <code>make-from-mag-ang</code> definite dai pacchetti rettangolare e polare. L'additività ci permette di utilizzare, come operazioni interne, le stesse procedure <code>add-complex</code>, <code>sub-complex</code>, <code>mul-complex</code> e <code>div-complex</code> di <a href="2_002e4.html#g_t2_002e4_002e1">2.4.1</a>.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">install-complex-package</span><span class="clo">)</span><span class="pln">
+  </span><span class="roman"><span class="com">;; imported procedures from rectangular</span></span><span class="com"> </span><span class="pln">
+  </span><span class="roman"><span class="com">;; and polar packages</span></span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-from-real-imag x y</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">((</span><span class="pln">get </span><span class="lit">'make-from-real-imag</span><span class="pln"> 
+          </span><span class="lit">'rectangular</span><span class="clo">)</span><span class="pln"> 
+     x y</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-from-mag-ang r a</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">((</span><span class="pln">get </span><span class="lit">'make-from-mag-ang</span><span class="pln"> </span><span class="lit">'polar</span><span class="clo">)</span><span class="pln"> 
+     r a</span><span class="clo">))</span><span class="pln">
+  </span><span class="roman"><span class="com">;; internal procedures</span></span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">add-complex z1 z2</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">make-from-real-imag 
+     </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part z1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part z2</span><span class="clo">))</span><span class="pln">
+     </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">imag-part z1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">imag-part z2</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sub-complex z1 z2</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">make-from-real-imag 
+     </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part z1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part z2</span><span class="clo">))</span><span class="pln">
+     </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">imag-part z1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">imag-part z2</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">mul-complex z1 z2</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">make-from-mag-ang 
+     </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude z1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude z2</span><span class="clo">))</span><span class="pln">
+     </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">angle z1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">angle z2</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">div-complex z1 z2</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">make-from-mag-ang 
+     </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude z1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">magnitude z2</span><span class="clo">))</span><span class="pln">
+     </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">angle z1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">angle z2</span><span class="clo">))))</span><span class="pln">
+  </span><span class="roman"><span class="com">;; interface to rest of the system</span></span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tag z</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">attach-tag </span><span class="lit">'complex</span><span class="pln"> z</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'add</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">complex complex</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">z1 z2</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">add-complex z1 z2</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'sub</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">complex complex</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">z1 z2</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">sub-complex z1 z2</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'mul</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">complex complex</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">z1 z2</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">mul-complex z1 z2</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'div</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">complex complex</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">z1 z2</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">div-complex z1 z2</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'make-from-real-imag</span><span class="pln"> </span><span class="lit">'complex</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x y</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">make-from-real-imag x y</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'make-from-mag-ang</span><span class="pln"> </span><span class="lit">'complex</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">r a</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">make-from-mag-ang r a</span><span class="clo">))))</span><span class="pln">
+  </span><span class="lit">'done</span><span class="clo">)</span></pre></div>
+<p>I programmi esterni al pacchetto numeri complessi possono costruire numeri complessi sia a partire dalle parti reali e immaginarie che dalle grandezze e dagli angoli. Osserva come le procedure sottostanti, originariamente definite nei pacchetti rettangolare e polare, siano esportate nel pacchetto numeri complessi e da lì esportate nel mondo esterno.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-complex-from-real-imag x y</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">((</span><span class="pln">get </span><span class="lit">'make-from-real-imag</span><span class="pln"> </span><span class="lit">'complex</span><span class="clo">)</span><span class="pln"> x y</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-complex-from-mag-ang r a</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">((</span><span class="pln">get </span><span class="lit">'make-from-mag-ang</span><span class="pln"> </span><span class="lit">'complex</span><span class="clo">)</span><span class="pln"> r a</span><span class="clo">))</span></pre></div>
+<p>Quello che abbiamo qui è un sistema di etichette a due livelli. Un numero complesso tipico, come <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>3</mn>
+<mo>+</mo>
+<mn>4</mn>
+<mi>i</mi>
+</mrow>
+</math> nella forma rettangolare, sarebbe rappresentato come mostrato in <a href="#Figure-2_002e24">Figura 2.24</a>. L'etichetta esterna (<code>complex</code>) viene utilizzata per indirizzare il numero al pacchetto complesso. Una volta all'interno del pacchetto complesso, la successiva etichetta (<code>rectangular</code>) viene utilizzata per indirizzare il numero al pacchetto rettangolare. In un sistema grande e complicato potrebbero esserci molti livelli, ciascuno interfacciato con il successivo tramite operazioni generiche. Quando un oggetto dati viene passato "in basso", l'etichetta esterna utilizzata per indirizzarlo al pacchetto appropriato viene eliminata (applicando <code>contents</code>) e il livello successivo di etichetta (se presente) diventa visibile per essere utilizzato per ulteriori dispatching.
+</p>
+<figure class="float">
+<a id="Figure-2_002e24"></a>
+<object data="../assets/Fig2.24d.std.svg" style="width: 41.53ex; height: 12.00ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 2.24:</strong> Rappresentazione di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>3</mn>
+<mo>+</mo>
+<mn>4</mn>
+<mi>i</mi>
+</mrow>
+</math> in forma rettangolare.</p>
+</figcaption>
+</figure>
+<p>Nei pacchetti precedenti, abbiamo utilizzato <code>add-rat</code>, <code>add-complex</code> e le altre procedure aritmetiche esattamente come scritte originariamente. Una volta che queste definizioni sono interne a procedure di installazione diverse, tuttavia, non hanno più bisogno di nomi che siano distinti l'uno dall'altro: potremmo semplicemente chiamarle <code>add</code>, <code>sub</code>, <code>mul</code> e <code>div</code> in entrambi i pacchetti.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-2_002e77"></a>Esercizio 2.77:</strong> Louis Reasoner tenta di valutare l'espressione <code>(magnitude z)</code> dove <code>z</code> è l'oggetto mostrato nella <a href="#Figure-2_002e24">Figura 2.24</a>. Alla sua sorpresa, invece di ottenere la risposta 5, riceve un messaggio di errore da <code>apply-generic</code>, che dice che non esiste un metodo per l'operazione <code>magnitude</code> sui tipi <code>(complex)</code>. Mostra questa interazione ad Alyssa P. Hacker, che dice: “Il problema è che i selezionatori di numeri complessi non sono mai stati definiti per i numeri <code>complex</code>, solo per i numeri <code>polar</code> e <code>rectangular</code>. Tutto ciò che devi fare per far funzionare questo è aggiungere quanto segue al pacchetto <code>complex</code>:”
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">put </span><span class="lit">'real-part</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">complex</span><span class="clo">)</span><span class="pln"> real-part</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">put </span><span class="lit">'imag-part</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">complex</span><span class="clo">)</span><span class="pln"> imag-part</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">put </span><span class="lit">'magnitude</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">complex</span><span class="clo">)</span><span class="pln"> magnitude</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">put </span><span class="lit">'angle</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">complex</span><span class="clo">)</span><span class="pln"> angle</span><span class="clo">)</span></pre></div>
+<p>Descrivi in dettaglio il motivo per cui ciò funziona. A titolo di esempio, traccia tutte le procedure chiamate nella valutazione dell'espressione <code>(magnitude z)</code>, dove <code>z</code> è l'oggetto mostrato in <a href="#Figure-2_002e24">Figura 2.24</a>. In particolare, quante volte viene invocato <code>apply-generic</code>? Quale procedura viene invocata in ciascun caso?
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e78"></a>Esercizio 2.78:</strong> Le procedure interne nel pacchetto <code>scheme-number</code> non sono fondamentalmente altro che chiamate alle procedure primitive <code>+</code>, <code>-</code>, ecc. Non era possibile utilizzare direttamente le primitive del linguaggio perché il nostro sistema di etichette di tipo richiede che ogni oggetto di dati abbia un tipo associato. In realtà, tuttavia, tutte le implementazioni di Lisp dispongono di un sistema di tipo, che utilizzano internamente. Predicati primitivi come <code>symbol?</code> e <code>number?</code> determinano se gli oggetti di dati hanno tipi particolari. Modifica le definizioni di <code>type-tag</code>, <code>contents</code> e <code>attach-tag</code> da <a href="2_002e4.html#g_t2_002e4_002e2">2.4.2</a> in modo che il nostro sistema generico sfrutti il sistema di tipo interno di Scheme. Ciò significa che il sistema dovrebbe funzionare come prima, tranne che i numeri ordinari dovrebbero essere rappresentati semplicemente come numeri Scheme invece che come coppie il cui <code>car</code> è il simbolo <code>scheme-number</code>.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e79"></a>Esercizio 2.79:</strong> Definire un predicato di uguaglianza generico <code>equ?</code> che verifica l'uguaglianza di due numeri e installarlo nel pacchetto di aritmetica generica. Questa operazione dovrebbe funzionare per i numeri ordinari, i numeri razionali e i numeri complessi.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e80"></a>Esercizio 2.80:</strong> Definire un predicato generico <code>=zero?</code> che verifica se il suo argomento è zero, e installarlo nel pacchetto di aritmetica generica. Questa operazione dovrebbe funzionare per i numeri ordinari, i numeri razionali e i numeri complessi.
+</p></blockquote>
+<a id="g_t2_002e5_002e2"></a>
+<a id="Combining-Data-of-Different-Types"></a>
+<h4 class="subsection"><span class="secnum">2.5.2</span><span class="sectitle">Combinazione di dati di tipi diversi</span></h4>
+<p>Abbiamo visto come definire un sistema aritmetico unificato che comprenda i numeri ordinari, i numeri complessi, i numeri razionali e qualsiasi altro tipo di numero che possiamo decidere di inventare, ma abbiamo ignorato un problema importante. Le operazioni che abbiamo definito finora trattano i diversi tipi di dati come completamente indipendenti. Ciò significa che esistono pacchetti separati per l'addizione, ad esempio, di due numeri ordinari o di due numeri complessi. Ciò che non abbiamo ancora considerato è il fatto che è significativo definire operazioni che superano i confini di tipo, come l'addizione di un numero complesso a un numero ordinario. Abbiamo fatto grandi sforzi per introdurre barriere tra le parti dei nostri programmi in modo che possano essere sviluppati e compresi separatamente. Vorremmo introdurre le operazioni tra tipi diversi in modo controllato, in modo da poterle supportare senza violare seriamente i nostri confini di modulo.
+</p>
+<p>Un modo per gestire le operazioni tra tipi diversi è progettare una procedura diversa per ogni possibile combinazione di tipi per cui l'operazione è valida. Ad esempio, potremmo estendere il pacchetto dei numeri complessi in modo da fornire una procedura per sommare numeri complessi a numeri ordinari e installarla nella tabella utilizzando il tag <code>(complex scheme-number)</code>:<a class="footnote_link" href="#FOOT115" id="DOCF115"><sup>115</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">add-complex-to-schemenum z x</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">make-from-real-imag </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">real-part z</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">)</span><span class="pln">
+                       </span><span class="opn">(</span><span class="pln">imag-part z</span><span class="clo">)))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">put </span><span class="lit">'add</span><span class="pln"> 
+     </span><span class="lit">'</span><span class="opn">(</span><span class="pln">complex scheme-number</span><span class="clo">)</span><span class="pln">
+     </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">z x</span><span class="clo">)</span><span class="pln"> 
+       </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">add-complex-to-schemenum z x</span><span class="clo">))))</span></pre></div>
+<p>Questa tecnica funziona, ma è ingombrante. Con un sistema di questo tipo, il costo dell'introduzione di un nuovo tipo non è solo la costruzione del pacchetto di procedure per quel tipo, ma anche la costruzione e l'installazione delle procedure che implementano le operazioni di tipo misto. Questo può facilmente essere molto più codice di quello necessario per definire le operazioni sul tipo stesso. Il metodo minaccia anche la nostra capacità di combinare pacchetti separati in modo additivo, o almeno di limitare il grado in cui gli implementatori dei singoli pacchetti devono tenere conto di altri pacchetti. Ad esempio, nell'esempio precedente, sembra ragionevole che la gestione delle operazioni miste su numeri complessi e numeri ordinari sia responsabilità del pacchetto dei numeri complessi. La combinazione di numeri razionali e numeri complessi, invece, potrebbe essere effettuata dal pacchetto dei numeri complessi, dal pacchetto dei numeri razionali o da un terzo pacchetto che utilizza operazioni estratte da questi due pacchetti. Formulare politiche coerenti sulla divisione della responsabilità tra i pacchetti può essere un compito esasperante nel progettare sistemi con molti pacchetti e molte operazioni di tipo misto.
+</p>
+<a id="Coercion"></a>
+<h5 class="subsubheading">Coercizione</h5>
+<p>In una situazione generale in cui operazioni completamente non correlate agiscono su tipi completamente non correlati, l'implementazione di operazioni esplicite tra tipi diversi, per quanto complicata, è il meglio che si possa sperare. Fortunatamente, spesso si può fare meglio sfruttando una struttura aggiuntiva che può essere latente nel nostro sistema di tipi. Spesso i diversi tipi di dati non sono completamente indipendenti, e possono esistere modi per cui gli oggetti di un tipo possono essere considerati di un altro tipo. Questo processo si chiama <em><a id="index-coercion"></a>coercione</em>. Ad esempio, se ci viene chiesto di combinare aritmeticamente un numero ordinario con un numero complesso, possiamo considerare il numero ordinario come un numero complesso la cui parte immaginaria è zero. Questo trasforma il problema in quello della combinazione di due numeri complessi, che può essere gestito in modo ordinario dal pacchetto di aritmetica complessa.
+</p>
+<p>In generale, possiamo implementare questa idea progettando procedure di coercizione che trasformano un oggetto di un tipo in un oggetto equivalente di un altro tipo. Ecco una procedura di coercizione tipica, che trasforma un numero ordinario dato in un numero complesso con quella parte reale e parte immaginaria zero:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">scheme-number-</span><span class="pun">&gt;</span><span class="pln">complex n</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">make-complex-from-real-imag 
+   </span><span class="opn">(</span><span class="pln">contents n</span><span class="clo">)</span><span class="pln"> </span><span class="lit">0</span><span class="clo">))</span></pre></div>
+<p>Installiamo queste procedure di coercizione in una tabella speciale di coercizione, indicizzata con i nomi dei due tipi:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">put-coercion </span><span class="lit">'scheme-number</span><span class="pln"> </span><span class="lit">'complex</span><span class="pln"> 
+              scheme-number-</span><span class="pun">&gt;</span><span class="pln">complex</span><span class="clo">)</span></pre></div>
+<p>(Supponiamo che siano disponibili le procedure <code>put-coercion</code> e <code>get-coercion</code> per manipolare questa tabella.) In generale, alcuni degli slot della tabella saranno vuoti, perché non è generalmente possibile convertire un oggetto di dati arbitrario di ogni tipo in tutti gli altri tipi. Ad esempio, non è possibile convertire un numero complesso arbitrario in un numero ordinario, quindi non ci sarà una procedura <code>complex-&gt;scheme-number</code> generale inclusa nella tabella.
+</p>
+<p>Una volta impostata la tabella della coercizione, possiamo gestire la coercizione in modo uniforme modificando la procedura <code>apply-generic</code> di <a href="2_002e4.html#g_t2_002e4_002e3">2.4.3</a>. Quando viene chiesto di applicare un'operazione, controlliamo innanzitutto se l'operazione è definita per i tipi degli argomenti, proprio come prima. Se è così, dispatch alla procedura trovata nella tabella operazione-e-tipo. Altrimenti, proviamo la coercizione. Per semplicità, consideriamo solo il caso in cui ci siano due argomenti.<a class="footnote_link" href="#FOOT116" id="DOCF116"><sup>116</sup></a> Controlliamo la tabella della coercizione per vedere se gli oggetti del primo tipo possono essere coerci al secondo tipo. Se è così, coerciamo il primo argomento e proviamo nuovamente l'operazione. Se gli oggetti del primo tipo non possono in generale essere coerci al secondo tipo, proviamo la coercizione in senso inverso per vedere se esiste un modo per coercere il secondo argomento al tipo del primo argomento. Infine, se non esiste un modo noto per coercere alcun tipo all'altro tipo, ci arrendiamo. Ecco la procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">apply-generic op </span><span class="pun">.</span><span class="pln"> args</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">type-tags </span><span class="opn">(</span><span class="pln">map type-tag args</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">proc </span><span class="opn">(</span><span class="pln">get op type-tags</span><span class="clo">)))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> proc
+          </span><span class="opn">(</span><span class="pln">apply proc </span><span class="opn">(</span><span class="pln">map contents args</span><span class="clo">))</span><span class="pln">
+          </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> </span><span class="opn">(</span><span class="pln">length args</span><span class="clo">)</span><span class="pln"> </span><span class="lit">2</span><span class="clo">)</span><span class="pln">
+              </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">type1 </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> type-tags</span><span class="clo">))</span><span class="pln">
+                    </span><span class="opn">(</span><span class="pln">type2 </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> type-tags</span><span class="clo">))</span><span class="pln">
+                    </span><span class="opn">(</span><span class="pln">a1 </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> args</span><span class="clo">))</span><span class="pln">
+                    </span><span class="opn">(</span><span class="pln">a2 </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> args</span><span class="clo">)))</span><span class="pln">
+                </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">t1-</span><span class="pun">&gt;</span><span class="pln">t2 
+                       </span><span class="opn">(</span><span class="pln">get-coercion type1
+                                     type2</span><span class="clo">))</span><span class="pln">
+                      </span><span class="opn">(</span><span class="pln">t2-</span><span class="pun">&gt;</span><span class="pln">t1 
+                       </span><span class="opn">(</span><span class="pln">get-coercion type2 
+                                     type1</span><span class="clo">)))</span><span class="pln">
+                  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">(</span><span class="pln">t1-</span><span class="pun">&gt;</span><span class="pln">t2
+                         </span><span class="opn">(</span><span class="pln">apply-generic 
+                          op </span><span class="opn">(</span><span class="pln">t1-</span><span class="pun">&gt;</span><span class="pln">t2 a1</span><span class="clo">)</span><span class="pln"> a2</span><span class="clo">))</span><span class="pln">
+                        </span><span class="opn">(</span><span class="pln">t2-</span><span class="pun">&gt;</span><span class="pln">t1
+                         </span><span class="opn">(</span><span class="pln">apply-generic 
+                          op a1 </span><span class="opn">(</span><span class="pln">t2-</span><span class="pun">&gt;</span><span class="pln">t1 a2</span><span class="clo">)))</span><span class="pln">
+                        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln">
+                         </span><span class="opn">(</span><span class="err">error</span><span class="pln"> 
+                          </span><span class="str">"No method for 
+                           these types"</span><span class="pln">
+                          </span><span class="opn">(</span><span class="pln">list 
+                           op 
+                           type-tags</span><span class="clo">))))))</span><span class="pln">
+              </span><span class="opn">(</span><span class="err">error</span><span class="pln"> 
+               </span><span class="str">"No method for these types"</span><span class="pln">
+               </span><span class="opn">(</span><span class="pln">list op type-tags</span><span class="clo">)))))))</span></pre></div>
+<p>Questa coercizione scheme presenta molti vantaggi rispetto al metodo di definizione di operazioni esplicite cross-type, come descritto sopra. Anche se dobbiamo ancora scrivere procedure di coercizione per relazionare i tipi (potenzialmente <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>n</mi>
+<mn>2</mn>
+</msup>
+</math> procedure per un sistema con <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> tipi), dobbiamo scrivere solo una procedura per ogni coppia di tipi, anziché una procedura diversa per ogni collezione di tipi e ogni operazione generica.<a class="footnote_link" href="#FOOT117" id="DOCF117"><sup>117</sup></a> Ci basiamo qui sul fatto che la trasformazione appropriata tra i tipi dipende solo dai tipi stessi, non dall'operazione da applicare.
+</p>
+<p>D'altro canto, possono esistere applicazioni per le quali la nostra coercizione scheme non è abbastanza generale. Anche quando nessuno dei due oggetti da combinare può essere convertito al tipo dell'altro, può ancora essere possibile eseguire l'operazione convertendo entrambi gli oggetti in un terzo tipo. Per affrontare tale complessità e mantenere comunque la modularità nei nostri programmi, solitamente è necessario costruire sistemi che sfruttano ulteriori strutture nelle relazioni tra i tipi, come discuteremo di seguito.
+</p>
+<a id="Hierarchies-of-types"></a>
+<h5 class="subsubheading">Gerarchie dei tipi</h5>
+<p>La coercizione scheme presentata sopra si basava sull’esistenza di relazioni naturali tra coppie di tipi. Spesso c’è una struttura più “globale” nel modo in cui i diversi tipi si relazionano tra loro. Ad esempio, supponiamo di costruire un sistema aritmetico generico per gestire numeri interi, numeri razionali, numeri reali e numeri complessi. In un sistema di questo tipo, è molto naturale considerare un numero intero come un tipo speciale di numero razionale, che a sua volta è un tipo speciale di numero reale, che a sua volta è un tipo speciale di numero complesso. In realtà, abbiamo una cosiddetta <em><a id="index-hierarchy-of-types"></a>gerarchia di tipi</em>, in cui, ad esempio, i numeri interi sono un <em><a id="index-subtype"></a>subtipo</em> dei numeri razionali (cioè, qualsiasi operazione che può essere applicata a un numero razionale può essere automaticamente applicata a un numero intero). Al contrario, diciamo che i numeri razionali formano un <em><a id="index-supertype"></a>supertipo</em> dei numeri interi. La particolare gerarchia che abbiamo qui è di un tipo molto semplice, in cui ogni tipo ha al massimo un supertipo e al massimo un sottotipo. Tale struttura, detta <em><a id="index-tower"></a>torre</em>, è illustrata nella <a href="#Figure-2_002e25">Figura 2.25</a>.
+</p>
+<figure class="float">
+<a id="Figure-2_002e25"></a>
+<object data="../assets/Fig2.25.std.svg" style="width: 8.46ex; height: 22.71ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 2.25:</strong> Una torre di tipi.</p>
+</figcaption>
+</figure>
+<p>Se abbiamo una struttura a torre, possiamo semplificare notevolmente il problema dell'aggiunta di un nuovo tipo alla gerarchia, perché dobbiamo solo specificare come il nuovo tipo è inserito nel supertipo successivo sopra di esso e come è il supertipo del tipo sottostante. Ad esempio, se vogliamo aggiungere un intero a un numero complesso, non dobbiamo definire esplicitamente una procedura di coercizione speciale <code>integer-&gt;complex</code>. Invece, definiamo come un intero può essere trasformato in un numero razionale, come un numero razionale può essere trasformato in un numero reale e come un numero reale può essere trasformato in un numero complesso. Poi permettiamo al sistema di trasformare l'intero in un numero complesso attraverso questi passaggi e poi di aggiungere i due numeri complessi.
+</p>
+<p>Possiamo ridisegnare la nostra procedura <code>apply-generic</code> nel modo seguente: per ogni tipo, dobbiamo fornire una procedura <code>raise</code>, che “innalza” gli oggetti di quel tipo di un livello nella torre. Poi, quando il sistema deve operare su oggetti di tipi diversi, può innalzare successivamente i tipi inferiori fino a quando tutti gli oggetti sono allo stesso livello nella torre. (<a href="#Exercise-2_002e83">Esercizio 2.83</a> e <a href="#Exercise-2_002e84">Esercizio 2.84</a> riguardano i dettagli dell'implementazione di una strategia di questo tipo.)
+</p>
+<p>Un altro vantaggio della torre è che possiamo facilmente implementare la nozione che ogni tipo “eredita” tutte le operazioni definite su un supertipo. Ad esempio, se non forniamo una procedura speciale per trovare la parte reale di un intero, dovremmo comunque aspettarci che <code>real-part</code> sia definito per gli interi in virtù del fatto che gli interi sono un sottotipo dei numeri complessi. In una torre, possiamo fare in modo che ciò avvenga in modo uniforme modificando <code>apply-generic</code>. Se l'operazione richiesta non è definita direttamente per il tipo dell'oggetto fornito, eleviamo l'oggetto al suo supertipo e proviamo di nuovo. In questo modo risaliamo la torre, trasformando il nostro argomento mentre procediamo, fino a trovare un livello in cui l'operazione desiderata può essere eseguita o raggiungere la cima (in tal caso ci arrendiamo).
+</p>
+<p>Un altro vantaggio di una torre rispetto a una gerarchia più generale è che ci offre un modo semplice per “ridurre” un oggetto di dati alla rappresentazione più semplice. Ad esempio, se aggiungiamo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>2</mn>
+<mo>+</mo>
+<mn>3</mn>
+<mi>i</mi>
+</mrow>
+</math> a <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>4</mn>
+<mo>−<!-- − --></mo>
+<mn>3</mn>
+<mi>i</mi>
+</mrow>
+</math>, sarebbe bello ottenere la risposta come l’intero 6 invece che come il numero complesso <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>6</mn>
+<mo>+</mo>
+<mn>0</mn>
+<mi>i</mi>
+</mrow>
+</math>. <a href="#Exercise-2_002e85">Esercizio 2.85</a> discute un modo per implementare tale operazione di riduzione. (Il trucco è che abbiamo bisogno di un modo generale per distinguere gli oggetti che possono essere ridotti, come <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>6</mn>
+<mo>+</mo>
+<mn>0</mn>
+<mi>i</mi>
+</mrow>
+</math>, da quelli che non possono, come <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>6</mn>
+<mo>+</mo>
+<mn>2</mn>
+<mi>i</mi>
+</mrow>
+</math>.)
+</p>
+<a id="Inadequacies-of-hierarchies"></a>
+<h5 class="subsubheading">Inadeguatezze delle gerarchie</h5>
+<p>Se i tipi di dati nel nostro sistema possono essere ordinati naturalmente in una torre, questo semplifica notevolmente i problemi legati alle operazioni generiche su tipi diversi, come abbiamo visto. Purtroppo, questo di solito non è il caso. La <a href="#Figure-2_002e26">Figura 2.26</a> illustra un ordine più complesso di tipi misti, in cui sono mostrate le relazioni tra diversi tipi di figure geometriche. Vediamo che, in generale, un tipo può avere più di un sottotipo. Ad esempio, i triangoli e i quadrilateri sono entrambi sottotipi di poligoni. Inoltre, un tipo può avere più di un supertipo. Ad esempio, un triangolo rettangolo isoscele può essere considerato sia un triangolo isoscele che un triangolo rettangolo. Questo problema relativo ai molti supertipi è particolarmente complicato, poiché significa che non esiste un modo unico per “promuovere” un tipo nella gerarchia. Trovare il supertipo “corretto” in cui applicare un'operazione a un oggetto può richiedere un'ampia ricerca attraverso tutta la rete di tipi da parte di una procedura come <code>apply-generic</code>. Dato che generalmente ci sono più sottotipi per un tipo, c'è un problema simile nella coercizione di un valore “in basso” nella gerarchia dei tipi. Gestire un gran numero di tipi interconnessi mantenendo la modularità nel design di sistemi complessi è molto difficile ed è un'area di ricerca attuale.<a class="footnote_link" href="#FOOT118" id="DOCF118"><sup>118</sup></a>
+</p>
+<figure class="float">
+<a id="Figure-2_002e26"></a>
+<object data="../assets/Fig2.26f.std.svg" style="width: 68.12ex; height: 44.21ex;" type="image/svg+xml">SVG</object>
+<figcaption class="float-caption">
+<p><strong>Figura 2.26:</strong> Relazioni tra i tipi di figure geometriche.</p>
+</figcaption>
+</figure>
+<blockquote>
+<p><strong><a id="Exercise-2_002e81"></a>Esercizio 2.81:</strong> Louis Reasoner ha notato che <code>apply-generic</code> può tentare di forzare gli argomenti al tipo reciproco, anche se hanno già lo stesso tipo. Pertanto, ragiona, dobbiamo inserire procedure nella tabella di coercizione per <em><a id="index-coerce"></a>coercere</em> gli argomenti di ciascun tipo al proprio tipo. Ad esempio, oltre alla coercizione <code>scheme-number-&gt;complex</code> mostrata sopra, farebbe:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">scheme-number-</span><span class="pun">&gt;</span><span class="pln">scheme-number n</span><span class="clo">)</span><span class="pln"> n</span><span class="clo">)</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">complex-</span><span class="pun">&gt;</span><span class="pln">complex z</span><span class="clo">)</span><span class="pln"> z</span><span class="clo">)</span><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">put-coercion </span><span class="lit">'scheme-number</span><span class="pln"> </span><span class="lit">'scheme-number</span><span class="pln">
+              scheme-number-</span><span class="pun">&gt;</span><span class="pln">scheme-number</span><span class="clo">)</span><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">put-coercion </span><span class="lit">'complex</span><span class="pln"> </span><span class="lit">'complex</span><span class="pln"> 
+              complex-</span><span class="pun">&gt;</span><span class="pln">complex</span><span class="clo">)</span></pre></div>
+<ol>
+<li> Con le procedure di coercizione di Louis installate, cosa accade se <code>apply-generic</code> viene chiamato con due argomenti di tipo <code>scheme-number</code> o due argomenti di tipo <code>complex</code> per un'operazione che non è presente nella tabella per quei tipi? Ad esempio, supponiamo di aver definito un'operazione generica di esponentazione:
+
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">exp x y</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pln">apply-generic </span><span class="lit">'exp</span><span class="pln"> x y</span><span class="clo">))</span></pre></div>
+<p>e hanno inserito una procedura per l'elevamento a potenza nel pacchetto Scheme-number, ma non in nessun altro pacchetto:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="roman"><span class="com">;; following added to Scheme-number package</span></span><span class="pln">
+</span><span class="opn">(</span><span class="pln">put </span><span class="lit">'exp</span><span class="pln"> 
+     </span><span class="lit">'</span><span class="opn">(</span><span class="pln">scheme-number scheme-number</span><span class="clo">)</span><span class="pln">
+     </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">x y</span><span class="clo">)</span><span class="pln"> 
+       </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">expt x y</span><span class="clo">))))</span><span class="pln"> 
+       </span><span class="roman"><span class="com">; using primitive </span><code><span class="com">expt</span></code></span>
+</pre></div>
+<p>Che succede se chiamiamo <code>exp</code> con due numeri complessi come argomenti?
+</p>
+</li><li> Louis ha ragione nel dire che qualcosa andava fatto riguardo alla coercizione con argomenti dello stesso tipo, o <code>apply-generic</code> funziona correttamente così com'è?
+
+</li><li> Modifica <code>apply-generic</code> in modo che non provi la coercizione se i due argomenti hanno lo stesso tipo.
+
+</li></ol>
+</blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e82"></a>Esercizio 2.82:</strong> Mostra come generalizzare <code>apply-generic</code> per gestire la coercizione nel caso generale di più argomenti. Una strategia consiste nel tentare di coercere tutti gli argomenti al tipo del primo argomento, poi al tipo del secondo argomento, e così via. Fornisci un esempio di una situazione in cui questa strategia (e analogamente la versione a due argomenti data sopra) non è sufficientemente generale. (Suggerimento: considera il caso in cui siano presenti nella tabella alcune operazioni di tipo misto appropriate che non verrebbero tentate.)
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e83"></a>Esercizio 2.83:</strong> Supponiamo che stiate progettando un sistema aritmetico generico per gestire la torre di tipi mostrata nella <a href="#Figure-2_002e25">Figura 2.25</a>: intero, razionale, reale, complesso. Per ogni tipo (eccetto il complesso), progettate una procedura che innalzi gli oggetti di quel tipo di un livello nella torre. Mostrate come installare un'operazione generica <code>raise</code> che funzioni per ogni tipo (eccetto il complesso).
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e84"></a>Esercizio 2.84:</strong> Utilizzando l'operazione <code>raise</code> di <a href="#Exercise-2_002e83">Esercizio 2.83</a>, modifica la procedura <code>apply-generic</code> in modo che coerza i suoi argomenti ad avere lo stesso tipo mediante il metodo del sollevamento successivo, come discusso in questa sezione. Dovrai escogitare un modo per verificare quale dei due tipi è più alto nella torre. Fallo in modo che sia "compatibile" con il resto del sistema e non porti a problemi nell'aggiunta di nuovi livelli alla torre.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e85"></a>Esercizio 2.85:</strong> In questa sezione è stato menzionato un metodo per “semplificare” un oggetto di dati abbassandolo nella torre dei tipi quanto più possibile. Progettare una procedura <code>drop</code> che realizzi questo per la torre descritta in <a href="#Exercise-2_002e83">Esercizio 2.83</a>. La chiave è decidere, in qualche modo generale, se un oggetto possa essere abbassato. Ad esempio, il numero complesso <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>1.5</mn>
+<mo>+</mo>
+<mn>0</mn>
+<mi>i</mi>
+</mrow>
+</math> può essere abbassato fino a <code>real</code>, il numero complesso <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>1</mn>
+<mo>+</mo>
+<mn>0</mn>
+<mi>i</mi>
+</mrow>
+</math> può essere abbassato fino a <code>integer</code>, e il numero complesso <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>2</mn>
+<mo>+</mo>
+<mn>3</mn>
+<mi>i</mi>
+</mrow>
+</math> non può essere abbassato affatto. Ecco un piano per determinare se un oggetto possa essere abbassato: inizia definendo un'operazione generica <code>project</code> che “spinge” un oggetto verso il basso nella torre. Ad esempio, proiettare un numero complesso comporterebbe l'eliminazione della parte immaginaria. Poi un numero può essere abbassato se, quando lo <code>project</code> e <code>raise</code> il risultato al tipo di partenza, otteniamo qualcosa di uguale a ciò con cui abbiamo iniziato. Mostra come implementare questa idea in dettaglio, scrivendo una procedura <code>drop</code> che abbassa un oggetto quanto più possibile. Avrai bisogno di progettare le varie operazioni di proiezione <a class="footnote_link" href="#FOOT119" id="DOCF119"><sup>119</sup></a> e di installare <code>project</code> come operazione generica nel sistema. Avrai anche bisogno di fare uso di un predicato di uguaglianza generico, come descritto in <a href="#Exercise-2_002e79">Esercizio 2.79</a>. Infine, usa <code>drop</code> per riscrivere <code>apply-generic</code> da <a href="#Exercise-2_002e84">Esercizio 2.84</a> in modo che “semplifichi” le sue risposte.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e86"></a>Esercizio 2.86:</strong> Supponiamo di voler gestire numeri complessi, le cui parti reali, immaginarie, grandezze e angoli possano essere numeri ordinari, numeri razionali o altri numeri che vogliamo aggiungere al sistema. Descrivi e implementa le modifiche al sistema necessarie per adattarlo a questa situazione. Devi definire operazioni come <code>sine</code> e <code>cosine</code>, che siano generiche per i numeri ordinari e i numeri razionali.
+</p></blockquote>
+<a id="g_t2_002e5_002e3"></a>
+<a id="Example_003a-Symbolic-Algebra"></a>
+<h4 class="subsection"><span class="secnum">2.5.3</span><span class="sectitle">Esempio: Algebra simbolica</span></h4>
+<p>La manipolazione di espressioni algebriche simboliche è un processo complesso che illustra molti dei problemi più difficili che si presentano nella progettazione di sistemi a grande scala. In generale, un'espressione algebrica può essere considerata come una struttura gerarchica, un albero di operatori applicati a operandi. Possiamo costruire espressioni algebriche partendo da un insieme di oggetti primitivi, come costanti e variabili, e combinandoli mediante operatori algebrici, come l'addizione e la moltiplicazione. Come in altri linguaggi, formiamo delle astrazioni che ci permettono di riferirci a oggetti composti in termini semplici. Astrazioni tipiche nell'algebra simbolica sono idee come la combinazione lineare, il polinomio, la funzione razionale o la funzione trigonometrica. Possiamo considerarle come “tipi” composti, che sono spesso utili per dirigere il trattamento delle espressioni. Ad esempio, potremmo descrivere l'espressione <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+<mi>sin</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mo stretchy="false">(</mo>
+<msup>
+<mi>y</mi>
+<mn>2</mn>
+</msup>
+<mo>+</mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mi>cos</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mn>2</mn>
+<mi>y</mi>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>cos</mi>
+<mo>⁡<!-- ⁡ --></mo>
+<mo stretchy="false">(</mo>
+<msup>
+<mi>y</mi>
+<mn>3</mn>
+</msup>
+<mo>−<!-- − --></mo>
+<mn>2</mn>
+<msup>
+<mi>y</mi>
+<mn>2</mn>
+</msup>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> come un polinomio in <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> con coefficienti che sono funzioni trigonometriche di polinomi in <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> i cui coefficienti sono interi.
+</p>
+<p>Non tenteremo di sviluppare un sistema completo di manipolazione algebrica qui. Questi sistemi sono programmi estremamente complessi, che incorporano una profonda conoscenza algebrica e algoritmi eleganti. Ci limiteremo a esaminare una parte semplice ma importante della manipolazione algebrica: l'aritmetica dei polinomi. Illustreremo i tipi di decisioni che il progettista di un sistema di questo tipo deve affrontare e come applicare le idee di dati astratti e operazioni generiche per aiutare a organizzare questo sforzo.
+</p>
+<a id="Arithmetic-on-polynomials"></a>
+<h5 class="subsubheading">Aritmetica sui polinomi</h5>
+<p>La nostra prima operazione nel progettare un sistema per eseguire operazioni aritmetiche su polinomi è decidere cosa sia un polinomio. I polinomi sono normalmente definiti in relazione a determinate variabili (i <em><a id="index-indeterminates"></a>indeterminati</em> del polinomio). Per semplicità, ci limiteremo ai polinomi che hanno un solo indeterminato (<em><a id="index-univariate-polynomials"></a>polinomi univariati</em>)<a class="footnote_link" href="#FOOT120" id="DOCF120"><sup>120</sup></a> Definiremo un polinomio come una somma di termini, ciascuno dei quali è un coefficiente, una potenza dell'indeterminato o un prodotto di un coefficiente e una potenza dell'indeterminato. Un coefficiente è definito come un'espressione algebraica che non dipende dall'indeterminato del polinomio. Ad esempio, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>5</mn>
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>3</mn>
+<mi>x</mi>
+</mrow>
+<mo>+</mo>
+<mn>7</mn>
+</math> è un polinomio semplice in <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math>, e <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<msup>
+<mi>y</mi>
+<mn>2</mn>
+</msup>
+<mo>+</mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+<msup>
+<mi>x</mi>
+<mn>3</mn>
+</msup>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mn>2</mn>
+<mi>y</mi>
+<mo stretchy="false">)</mo>
+<mi>x</mi>
+<mo>+</mo>
+<mn>1</mn>
+</mrow>
+</math> è un polinomio in <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> i cui coefficienti sono polinomi in <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math>.
+</p>
+<p>Già stiamo sfiorando alcune questioni spinose. Il primo di questi polinomi è lo stesso del polinomio <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>5</mn>
+<msup>
+<mi>y</mi>
+<mn>2</mn>
+</msup>
+<mo>+</mo>
+<mn>3</mn>
+<mi>y</mi>
+<mo>+</mo>
+<mn>7</mn>
+</mrow>
+</math>, o no? Una risposta ragionevole potrebbe essere “sì, se consideriamo un polinomio puramente come una funzione matematica, ma no, se consideriamo un polinomio come una forma sintattica”. Il secondo polinomio è algebricamente equivalente a un polinomio in <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> i cui coefficienti sono polinomi in <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math>. Il nostro sistema dovrebbe riconoscerlo, o no? Inoltre, ci sono altri modi per rappresentare un polinomio, ad esempio come prodotto di fattori, o (per un polinomio univariato) come l'insieme delle radici, o come un elenco dei valori del polinomio in un insieme specificato di punti.<a class="footnote_link" href="#FOOT121" id="DOCF121"><sup>121</sup></a> Possiamo aggirare queste questioni decidendo che nel nostro sistema di manipolazione algebrica un “polinomio” sarà una particolare forma sintattica, non il suo significato matematico sottostante.
+</p>
+<p>Ora dobbiamo considerare come fare l'aritmetica sui polinomi. In questo semplice sistema, considereremo solo l'addizione e la moltiplicazione. Inoltre, insistiamo sul fatto che due polinomi da combinare devono avere lo stesso indeterminato.
+</p>
+<p>Approcceremo il design del nostro sistema seguendo la familiare disciplina dell'astrazione dei dati. Rappresenteremo i polinomi utilizzando una struttura dati chiamata <em><a id="index-poly"></a>poly</em>, che consiste di una variabile e una collezione di termini. Supponiamo di avere i selettori <code>variable</code> e <code>term-list</code> che estraggono quelle parti da un poly e un costruttore <code>make-poly</code> che assembla un poly da una variabile data e una lista di termini. Una variabile sarà semplicemente un simbolo, quindi possiamo usare la procedura <code>same-variable?</code> di <a href="2_002e3.html#g_t2_002e3_002e2">2.3.2</a> per confrontare le variabili. Le seguenti procedure definiscono l'addizione e la moltiplicazione dei poly:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">add-poly p1 p2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">same-variable? </span><span class="opn">(</span><span class="pln">variable p1</span><span class="clo">)</span><span class="pln"> 
+                      </span><span class="opn">(</span><span class="pln">variable p2</span><span class="clo">))</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">make-poly 
+       </span><span class="opn">(</span><span class="pln">variable p1</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="pln">add-terms </span><span class="opn">(</span><span class="pln">term-list p1</span><span class="clo">)</span><span class="pln">
+                  </span><span class="opn">(</span><span class="pln">term-list p2</span><span class="clo">)))</span><span class="pln">
+      </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Polys not in same var: 
+              ADD-POLY"</span><span class="pln">
+             </span><span class="opn">(</span><span class="pln">list p1 p2</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">mul-poly p1 p2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">same-variable? </span><span class="opn">(</span><span class="pln">variable p1</span><span class="clo">)</span><span class="pln"> 
+                      </span><span class="opn">(</span><span class="pln">variable p2</span><span class="clo">))</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">make-poly 
+       </span><span class="opn">(</span><span class="pln">variable p1</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="pln">mul-terms </span><span class="opn">(</span><span class="pln">term-list p1</span><span class="clo">)</span><span class="pln">
+                  </span><span class="opn">(</span><span class="pln">term-list p2</span><span class="clo">)))</span><span class="pln">
+      </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Polys not in same var: 
+              MUL-POLY"</span><span class="pln">
+             </span><span class="opn">(</span><span class="pln">list p1 p2</span><span class="clo">))))</span></pre></div>
+<p>Per incorporare i polinomi nel nostro sistema aritmetico generico, dobbiamo fornirli di etichette di tipo. Utilizzeremo l'etichetta <code>polynomial</code> e installeremo operazioni appropriate su polinomi etichettati nella tabella delle operazioni. Incorporeremo tutto il nostro codice in una procedura di installazione per il pacchetto polinomi, simile a quelle di <a href="#g_t2_002e5_002e1">2.5.1</a>:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">install-polynomial-package</span><span class="clo">)</span><span class="pln">
+  </span><span class="roman"><span class="com">;; internal procedures</span></span><span class="pln">
+  </span><span class="roman"><span class="com">;; representation of poly</span></span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-poly variable term-list</span><span class="clo">)</span><span class="pln">
+    </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> variable term-list</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">variable p</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> p</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">term-list p</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> p</span><span class="clo">))</span><span class="pln">
+  ⟨</span><em><span class="pln">procedures </span><code><span class="pln">same-variable?</span></code><span class="pln"> 
+   </span><span class="kwd">and</span><span class="pln"> </span><code><span class="pln">variable?</span></code><span class="pln"> from section </span><span class="lit">2.3.2</span></em><span class="pln">⟩
+
+  </span><span class="roman"><span class="com">;; representation of terms and term lists</span></span><span class="pln">
+  ⟨</span><em><span class="pln">procedures </span><code><span class="pln">adjoin-term</span></code><span class="pln"> </span><span class="roman"><span class="pun">…</span></span><span class="pln"> </span><code><span class="pln">coeff</span></code><span class="pln"> 
+  from text below</span></em><span class="pln">⟩
+
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">add-poly p1 p2</span><span class="clo">)</span><span class="pln"> </span><span class="roman"><span class="pun">…</span></span><span class="clo">)</span><span class="pln">
+  ⟨</span><em><span class="pln">procedures used by </span><code><span class="pln">add-poly</span></code></em><span class="pln">⟩
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">mul-poly p1 p2</span><span class="clo">)</span><span class="pln"> </span><span class="roman"><span class="pun">…</span></span><span class="clo">)</span><span class="pln">
+  ⟨</span><em><span class="pln">procedures used by </span><code><span class="pln">mul-poly</span></code></em><span class="pln">⟩
+
+  </span><span class="roman"><span class="com">;; interface to rest of the system</span></span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">tag p</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">attach-tag </span><span class="lit">'polynomial</span><span class="pln"> p</span><span class="clo">))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'add</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">polynomial polynomial</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">p1 p2</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">add-poly p1 p2</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'mul</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="pln">polynomial polynomial</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">p1 p2</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">mul-poly p1 p2</span><span class="clo">))))</span><span class="pln">
+  </span><span class="opn">(</span><span class="pln">put </span><span class="lit">'make</span><span class="pln"> </span><span class="lit">'polynomial</span><span class="pln">
+       </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">var terms</span><span class="clo">)</span><span class="pln"> 
+         </span><span class="opn">(</span><span class="pln">tag </span><span class="opn">(</span><span class="pln">make-poly var terms</span><span class="clo">))))</span><span class="pln">
+  </span><span class="lit">'done</span><span class="clo">)</span></pre></div>
+<p>L'addizione di polinomi viene eseguita termine per termine. I termini dello stesso ordine (cioè con lo stesso grado dell'indeterminato) devono essere combinati. Questo viene fatto formando un nuovo termine dello stesso ordine il cui coefficiente è la somma dei coefficienti degli addendi. I termini di un addendo per i quali non ci sono termini dello stesso ordine nell'altro addendo vengono semplicemente accumulati nel polinomio somma in costruzione.
+</p>
+<p>Per manipolare le liste di termini, supponiamo di avere un costruttore <code>the-empty-termlist</code> che restituisce una lista di termini vuota e un costruttore <code>adjoin-term</code> che aggiunge un nuovo termine a una lista di termini. Supponiamo anche di avere un predicato <code>empty-termlist?</code> che dice se una lista di termini data è vuota, un selezionatore <code>first-term</code> che estrae il termine di più alto ordine da una lista di termini e un selezionatore <code>rest-terms</code> che restituisce tutti i termini tranne il termine di più alto ordine. Per manipolare i termini, supponiamo di avere un costruttore <code>make-term</code> che costruisce un termine con un determinato ordine e coefficiente, e selezionatori <code>order</code> e <code>coeff</code> che restituiscono, rispettivamente, l'ordine e il coefficiente del termine. Queste operazioni ci permettono di considerare sia i termini che le liste di termini come astrazioni di dati, le cui rappresentazioni concrete possiamo considerare separatamente.
+</p>
+<p>Ecco la procedura che costruisce la lista dei termini per la somma di due polinomi: <a class="footnote_link" href="#FOOT122" id="DOCF122"><sup>122</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">add-terms L1 L2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pln">empty-termlist? L1</span><span class="clo">)</span><span class="pln"> L2</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">((</span><span class="pln">empty-termlist? L2</span><span class="clo">)</span><span class="pln"> L1</span><span class="clo">)</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">else</span><span class="pln">
+         </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">t1 </span><span class="opn">(</span><span class="pln">first-term L1</span><span class="clo">))</span><span class="pln"> 
+               </span><span class="opn">(</span><span class="pln">t2 </span><span class="opn">(</span><span class="pln">first-term L2</span><span class="clo">)))</span><span class="pln">
+           </span><span class="opn">(</span><span class="kwd">cond</span><span class="pln"> </span><span class="opn">((</span><span class="pun">&gt;</span><span class="pln"> </span><span class="opn">(</span><span class="pln">order t1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">order t2</span><span class="clo">))</span><span class="pln">
+                  </span><span class="opn">(</span><span class="pln">adjoin-term
+                   t1 
+                   </span><span class="opn">(</span><span class="pln">add-terms </span><span class="opn">(</span><span class="pln">rest-terms L1</span><span class="clo">)</span><span class="pln"> 
+                              L2</span><span class="clo">)))</span><span class="pln">
+                 </span><span class="opn">((</span><span class="pun">&lt;</span><span class="pln"> </span><span class="opn">(</span><span class="pln">order t1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">order t2</span><span class="clo">))</span><span class="pln">
+                  </span><span class="opn">(</span><span class="pln">adjoin-term
+                   t2 
+                   </span><span class="opn">(</span><span class="pln">add-terms 
+                    L1 
+                    </span><span class="opn">(</span><span class="pln">rest-terms L2</span><span class="clo">))))</span><span class="pln">
+                 </span><span class="opn">(</span><span class="kwd">else</span><span class="pln">
+                  </span><span class="opn">(</span><span class="pln">adjoin-term
+                   </span><span class="opn">(</span><span class="pln">make-term 
+                    </span><span class="opn">(</span><span class="pln">order t1</span><span class="clo">)</span><span class="pln">
+                    </span><span class="opn">(</span><span class="pln">add </span><span class="opn">(</span><span class="pln">coeff t1</span><span class="clo">)</span><span class="pln"> 
+                         </span><span class="opn">(</span><span class="pln">coeff t2</span><span class="clo">)))</span><span class="pln">
+                   </span><span class="opn">(</span><span class="pln">add-terms 
+                    </span><span class="opn">(</span><span class="pln">rest-terms L1</span><span class="clo">)</span><span class="pln">
+                    </span><span class="opn">(</span><span class="pln">rest-terms L2</span><span class="clo">)))))))))</span></pre></div>
+<p>Il punto più importante da notare qui è che abbiamo utilizzato la procedura di addizione generica <code>add</code> per sommare i coefficienti dei termini che si combinano. Ciò ha conseguenze potenti, come vedremo di seguito.
+</p>
+<p>Per moltiplicare due liste di termini, si moltiplica ogni termine della prima lista per tutti i termini dell'altra lista, utilizzando ripetutamente <code>mul-term-by-all-terms</code>, che moltiplica un dato termine per tutti i termini di una determinata lista di termini. Le liste di termini risultanti (una per ogni termine della prima lista) vengono sommate. La moltiplicazione di due termini genera un termine il cui ordine è la somma degli ordini dei fattori e il cui coefficiente è il prodotto dei coefficienti dei fattori:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">mul-terms L1 L2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">empty-termlist? L1</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">the-empty-termlist</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">add-terms 
+       </span><span class="opn">(</span><span class="pln">mul-term-by-all-terms 
+        </span><span class="opn">(</span><span class="pln">first-term L1</span><span class="clo">)</span><span class="pln"> L2</span><span class="clo">)</span><span class="pln">
+       </span><span class="opn">(</span><span class="pln">mul-terms </span><span class="opn">(</span><span class="pln">rest-terms L1</span><span class="clo">)</span><span class="pln"> L2</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">mul-term-by-all-terms t1 L</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">empty-termlist? L</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">the-empty-termlist</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">t2 </span><span class="opn">(</span><span class="pln">first-term L</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="pln">adjoin-term
+         </span><span class="opn">(</span><span class="pln">make-term 
+          </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pln">order t1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">order t2</span><span class="clo">))</span><span class="pln">
+          </span><span class="opn">(</span><span class="pln">mul </span><span class="opn">(</span><span class="pln">coeff t1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">coeff t2</span><span class="clo">)))</span><span class="pln">
+         </span><span class="opn">(</span><span class="pln">mul-term-by-all-terms 
+          t1 
+          </span><span class="opn">(</span><span class="pln">rest-terms L</span><span class="clo">))))))</span></pre></div>
+<p>Questo è davvero tutto ciò che c'è da sapere sull'addizione e la moltiplicazione di polinomi. Osservate che, poiché operiamo sui termini utilizzando le procedure generiche <code>add</code> e <code>mul</code>, il nostro pacchetto per i polinomi è automaticamente in grado di gestire qualsiasi tipo di coefficiente noto al pacchetto di aritmetica generica. Se includiamo un meccanismo di coercizione come uno di quelli discussi in <a href="#g_t2_002e5_002e2">2.5.2</a>, saremo automaticamente in grado di gestire anche operazioni su polinomi di tipi di coefficiente diversi, come <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">[</mo>
+<mn>3</mn>
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+<mo>+</mo>
+<mo stretchy="false">(</mo>
+<mn>2</mn>
+<mo>+</mo>
+<mn>3</mn>
+<mi>i</mi>
+<mo stretchy="false">)</mo>
+<mi>x</mi>
+<mo>+</mo>
+<mn>7</mn>
+<mo stretchy="false">]</mo>
+<mo>⋅<!-- ⋅ --></mo>
+</mrow>
+<mrow class="MJX-TeXAtom-ORD">
+<mrow>
+<mo>[</mo>
+<msup>
+<mi>x</mi>
+<mn>4</mn>
+</msup>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mn>2</mn>
+<mn>3</mn>
+</mfrac>
+</mrow>
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+<mo>+</mo>
+<mo stretchy="false">(</mo>
+<mn>5</mn>
+<mo>+</mo>
+<mn>3</mn>
+<mi>i</mi>
+<mo stretchy="false">)</mo>
+<mo>]</mo>
+</mrow>
+<mo>.</mo>
+</mrow>
+</math> Poiché abbiamo installato le procedure di addizione e moltiplicazione dei polinomi <code>add-poly</code> e <code>mul-poly</code> nel sistema di aritmetica generica come le operazioni <code>add</code> e <code>mul</code> per il tipo <code>polynomial</code>, il nostro sistema è automaticamente in grado di gestire operazioni polinomiali come <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mrow class="MJX-TeXAtom-ORD">
+<mo maxsize="1.623em" minsize="1.623em">[</mo>
+</mrow>
+<mo stretchy="false">(</mo>
+<mi>y</mi>
+<mo>+</mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<msup>
+<mi>y</mi>
+<mn>2</mn>
+</msup>
+<mo>+</mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+<mi>x</mi>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<mi>y</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo maxsize="1.623em" minsize="1.623em">]</mo>
+</mrow>
+<mo>⋅<!-- ⋅ --></mo>
+</mrow>
+<mrow class="MJX-TeXAtom-ORD">
+<mrow class="MJX-TeXAtom-ORD">
+<mo maxsize="1.623em" minsize="1.623em">[</mo>
+</mrow>
+<mo stretchy="false">(</mo>
+<mi>y</mi>
+<mo>−<!-- − --></mo>
+<mn>2</mn>
+<mo stretchy="false">)</mo>
+<mi>x</mi>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">(</mo>
+<msup>
+<mi>y</mi>
+<mn>3</mn>
+</msup>
+<mo>+</mo>
+<mn>7</mn>
+<mo stretchy="false">)</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo maxsize="1.623em" minsize="1.623em">]</mo>
+</mrow>
+<mo>.</mo>
+</mrow>
+</math> Il motivo è che quando il sistema tenta di combinare i coefficienti, ricorrerà a dispatch attraverso <code>add</code> e <code>mul</code>. Poiché i coefficienti sono essi stessi polinomi (in <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math>), questi saranno combinati utilizzando <code>add-poly</code> e <code>mul-poly</code>. Il risultato è un tipo di “data-directed ricorsione” in cui, ad esempio, una chiamata a <code>mul-poly</code> darà luogo a chiamate ricorsive a <code>mul-poly</code> per moltiplicare i coefficienti. Se i coefficienti dei coefficienti fossero essi stessi polinomi (come potrebbe essere usato per rappresentare polinomi in tre variabili), la direzione dei dati garantirebbe che il sistema proseguisse attraverso un altro livello di chiamate ricorsive, e così via per quanti livelli la struttura dei dati impone.<a class="footnote_link" href="#FOOT123" id="DOCF123"><sup>123</sup></a>
+</p>
+<a id="Representing-term-lists"></a>
+<h5 class="subsubheading">Rappresentazione di liste di termini</h5>
+<p>Infine, dobbiamo affrontare il compito di implementare una buona rappresentazione per le liste di termini. Una lista di termini è, in effetti, un insieme di coefficienti indicizzati dall'ordine del termine. Pertanto, uno qualsiasi dei metodi per la rappresentazione di insiemi, come discusso in <a href="2_002e3.html#g_t2_002e3_002e3">2.3.3</a>, può essere applicato a questo compito. D'altra parte, le nostre procedure <code>add-terms</code> e <code>mul-terms</code> accedono sempre alle liste di termini in modo sequenziale, dall'ordine più alto al più basso. Useremo quindi qualche tipo di rappresentazione di lista ordinata.
+</p>
+<p>Come dovremmo strutturare la lista che rappresenta una lista di termini? Una considerazione è la “densità” dei polinomi che intendiamo manipolare. Un polinomio è detto <em><a id="index-dense"></a>denso</em> se ha coefficienti non nulli per la maggior parte degli ordini. Se ha molti termini zero, è detto <em><a id="index-sparse"></a>sparso</em>. Ad esempio, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>A</mi>
+<mo>:</mo>
+<mspace width="1em"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<msup>
+<mi>x</mi>
+<mn>5</mn>
+</msup>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>2</mn>
+<msup>
+<mi>x</mi>
+<mn>4</mn>
+</msup>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>3</mn>
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+</mrow>
+<mo>−<!-- − --></mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>2</mn>
+<mi>x</mi>
+</mrow>
+<mo>−<!-- − --></mo>
+<mn>5</mn>
+</math> è un polinomio denso, mentre <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>B</mi>
+<mo>:</mo>
+<mspace width="1em"></mspace>
+<msup>
+<mi>x</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>100</mn>
+</mrow>
+</msup>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>2</mn>
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+</mrow>
+<mo>+</mo>
+<mn>1</mn>
+</math> è sparso.
+</p>
+<p>Le liste dei termini dei polinomi densi sono rappresentate in modo più efficiente come liste dei coefficienti. Ad esempio, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>A</mi>
+</math> sopra sarebbe rappresentato in modo piacevole come <code>(1 2 0 3 -2 -5)</code>. L'ordine di un termine in questa rappresentazione è la lunghezza della sottolista che inizia con il coefficiente di quel termine, decrementata di 1.<a class="footnote_link" href="#FOOT124" id="DOCF124"><sup>124</sup></a> Questa sarebbe una rappresentazione terribile per un polinomio sparsa come <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>B</mi>
+</math>: ci sarebbe una lista gigante di zeri interrotta da alcuni rari termini non nulli. Una rappresentazione più ragionevole della lista dei termini di un polinomio sparsa è come una lista dei termini non nulli, in cui ogni termine è una lista che contiene l'ordine del termine e il coefficiente per quell'ordine. In una tale scheme, il polinomio <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>B</mi>
+</math> è rappresentato in modo efficiente come <code>((100 1) (2 2) (0 1))</code>. Poiché la maggior parte delle manipolazioni di polinomi viene eseguita su polinomi sparsi, utilizzeremo questo metodo. Assumeremo che le liste di termini siano rappresentate come liste di termini, disposti dal termine di grado più alto a quello di grado più basso. Una volta presa questa decisione, implementare i selezionatori e i costruttori per i termini e le liste di termini è semplice:<a class="footnote_link" href="#FOOT125" id="DOCF125"><sup>125</sup></a>
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">adjoin-term term term-list</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln">zero? </span><span class="opn">(</span><span class="pln">coeff term</span><span class="clo">))</span><span class="pln">
+      term-list
+      </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> term term-list</span><span class="clo">)))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">the-empty-termlist</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'</span><span class="opn">(</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">first-term term-list</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> term-list</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">rest-terms term-list</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> term-list</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">empty-termlist? term-list</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pln">null? term-list</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-term order coeff</span><span class="clo">)</span><span class="pln"> 
+  </span><span class="opn">(</span><span class="pln">list order coeff</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">order term</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> term</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">coeff term</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cadr</span><span class="pln"> term</span><span class="clo">))</span></pre></div>
+<p>dove <code>=zero?</code> è come definito in <a href="#Exercise-2_002e80">Esercizio 2.80</a>. (Vedi anche <a href="#Exercise-2_002e87">Esercizio 2.87</a> di seguito.)
+</p>
+<p>Gli utenti del pacchetto polinomi creeranno polinomi (etichettati) mediante la procedura:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-polynomial var terms</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">((</span><span class="pln">get </span><span class="lit">'make</span><span class="pln"> </span><span class="lit">'polynomial</span><span class="clo">)</span><span class="pln"> var terms</span><span class="clo">))</span></pre></div>
+<blockquote>
+<p><strong><a id="Exercise-2_002e87"></a>Esercizio 2.87:</strong> Installa <code>=zero?</code> per i polinomi nel pacchetto di aritmetica generica. Ciò consentirà a <code>adjoin-term</code> di funzionare per i polinomi con coefficienti che sono essi stessi polinomi.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e88"></a>Esercizio 2.88:</strong> Estendi il sistema di polinomi per includere la sottrazione di polinomi. (Suggerimento: potresti trovare utile definire un'operazione di negazione generica.)
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e89"></a>Esercizio 2.89:</strong> Definire procedure che implementino la rappresentazione della lista di termini descritta sopra in modo appropriato per polinomi densi.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e90"></a>Esercizio 2.90:</strong> Supponiamo di voler avere un sistema di polinomi efficiente sia per i polinomi sparsi che per quelli densi. Un modo per farlo è consentire entrambi i tipi di rappresentazione delle liste di termini nel nostro sistema. La situazione è analoga a quella dell'esempio dei numeri complessi di <a href="2_002e4.html#g_t2_002e4">2.4</a>, dove abbiamo permesso sia la rappresentazione rettangolare che quella polare. Per farlo dobbiamo distinguere diversi tipi di liste di termini e rendere generiche le operazioni sulle liste di termini. Riprogettate il sistema di polinomi per implementare questa generalizzazione. Si tratta di un'impresa importante, non di una modifica locale.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e91"></a>Esercizio 2.91:</strong> Un polinomio univariato può essere diviso da un altro per ottenere un quoziente polinomiale e un residuo polinomiale. Ad esempio, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<msup>
+<mi>x</mi>
+<mn>5</mn>
+</msup>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+<mrow>
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</mfrac>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<msup>
+<mi>x</mi>
+<mn>3</mn>
+</msup>
+<mo>+</mo>
+<mi>x</mi>
+<mo>,</mo>
+</mrow>
+<mtext> remainder </mtext>
+<mrow class="MJX-TeXAtom-ORD">
+<mi>x</mi>
+<mo>−<!-- − --></mo>
+<mn>1.</mn>
+</mrow>
+</math> La divisione può essere eseguita tramite divisione lunga. Ciò significa dividere il termine di grado più alto del dividendo per il termine di grado più alto del divisore. Il risultato è il primo termine del quoziente. Successivamente, moltiplica il risultato per il divisore, sottrai il risultato dal dividendo e produce il resto della risposta dividendo ricorsivamente la differenza per il divisore. Interrompi quando il grado del divisore supera quello del dividendo e dichiara il dividendo come residuo. Inoltre, se il dividendo diventa mai zero, restituisci zero sia come quoziente che come residuo.
+</p>
+<p>Possiamo progettare una procedura <code>div-poly</code> sul modello di <code>add-poly</code> e <code>mul-poly</code>. La procedura verifica se i due polinomi hanno la stessa variabile. Se è così, <code>div-poly</code> rimuove la variabile e passa il problema a <code>div-terms</code>, che effettua l'operazione di divisione su liste di termini. <code>Div-poly</code> infine ricollega la variabile al risultato fornito da <code>div-terms</code>. È conveniente progettare <code>div-terms</code> per calcolare sia il quoziente che il resto di una divisione. <code>Div-terms</code> può accettare due liste di termini come argomenti e restituire una lista costituita dalla lista di termini del quoziente e dalla lista di termini del resto.
+</p>
+<p>Completa la seguente definizione di <code>div-terms</code> riempiendo le espressioni mancanti. Usa questa definizione per implementare <code>div-poly</code>, che prende due polinomi come argomenti e restituisce una lista dei polinomi del quoziente e del resto.
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">div-terms L1 L2</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">empty-termlist? L1</span><span class="clo">)</span><span class="pln">
+      </span><span class="opn">(</span><span class="pln">list </span><span class="opn">(</span><span class="pln">the-empty-termlist</span><span class="clo">)</span><span class="pln"> 
+            </span><span class="opn">(</span><span class="pln">the-empty-termlist</span><span class="clo">))</span><span class="pln">
+      </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">t1 </span><span class="opn">(</span><span class="pln">first-term L1</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">(</span><span class="pln">t2 </span><span class="opn">(</span><span class="pln">first-term L2</span><span class="clo">)))</span><span class="pln">
+        </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">&gt;</span><span class="pln"> </span><span class="opn">(</span><span class="pln">order t2</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">order t1</span><span class="clo">))</span><span class="pln">
+            </span><span class="opn">(</span><span class="pln">list </span><span class="opn">(</span><span class="pln">the-empty-termlist</span><span class="clo">)</span><span class="pln"> L1</span><span class="clo">)</span><span class="pln">
+            </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">new-c </span><span class="opn">(</span><span class="pln">div </span><span class="opn">(</span><span class="pln">coeff t1</span><span class="clo">)</span><span class="pln"> 
+                              </span><span class="opn">(</span><span class="pln">coeff t2</span><span class="clo">)))</span><span class="pln">
+                  </span><span class="opn">(</span><span class="pln">new-o </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> </span><span class="opn">(</span><span class="pln">order t1</span><span class="clo">)</span><span class="pln"> 
+                            </span><span class="opn">(</span><span class="pln">order t2</span><span class="clo">))))</span><span class="pln">
+              </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">rest-of-result
+                     ⟨</span><var><span class="pln">compute rest of result 
+                     recursively</span></var><span class="pln">⟩ </span><span class="clo">))</span><span class="pln">
+                ⟨</span><var><span class="pln">form complete result</span></var><span class="pln">⟩ </span><span class="clo">))))))</span></pre></div>
+</blockquote>
+<a id="Hierarchies-of-types-in-symbolic-algebra"></a>
+<h5 class="subsubheading">Gerarchie di tipi in algebra simbolica</h5>
+<p>Il nostro sistema di polinomi illustra come gli oggetti di un tipo (i polinomi) possano in realtà essere oggetti complessi che hanno oggetti di molti tipi diversi come parti. Questo non pone difficoltà reali nella definizione di operazioni generiche. Dobbiamo solo installare operazioni generiche appropriate per eseguire le manipolazioni necessarie sulle parti dei tipi composti. Infatti, abbiamo visto che i polinomi formano una sorta di “astrazione di dati ricorsiva”, in quanto le parti di un polinomio possono esse stesse essere polinomi. Le nostre operazioni generiche e il nostro stile di data-directed programming possono gestire questa complicazione senza troppi problemi.
+</p>
+<p>D'altro canto, l'algebra polinomiale è un sistema per cui i tipi di dati non possono essere ordinati naturalmente in una torre. Ad esempio, è possibile avere polinomi in <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> i cui coefficienti sono polinomi in <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math>. È anche possibile avere polinomi in <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> i cui coefficienti sono polinomi in <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math>. Nessuno di questi tipi è “più alto” dell'altro in modo naturale, ma spesso è necessario sommare elementi da ciascun insieme. Ci sono diverse modalità per farlo. Una possibilità è quella di convertire un polinomio nel tipo dell'altro espandendo e riorganizzando i termini in modo che entrambi i polinomi abbiano la stessa variabile principale. Si può imporre una struttura a torre su questo ordinando le variabili e quindi convertendo sempre qualsiasi polinomio in una “forma canonica” in cui la variabile di priorità più alta è dominante e le variabili di priorità inferiore sono nascoste nei coefficienti. Questa strategia funziona abbastanza bene, a meno che la conversione non espanda un polinomio in modo inutile, rendendolo difficile da leggere e forse meno efficiente da utilizzare. La strategia a torre non è certamente naturale per questo dominio o per qualsiasi dominio in cui l'utente può inventare nuovi tipi dinamicamente utilizzando vecchi tipi in diverse forme di combinazione, come le funzioni trigonometriche, le serie di potenza e gli integrali.
+</p>
+<p>Non dovrebbe sorprendere che il controllo della coercizione sia un problema serio nella progettazione di sistemi di manipolazione algebrica su larga scala. Gran parte della complessità di tali sistemi riguarda le relazioni tra diversi tipi. Infatti, è giusto dire che non comprendiamo ancora completamente la coercizione. In realtà, non comprendiamo ancora completamente il concetto di tipo di dati. Tuttavia, ciò che sappiamo ci fornisce potenti principi di strutturazione e modularità per supportare la progettazione di sistemi su larga scala.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-2_002e92"></a>Esercizio 2.92:</strong> Imponendo un ordinamento sulle variabili, estendete il pacchetto dei polinomi in modo che l'addizione e la moltiplicazione dei polinomi funzionino per polinomi in variabili diverse. (Non è facile!)
+</p></blockquote>
+<a id="Extended-exercise_003a-Rational-functions"></a>
+<h5 class="subsubheading">Esercizio esteso: Funzioni razionali</h5>
+<p>Possiamo estendere il nostro sistema aritmetico generico per includere le <em><a id="index-rational-functions"></a>funzioni razionali</em>. Queste sono “frazioni” il cui numeratore e denominatore sono polinomi, come <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<mi>x</mi>
+<mo>+</mo>
+<mn>1</mn>
+</mrow>
+<mrow>
+<msup>
+<mi>x</mi>
+<mn>3</mn>
+</msup>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</mfrac>
+</mrow>
+<mo>.</mo>
+</mrow>
+</math>. Il sistema dovrebbe essere in grado di sommare, sottrarre, moltiplicare e dividere le funzioni razionali, ed eseguire calcoli come <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<mi>x</mi>
+<mo>+</mo>
+<mn>1</mn>
+</mrow>
+<mrow>
+<msup>
+<mi>x</mi>
+<mn>3</mn>
+</msup>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</mfrac>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mi>x</mi>
+<mrow>
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</mfrac>
+</mrow>
+<mspace width="thinmathspace"></mspace>
+<mo>=</mo>
+<mspace width="thinmathspace"></mspace>
+<mrow class="MJX-TeXAtom-ORD">
+<mrow class="MJX-TeXAtom-ORD">
+<mfrac>
+<mrow>
+<msup>
+<mi>x</mi>
+<mn>3</mn>
+</msup>
+<mo>+</mo>
+<mn>2</mn>
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+<mo>+</mo>
+<mn>3</mn>
+<mi>x</mi>
+<mo>+</mo>
+<mn>1</mn>
+</mrow>
+<mrow>
+<msup>
+<mi>x</mi>
+<mn>4</mn>
+</msup>
+<mo>+</mo>
+<msup>
+<mi>x</mi>
+<mn>3</mn>
+</msup>
+<mo>−<!-- − --></mo>
+<mi>x</mi>
+<mo>−<!-- − --></mo>
+<mn>1</mn>
+</mrow>
+</mfrac>
+</mrow>
+<mo>.</mo>
+</mrow>
+</math> (Qui la somma è stata semplificata rimuovendo fattori comuni. La “moltiplicazione crociata” ordinaria avrebbe prodotto un polinomio di quarto grado su un polinomio di quinto grado.)
+</p>
+<p>Se modificassimo il nostro pacchetto di aritmetica razionale in modo che utilizzasse operazioni generiche, allora farebbe quello che vogliamo, a parte il problema della riduzione delle frazioni ai termini minimi.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-2_002e93"></a>Esercizio 2.93:</strong> Modificare il pacchetto di aritmetica razionale per utilizzare operazioni generiche, ma cambiare <code>make-rat</code> in modo che non tenti di ridurre le frazioni ai termini più bassi. Testare il sistema chiamando <code>make-rational</code> su due polinomi per ottenere una funzione razionale:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> p1 </span><span class="opn">(</span><span class="pln">make-polynomial </span><span class="lit">'x</span><span class="pln"> </span><span class="lit">'</span><span class="opn">((</span><span class="lit">2</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="lit">0</span><span class="pln"> </span><span class="lit">1</span><span class="clo">))))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> p2 </span><span class="opn">(</span><span class="pln">make-polynomial </span><span class="lit">'x</span><span class="pln"> </span><span class="lit">'</span><span class="opn">((</span><span class="lit">3</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="lit">0</span><span class="pln"> </span><span class="lit">1</span><span class="clo">))))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> rf </span><span class="opn">(</span><span class="pln">make-rational p2 p1</span><span class="clo">))</span></pre></div>
+<p>Ora aggiungi <code>rf</code> a se stesso, utilizzando <code>add</code>. Osserverai che questa procedura di somma non riduce le frazioni ai termini minimi.
+</p></blockquote>
+<p>Possiamo ridurre le frazioni polinomiali ai minimi termini utilizzando la stessa idea che abbiamo usato con i numeri interi: modificando <code>make-rat</code> per dividere sia il numeratore che il denominatore per il loro massimo comun divisore. La nozione di “massimo comun divisore” ha senso per i polinomi. Infatti, possiamo calcolare il <abbr>GCD</abbr> di due polinomi utilizzando sostanzialmente lo stesso algoritmo di Euclide che funziona per i numeri interi.<a class="footnote_link" href="#FOOT126" id="DOCF126"><sup>126</sup></a> La versione per i numeri interi è
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">gcd a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> b </span><span class="lit">0</span><span class="clo">)</span><span class="pln">
+      a
+      </span><span class="opn">(</span><span class="pln">gcd b </span><span class="opn">(</span><span class="pln">remainder a b</span><span class="clo">))))</span></pre></div>
+<p>Utilizzando questo, potremmo apportare l'ovvia modifica per definire un'operazione <abbr>GCD</abbr> che funzioni su liste di termini:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">gcd-terms a b</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">empty-termlist? b</span><span class="clo">)</span><span class="pln">
+      a
+      </span><span class="opn">(</span><span class="pln">gcd-terms b </span><span class="opn">(</span><span class="pln">remainder-terms a b</span><span class="clo">))))</span></pre></div>
+<p>dove <code>remainder-terms</code> seleziona il componente resto della lista restituita dall'operazione di divisione di liste <code>div-terms</code> implementata in <a href="#Exercise-2_002e91">Esercizio 2.91</a>.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-2_002e94"></a>Esercizio 2.94:</strong> Utilizzando <code>div-terms</code>, implementa la procedura <code>remainder-terms</code> e utilizza questa per definire <code>gcd-terms</code> come sopra. Scrivi ora una procedura <code>gcd-poly</code> che calcola il <abbr>MCD</abbr> polinomiale di due polinomi. (La procedura deve segnalare un errore se i due polinomi non sono nella stessa variabile.) Installa nel sistema un'operazione generica <code>greatest-common-divisor</code> che si riduce a <code>gcd-poly</code> per i polinomi e a <code>gcd</code> ordinario per i numeri ordinari. Come prova, prova
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> p1 
+  </span><span class="opn">(</span><span class="pln">make-polynomial 
+   </span><span class="lit">'x</span><span class="pln"> </span><span class="lit">'</span><span class="opn">((</span><span class="lit">4</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="lit">3</span><span class="pln"> </span><span class="lit">-1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="lit">2</span><span class="pln"> </span><span class="lit">-2</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="lit">1</span><span class="pln"> </span><span class="lit">2</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> p2 
+  </span><span class="opn">(</span><span class="pln">make-polynomial 
+   </span><span class="lit">'x</span><span class="pln"> </span><span class="lit">'</span><span class="opn">((</span><span class="lit">3</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="lit">1</span><span class="pln"> </span><span class="lit">-1</span><span class="clo">))))</span><span class="pln">
+
+</span><span class="opn">(</span><span class="pln">greatest-common-divisor p1 p2</span><span class="clo">)</span></pre></div>
+<p>e controlla il tuo risultato a mano.
+</p></blockquote>
+<blockquote>
+<p><strong><a id="Exercise-2_002e95"></a>Esercizio 2.95:</strong> Definire <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>P</mi>
+<mn>1</mn>
+</msub>
+</math>, <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>P</mi>
+<mn>2</mn>
+</msub>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>P</mi>
+<mn>3</mn>
+</msub>
+</math> come i polinomi <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mtable columnalign="right left" columnspacing="1em" rowspacing="4pt">
+<mtr>
+<mtd>
+<msub>
+<mi>P</mi>
+<mn>1</mn>
+</msub>
+<mo>:</mo>
+</mtd>
+<mtd>
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+<mo>−<!-- − --></mo>
+<mn>2</mn>
+<mi>x</mi>
+<mo>+</mo>
+<mn>1</mn>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<msub>
+<mi>P</mi>
+<mn>2</mn>
+</msub>
+<mo>:</mo>
+</mtd>
+<mtd>
+<mn>11</mn>
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+<mo>+</mo>
+<mn>7</mn>
+<mo>,</mo>
+</mtd>
+</mtr>
+<mtr>
+<mtd>
+<msub>
+<mi>P</mi>
+<mn>3</mn>
+</msub>
+<mo>:</mo>
+</mtd>
+<mtd>
+<mn>13</mn>
+<mi>x</mi>
+<mo>+</mo>
+<mn>5.</mn>
+</mtd>
+</mtr>
+</mtable>
+</math> Ora definire <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>Q</mi>
+<mn>1</mn>
+</msub>
+</math> come il prodotto di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>P</mi>
+<mn>1</mn>
+</msub>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>P</mi>
+<mn>2</mn>
+</msub>
+</math>, e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>Q</mi>
+<mn>2</mn>
+</msub>
+</math> come il prodotto di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>P</mi>
+<mn>1</mn>
+</msub>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>P</mi>
+<mn>3</mn>
+</msub>
+</math>, e utilizzare <code>greatest-common-divisor</code> (<a href="#Exercise-2_002e94">Esercizio 2.94</a>) per calcolare il <abbr>GCD</abbr> di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>Q</mi>
+<mn>1</mn>
+</msub>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>Q</mi>
+<mn>2</mn>
+</msub>
+</math>. Osserva che la risposta non è la stessa di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>P</mi>
+<mn>1</mn>
+</msub>
+</math>. Questo esempio introduce operazioni non intere nel calcolo, causando difficoltà con l'algoritmo <abbr>GCD</abbr>.<a class="footnote_link" href="#FOOT127" id="DOCF127"><sup>127</sup></a> Per capire cosa sta succedendo, prova a tracciare <code>gcd-terms</code> mentre si calcola il <abbr>GCD</abbr> o prova a eseguire la divisione a mano.
+</p></blockquote>
+<p>Possiamo risolvere il problema presentato in <a href="#Exercise-2_002e95">Esercizio 2.95</a> se utilizziamo la seguente modifica dell'algoritmo <abbr>GCD</abbr> (che funziona davvero solo nel caso di polinomi con coefficienti interi). Prima di effettuare qualsiasi divisione di polinomi nel calcolo di <abbr>GCD</abbr>, moltiplichiamo il dividendo per un fattore costante intero, scelto per garantire che non si formino frazioni durante il processo di divisione. La nostra risposta sarà quindi diversa dal <abbr>GCD</abbr> reale per un fattore costante intero, ma non importa nel caso della riduzione di funzioni razionali ai termini minimi; il <abbr>GCD</abbr> verrà utilizzato per dividere sia il numeratore che il denominatore, quindi il fattore costante intero si annulla.
+</p>
+<p>Più precisamente, se <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>P</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>Q</mi>
+</math> sono polinomi, definiamo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>O</mi>
+<mn>1</mn>
+</msub>
+</math> come l'ordine di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>P</mi>
+</math> (cioè, l'ordine del termine più grande di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>P</mi>
+</math>) e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>O</mi>
+<mn>2</mn>
+</msub>
+</math> come l'ordine di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>Q</mi>
+</math>. Definiamo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>c</mi>
+</math> come il coefficiente principale di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>Q</mi>
+</math>. Si può dimostrare che, se moltiplichiamo <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>P</mi>
+</math> per il <em><a id="index-integerizing-factor"></a>fattore interizzante<!-- /@w --></em> <!-- /@w --> <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>c</mi>
+<mrow class="MJX-TeXAtom-ORD">
+<mn>1</mn>
+<mo>+</mo>
+<msub>
+<mi>O</mi>
+<mn>1</mn>
+</msub>
+<mo>−<!-- − --></mo>
+<msub>
+<mi>O</mi>
+<mn>2</mn>
+</msub>
+</mrow>
+</msup>
+</math>, il polinomio risultante può essere diviso per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>Q</mi>
+</math> utilizzando l'algoritmo <code>div-terms</code> senza introdurre frazioni. L'operazione di moltiplicare il dividendo per questa costante e poi dividere è a volte chiamata <em><a id="index-pseudodivision"></a>pseudodivisione</em> di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>P</mi>
+</math> per <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>Q</mi>
+</math>. Il resto della divisione viene chiamato <em><a id="index-pseudoremainder"></a>pseudoresto</em>.
+</p>
+<blockquote>
+<p><strong><a id="Exercise-2_002e96"></a>Esercizio 2.96:</strong>
+</p><ol>
+<li> Implementa la procedura <code>pseudoremainder-terms</code>, che è identica a <code>remainder-terms</code> tranne che moltiplica il dividendo per il fattore di integrazione descritto sopra prima di chiamare <code>div-terms</code>. Modifica <code>gcd-terms</code> per utilizzare <code>pseudoremainder-terms</code>, e verifica che <code>greatest-common-divisor</code> ora produca una risposta con coefficienti interi per l'esempio presente in <a href="#Exercise-2_002e95">Esercizio 2.95</a>.
+
+</li><li> Il <abbr>GCD</abbr> ora ha coefficienti interi, ma sono più grandi di quelli di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>P</mi>
+<mn>1</mn>
+</msub>
+</math>. Modifica <code>gcd-terms</code> in modo che rimuova i fattori comuni dai coefficienti della risposta dividendo tutti i coefficienti per il loro massimo comune divisore (intero).
+
+</li></ol>
+</blockquote>
+<p>Quindi, ecco come ridurre una funzione razionale ai termini più bassi:
+</p>
+<ul>
+<li> Calcola il <abbr>GCD</abbr> del numeratore e del denominatore, utilizzando la versione di <code>gcd-terms</code> dall'<a href="#Exercise-2_002e96">Esercizio 2.96</a>.
+
+</li><li> Quando ottieni il <abbr>GCD</abbr>, moltiplica sia il numeratore che il denominatore per lo stesso fattore di integrazione prima di dividerli per il <abbr>GCD</abbr>, in modo che la divisione per il <abbr>GCD</abbr> non introduca coefficienti non interi. Come fattore puoi utilizzare il coefficiente principale del <abbr>GCD</abbr> elevato alla potenza <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mn>1</mn>
+<mo>+</mo>
+<msub>
+<mi>O</mi>
+<mn>1</mn>
+</msub>
+<mo>−<!-- − --></mo>
+<msub>
+<mi>O</mi>
+<mn>2</mn>
+</msub>
+</mrow>
+</math>, dove <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>O</mi>
+<mn>2</mn>
+</msub>
+</math> è l'ordine del <abbr>GCD</abbr> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>O</mi>
+<mn>1</mn>
+</msub>
+</math> è il massimo degli ordini del numeratore e del denominatore. Questo garantirà che dividendo il numeratore e il denominatore per il <abbr>GCD</abbr> non si introducano frazioni.
+
+</li><li> Il risultato di questa operazione sarà un numeratore e un denominatore con coefficienti interi. I coefficienti saranno normalmente molto grandi a causa di tutti i fattori di integrazione, quindi il passo finale consiste nel rimuovere i fattori ridondanti calcolando il (intero) massimo comun divisore di tutti i coefficienti del numeratore e del denominatore e dividendo per questo fattore.
+
+</li></ul>
+<blockquote>
+<p><strong><a id="Exercise-2_002e97"></a>Esercizio 2.97:</strong>
+</p><ol>
+<li> Implementa questo algoritmo come procedura <code>reduce-terms</code> che prende due liste di termini <code>n</code> e <code>d</code> come argomenti e restituisce una lista <code>nn</code>, <code>dd</code>, che sono <code>n</code> e <code>d</code> ridotte ai minimi termini tramite l'algoritmo fornito sopra. Scrivi anche una procedura <code>reduce-poly</code>, analoga a <code>add-poly</code>, che controlla se i due polinomi hanno la stessa variabile. Se è così, <code>reduce-poly</code> rimuove la variabile e passa il problema a <code>reduce-terms</code>, poi ricollega la variabile alle due liste di termini fornite da <code>reduce-terms</code>.
+
+</li><li> Definisci una procedura analoga a <code>reduce-terms</code> che faccia ciò che il <code>make-rat</code> originale faceva per i numeri interi:
+
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">reduce-integers n d</span><span class="clo">)</span><span class="pln">
+  </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">g </span><span class="opn">(</span><span class="pln">gcd n d</span><span class="clo">)))</span><span class="pln">
+    </span><span class="opn">(</span><span class="pln">list </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> n g</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">/</span><span class="pln"> d g</span><span class="clo">))))</span></pre></div>
+<p>definiamo <code>reduce</code> come un'operazione generica che chiama <code>apply-generic</code> per dispatch per ottenere <code>reduce-poly</code> (per gli argomenti <code>polynomial</code>) o <code>reduce-integers</code> (per gli argomenti <code>scheme-number</code>). Ora puoi facilmente far sì che il pacchetto di aritmetica razionale riduca le frazioni ai termini più semplici facendo chiamare <code>make-rat</code> a <code>reduce</code> prima di combinare il numeratore e il denominatore forniti per formare un numero razionale. Il sistema ora gestisce espressioni razionali sia in interi che in polinomi. Per testare il tuo programma, prova l'esempio all'inizio di questa esercitazione estesa:
+</p>
+<div class="lisp">
+<pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> p1 
+  </span><span class="opn">(</span><span class="pln">make-polynomial </span><span class="lit">'x</span><span class="pln"> </span><span class="lit">'</span><span class="opn">((</span><span class="lit">1</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="lit">0</span><span class="pln"> </span><span class="lit">1</span><span class="clo">))))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> p2 
+  </span><span class="opn">(</span><span class="pln">make-polynomial </span><span class="lit">'x</span><span class="pln"> </span><span class="lit">'</span><span class="opn">((</span><span class="lit">3</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="lit">0</span><span class="pln"> </span><span class="lit">-1</span><span class="clo">))))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> p3 
+  </span><span class="opn">(</span><span class="pln">make-polynomial </span><span class="lit">'x</span><span class="pln"> </span><span class="lit">'</span><span class="opn">((</span><span class="lit">1</span><span class="pln"> </span><span class="lit">1</span><span class="clo">))))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> p4 
+  </span><span class="opn">(</span><span class="pln">make-polynomial </span><span class="lit">'x</span><span class="pln"> </span><span class="lit">'</span><span class="opn">((</span><span class="lit">2</span><span class="pln"> </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="lit">0</span><span class="pln"> </span><span class="lit">-1</span><span class="clo">))))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> rf1 </span><span class="opn">(</span><span class="pln">make-rational p1 p2</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> rf2 </span><span class="opn">(</span><span class="pln">make-rational p3 p4</span><span class="clo">))</span><span class="pln">
+</span><span class="opn">(</span><span class="pln">add rf1 rf2</span><span class="clo">)</span></pre></div>
+<p>Vediamo se ottieni la risposta corretta, ridotta correttamente ai minimi termini.
+</p></li></ol>
+</blockquote>
+<p>Il calcolo del <abbr>GCD</abbr> è al centro di qualsiasi sistema che opera su funzioni razionali. L'algoritmo utilizzato sopra, sebbene matematicamente semplice, è estremamente lento. La lentezza è dovuta in parte al grande numero di operazioni di divisione e in parte all'enorme dimensione dei coefficienti intermedi generati dalle pseudo-divisioni. Uno dei campi attivi nello sviluppo di sistemi di manipolazione algebrica è la progettazione di algoritmi migliori per il calcolo dei <abbr>GCD</abbr> polinomiali.<a class="footnote_link" href="#FOOT128" id="DOCF128"><sup>128</sup></a>
+</p>
+<div class="footnote">
+<h4 class="footnotes-heading">Note a piè di pagina</h4>
+<div id="FOOT115"><p><a class="footnote_backlink" href="#DOCF115"><sup>115</sup></a> Dobbiamo anche fornire una procedura quasi identica per gestire i tipi <code>(scheme-number complex)</code>.</p>
+</div>
+<div id="FOOT116"><p><a class="footnote_backlink" href="#DOCF116"><sup>116</sup></a> Vedi <a href="#Exercise-2_002e82">Esercizio 2.82</a> per le generalizzazioni.</p>
+</div>
+<div id="FOOT117"><p><a class="footnote_backlink" href="#DOCF117"><sup>117</sup></a> Se siamo intelligenti, solitamente possiamo fare a meno di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msup>
+<mi>n</mi>
+<mn>2</mn>
+</msup>
+</math> procedure di coercizione. Ad esempio, se sappiamo come convertire da tipo 1 a tipo 2 e da tipo 2 a tipo 3, possiamo utilizzare questa conoscenza per convertire da tipo 1 a tipo 3. Questo può ridurre notevolmente il numero di procedure di coercizione che dobbiamo fornire esplicitamente quando aggiungiamo un nuovo tipo al sistema. Se siamo disposti a costruire nel nostro sistema la quantità di sofisticazione necessaria, possiamo fargli cercare nel "grafo" delle relazioni tra i tipi e generare automaticamente quelle procedure di coercizione che possono essere dedotte da quelle fornite esplicitamente.</p>
+</div>
+<div id="FOOT118"><p><a class="footnote_backlink" href="#DOCF118"><sup>118</sup></a> Questa affermazione, che compare anche nella prima edizione di questo libro, è altrettanto vera oggi quanto quando l'abbiamo scritta dodici anni fa. Sviluppare un quadro generale utile per esprimere le relazioni tra diversi tipi di entità (ciò che i filosofi chiamano “ontologia”) sembra intrinsecamente difficile. La principale differenza tra la confusione che esisteva dieci anni fa e quella che esiste ora è che ora una varietà di teorie ontologiche inadeguate sono state incarnate in una pletora di linguaggi di programmazione corrispondentemente inadeguati. Ad esempio, gran parte della complessità dei linguaggi di programmazione orientati agli oggetti – e le sottili e confuse differenze tra i linguaggi orientati agli oggetti contemporanei – si concentra sul trattamento delle operazioni generiche su tipi interconnessi. La nostra discussione sugli oggetti computazionali nel <a href="Chapter-3.html#Chapter-3">Capitolo 3</a> evita completamente questi problemi. I lettori familiari con la programmazione orientata agli oggetti noteranno che abbiamo molto da dire nel capitolo 3 sullo stato locale, ma non menzioniamo nemmeno le “classi” o l’“ereditarietà”. In realtà, sospettiamo che questi problemi non possano essere affrontati adeguatamente solo in termini di progettazione dei linguaggi di programmazione, senza anche fare riferimento al lavoro in rappresentazione della conoscenza e ragionamento automatico.</p>
+</div>
+<div id="FOOT119"><p><a class="footnote_backlink" href="#DOCF119"><sup>119</sup></a> Un numero reale può essere proiettato su un intero utilizzando la primitiva <code>round</code>, che restituisce l'intero più vicino al suo argomento.</p>
+</div>
+<div id="FOOT120"><p><a class="footnote_backlink" href="#DOCF120"><sup>120</sup></a> D'altra parte, consentiremo polinomi i cui coefficienti sono essi stessi polinomi in altre variabili. Questo ci darà essenzialmente la stessa potenza di rappresentazione di un sistema multivariato completo, anche se porta a problemi di coercizione, come discusso di seguito.</p>
+</div>
+<div id="FOOT121"><p><a class="footnote_backlink" href="#DOCF121"><sup>121</sup></a> Per i polinomi univariati, fornire il valore di un polinomio in un dato insieme di punti può essere una rappresentazione particolarmente buona. Questo rende l'aritmetica polinomiale estremamente semplice. Per ottenere, ad esempio, la somma di due polinomi rappresentati in questo modo, è sufficiente sommare i valori dei polinomi in punti corrispondenti. Per tornare a una rappresentazione più familiare, possiamo utilizzare la formula di interpolazione di Lagrange, che mostra come recuperare i coefficienti di un polinomio di grado <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>n</mi>
+</math> dati i valori del polinomio in <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>n</mi>
+<mo>+</mo>
+<mn>1</mn>
+</mrow>
+</math> punti.</p>
+</div>
+<div id="FOOT122"><p><a class="footnote_backlink" href="#DOCF122"><sup>122</sup></a> Questa operazione è molto simile all'operazione ordinata <code>union-set</code> che abbiamo sviluppato nell'<a href="2_002e3.html#Exercise-2_002e62">Esercizio 2.62</a>. Infatti, se pensiamo ai termini del polinomio come a un insieme ordinato in base al grado dell'indeterminata, allora il programma che produce la lista dei termini per una somma è quasi identico a <code>union-set</code>.</p>
+</div>
+<div id="FOOT123"><p><a class="footnote_backlink" href="#DOCF123"><sup>123</sup></a> Per far funzionare tutto senza intoppi, dovremmo anche aggiungere al nostro sistema aritmetico generico la capacità di costringere un “numero” a un polinomio considerandolo un polinomio di grado zero il cui coefficiente è il numero. Questo è necessario se vogliamo eseguire operazioni come <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">[</mo>
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+<mo>+</mo>
+<mo stretchy="false">(</mo>
+<mi>y</mi>
+<mo>+</mo>
+<mn>1</mn>
+<mo stretchy="false">)</mo>
+<mi>x</mi>
+<mo>+</mo>
+<mn>5</mn>
+<mo stretchy="false">]</mo>
+</mrow>
+<mo>+</mo>
+<mrow class="MJX-TeXAtom-ORD">
+<mo stretchy="false">[</mo>
+<msup>
+<mi>x</mi>
+<mn>2</mn>
+</msup>
+<mo>+</mo>
+<mn>2</mn>
+<mi>x</mi>
+<mo>+</mo>
+<mn>1</mn>
+<mo stretchy="false">]</mo>
+<mo>,</mo>
+</mrow>
+</math>, che richiede di aggiungere il coefficiente <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo>+</mo>
+<mn>1</mn>
+</mrow>
+</math> al coefficiente 2.</p>
+</div>
+<div id="FOOT124"><p><a class="footnote_backlink" href="#DOCF124"><sup>124</sup></a> In questi esempi di polinomi, supponiamo di aver implementato il sistema aritmetico generico utilizzando il meccanismo di tipo suggerito nell'<a href="#Exercise-2_002e78">Esercizio 2.78</a>. Pertanto, i coefficienti che sono numeri ordinari saranno rappresentati come i numeri stessi piuttosto che come coppie in cui <code>car</code> è il simbolo <code>scheme-number</code>.</p>
+</div>
+<div id="FOOT125"><p><a class="footnote_backlink" href="#DOCF125"><sup>125</sup></a> Anche se stiamo assumendo che le liste di termini siano ordinate, abbiamo implementato <code>adjoin-term</code> per semplicemente <code>cons</code> il nuovo termine sulla lista di termini esistente. Possiamo fare a meno di questo finché garantiamo che le procedure (come <code>add-terms</code>) che utilizzano <code>adjoin-term</code> la chiamino sempre con un termine di ordine superiore a quelli che compaiono nella lista. Se non volessimo fare una garanzia di questo tipo, potremmo aver implementato <code>adjoin-term</code> in modo simile al costruttore <code>adjoin-set</code> per la rappresentazione di insiemi mediante liste ordinate (<a href="2_002e3.html#Exercise-2_002e61">Esercizio 2.61</a>).</p>
+</div>
+<div id="FOOT126"><p><a class="footnote_backlink" href="#DOCF126"><sup>126</sup></a> Il fatto che l'algoritmo di Euclide funzioni per i polinomi viene formalizzato in algebra affermando che i polinomi formano un tipo di dominio algebrico chiamato <em><a id="index-Euclidean-ring"></a>anello euclideo</em>. Un anello euclideo è un dominio che ammette l'addizione, la sottrazione e la moltiplicazione commutativa, insieme a un modo per assegnare a ogni elemento <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> dell'anello una “misura” <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>m</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> intera positiva con le proprietà che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>m</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mi>y</mi>
+<mo stretchy="false">)</mo>
+<mo>≥<!-- ≥ --></mo>
+<mi>m</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math> per ogni <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> non nullo e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math> e che, dati qualiunque <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>x</mi>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>y</mi>
+</math>, esiste un <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>q</mi>
+</math> tale che <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>y</mi>
+<mo>=</mo>
+<mi>q</mi>
+<mi>x</mi>
+<mo>+</mo>
+<mi>r</mi>
+</mrow>
+</math> e sia <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>r</mi>
+<mo>=</mo>
+<mn>0</mn>
+</mrow>
+</math> o <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow class="MJX-TeXAtom-ORD">
+<mi>m</mi>
+<mo stretchy="false">(</mo>
+<mi>r</mi>
+<mo stretchy="false">)</mo>
+<mo>&lt;</mo>
+<mi>m</mi>
+<mo stretchy="false">(</mo>
+<mi>x</mi>
+<mo stretchy="false">)</mo>
+</mrow>
+</math>. Da un punto di vista astratto, questo è ciò che serve per dimostrare che l'algoritmo di Euclide funziona. Per il dominio degli interi, la misura <math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>m</mi>
+</math> di un intero è il valore assoluto dell'intero stesso. Per il dominio dei polinomi, la misura di un polinomio è il suo grado.</p>
+</div>
+<div id="FOOT127"><p><a class="footnote_backlink" href="#DOCF127"><sup>127</sup></a> In un'implementazione come <abbr>MIT</abbr> Scheme, questo produce un polinomio che è effettivamente un divisore di <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>Q</mi>
+<mn>1</mn>
+</msub>
+</math> e <math xmlns="http://www.w3.org/1998/Math/MathML">
+<msub>
+<mi>Q</mi>
+<mn>2</mn>
+</msub>
+</math>, ma con coefficienti razionali. In molti altri sistemi Scheme, in cui la divisione di interi può produrre numeri decimali a precisione limitata, potremmo non riuscire a ottenere un divisore valido.</p>
+</div>
+<div id="FOOT128"><p><a class="footnote_backlink" href="#DOCF128"><sup>128</sup></a> Un metodo estremamente efficiente ed elegante per calcolare i <abbr>GCD</abbr> polinomiali è stato scoperto da Richard <a href="References.html#Zippel-_00281979_0029">Zippel (1979)</a>. Il metodo è un algoritmo probabilistico, come il test rapido di primalità che abbiamo discusso nel <a href="Chapter-1.html#Chapter-1">Capitolo 1</a>. Il libro di Zippel (<a href="References.html#Zippel-1993">Zippel 1993</a>) descrive questo metodo, insieme ad altri metodi per calcolare i <abbr>GCD</abbr> polinomiali.</p>
+</div>
+</div>
+<nav class="header">
+<p>
+Prossimo: <a accesskey="n" href="Chapter-3.html#Chapter-3" rel="next">Capitolo 3</a>, Precedente: <a accesskey="p" href="2_002e4.html#g_t2_002e4" rel="prev">2.4</a>, Superiore: <a accesskey="u" href="#g_t2_002e5" rel="prev">2.5</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+</nav>
+</section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
+<footer class="sicp-ita-attribution" style="margin-top:2.5em;padding:1em 0;border-top:1px solid #ccc;font-size:0.85em;color:#444;text-align:center;"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>
+</html>
