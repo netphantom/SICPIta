@@ -193,7 +193,7 @@ one-through-four
         </span><span class="opn">(</span><span class="pln">length-iter </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> a</span><span class="clo">)</span><span class="pln"> 
                      </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> count</span><span class="clo">))))</span><span class="pln">
   </span><span class="opn">(</span><span class="pln">length-iter items </span><span class="lit">0</span><span class="clo">))</span></pre></div>
-<p>Un'altra tecnica di programmazione convenzionale è quella di “<code>cons</code> costruire” una lista di risposte mentre si “<code>cdr</code> smonta” una lista, come nel procedimento <code>append</code>, che prende due liste come argomenti e combina i loro elementi per formare una nuova lista:
+<p>Un'altra tecnica di programmazione convenzionale è quella di “<code>cons</code> costruire” una lista di risposte mentre si “<code>cdr</code> smonta” una lista, come nella procedura <code>append</code>, che prende due liste come argomenti e combina i loro elementi per formare una nuova lista:
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">append squares odds</span><span class="clo">)</span><span class="pln">
@@ -202,7 +202,7 @@ one-through-four
 </span><span class="opn">(</span><span class="pln">append odds squares</span><span class="clo">)</span><span class="pln">
 </span><i><span class="opn">(</span><span class="lit">1</span><span class="pln"> </span><span class="lit">3</span><span class="pln"> </span><span class="lit">5</span><span class="pln"> </span><span class="lit">7</span><span class="pln"> </span><span class="lit">1</span><span class="pln"> </span><span class="lit">4</span><span class="pln"> </span><span class="lit">9</span><span class="pln"> </span><span class="lit">16</span><span class="pln"> </span><span class="lit">25</span><span class="clo">)</span></i>
 </pre></div>
-<p><code>Append</code> Anche il <code>append</code> è implementato utilizzando un piano ricorsivo. Per elencare <code>list1</code> e <code>list2</code>, procedi come segue:
+<p><code>Append</code> Anche l'<code>append</code> è implementato utilizzando un piano ricorsivo. Per elencare <code>list1</code> e <code>list2</code>, procedi come segue:
 </p>
 <ul>
 <li> Se <code>list1</code> è la lista vuota, allora il risultato è solo <code>list2</code>.
@@ -2346,7 +2346,7 @@ nil)</code>, che è una sequenza con un elemento, ovvero l'insieme senza element
 <p><strong><a id="Exercise-2_002e52"></a>Esercizio 2.52:</strong> Apporta modifiche al limite quadrato di <code>wave</code> mostrato in <a href="#Figure-2_002e9">Figura 2.9</a> lavorando a ciascuno dei livelli descritti sopra. In particolare:
 </p>
 <ol>
-<li> Aggiungi alcuni segmenti al primitivo <code>wave</code> del <a href="#Exercise-2_002e49">Esercizio 2.49</a> (per aggiungere un sorriso, ad esempio).
+<li> Aggiungi alcuni segmenti al primitivo <code>wave</code> dell'<a href="#Exercise-2_002e49">Esercizio 2.49</a> (per aggiungere un sorriso, ad esempio).
 
 </li><li> Modifica il modello costruito da <code>corner-split</code> (ad esempio, utilizzando solo una copia delle immagini <code>up-split</code> e <code>right-split</code> invece di due).
 

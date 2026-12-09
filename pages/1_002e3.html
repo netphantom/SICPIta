@@ -47,7 +47,7 @@ Successivo: <a accesskey="n" href="Chapter-2.html#Chapter-2" rel="next">Capitolo
 <a id="g_t1_002e3_002e1"></a>
 <a id="Procedures-as-Arguments"></a>
 <h4 class="subsection"><span class="secnum">1.3.1</span><span class="sectitle">Procedure come argomenti</span></h4>
-<p>Consideriamo i seguenti tre procedimenti. Il primo calcola la somma degli interi da <code>a</code> a <code>b</code>:
+<p>Consideriamo le seguenti tre procedure. Il primo calcola la somma degli interi da <code>a</code> a <code>b</code>:
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sum-integers a b</span><span class="clo">)</span><span class="pln">
@@ -604,7 +604,7 @@ Successivo: <a accesskey="n" href="Chapter-2.html#Chapter-2" rel="next">Capitolo
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="pln">⟨</span><var><span class="pln">formal-parameters</span></var><span class="pln">⟩</span><span class="clo">)</span><span class="pln"> ⟨</span><var><span class="pln">body</span></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
-<p>Il procedimento risultante è altrettanto una procedura quanto una creata utilizzando <code>define</code>. L'unica differenza è che non è stata associata a nessun nome nell'ambiente. In realtà,
+<p>La procedura risultante è altrettanto una procedura quanto una creata utilizzando <code>define</code>. L'unica differenza è che non è stata associata a nessun nome nell'ambiente. In realtà,
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">plus4 x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">4</span><span class="clo">))</span></pre></div>
@@ -834,7 +834,7 @@ the procedure of an argument x that adds x and 4
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">x </span><span class="lit">3</span><span class="clo">))</span><span class="pln">
      </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x </span><span class="lit">10</span><span class="clo">)))</span><span class="pln">
    x</span><span class="clo">)</span></pre></div>
-<p>Qui, il <code>x</code> nel corpo del <code>let</code> è 3, quindi il valore dell'espressione <code>let</code> è 33. D'altra parte, il <code>x</code> che è il secondo argomento del <code>+</code> più esterno è ancora 5.
+<p>Qui, la <code>x</code> nel corpo del <code>let</code> è 3, quindi il valore dell'espressione <code>let</code> è 33. D'altra parte, la <code>x</code> che è il secondo argomento del <code>+</code> più esterno è ancora 5.
 </p>
 </li><li> I valori delle variabili vengono calcolati fuori dalla <code>let</code>. Questo è importante quando le espressioni che forniscono i valori per le variabili locali dipendono da variabili che hanno lo stesso nome delle variabili locali stesse. Ad esempio, se il valore di <code>x</code> è 2, l'espressione
 
@@ -842,7 +842,7 @@ the procedure of an argument x that adds x and 4
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">x </span><span class="lit">3</span><span class="clo">)</span><span class="pln">
       </span><span class="opn">(</span><span class="pln">y </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">2</span><span class="clo">)))</span><span class="pln">
   </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x y</span><span class="clo">))</span></pre></div>
-<p>avrà il valore 12 perché, all'interno del corpo di <code>let</code>, <code>x</code> sarà 3 e <code>y</code> sarà 4 (che è il <code>x</code> esterno più 2).
+<p>avrà il valore 12 perché, all'interno del corpo di <code>let</code>, <code>x</code> sarà 3 e <code>y</code> sarà 4 (che è la <code>x</code> esterna più 2).
 </p>
 </li></ul>
 <p>A volte possiamo usare definizioni interne per ottenere lo stesso effetto di <code>let</code>. Ad esempio, avremmo potuto definire la procedura <code>f</code> sopra come

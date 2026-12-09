@@ -271,7 +271,7 @@ try-again
 <p><strong><a id="Exercise-4_002e38"></a>Esercizio 4.38:</strong> Modificare la procedura multiple-dwelling in modo da omettere il requisito che Smith e Fletcher non vivano su piani adiacenti. Quante soluzioni ha questo puzzle modificato?
 </p></blockquote>
 <blockquote>
-<p><strong><a id="Exercise-4_002e39"></a>Esercizio 4.39:</strong> L'ordine delle restrizioni nel procedimento multiple-dwelling influisce sulla risposta? Influisce sul tempo necessario per trovare una risposta? Se pensi che sia importante, dimostra un programma più veloce ottenuto da quello dato riordinando le restrizioni. Se pensi che non sia importante, argomenta la tua posizione.
+<p><strong><a id="Exercise-4_002e39"></a>Esercizio 4.39:</strong> L'ordine delle restrizioni nella procedura multiple-dwelling influisce sulla risposta? Influisce sul tempo necessario per trovare una risposta? Se pensi che sia importante, dimostra un programma più veloce ottenuto da quello dato riordinando le restrizioni. Se pensi che non sia importante, argomenta la tua posizione.
 </p></blockquote>
 <blockquote>
 <p><strong><a id="Exercise-4_002e40"></a>Esercizio 4.40:</strong> Nel problema delle abitazioni multiple, quanti insiemi di assegnazioni ci sono di persone a piani, sia prima che dopo la richiesta che le assegnazioni di piano siano distinte? È molto inefficiente generare tutte le possibili assegnazioni di persone a piani e poi lasciare a backtracking il compito di eliminarle. Ad esempio, la maggior parte delle restrizioni dipende da una o due delle variabili persona-piano, e può quindi essere imposta prima che i piani siano stati selezionati per tutte le persone. Scrivi e dimostra una procedura non deterministica molto più efficiente che risolve questo problema basandosi sulla generazione solo di quelle possibilità che non sono già escluse a causa di restrizioni precedenti. (Indizio: ciò richiederà un annidamento di espressioni <code>let</code>.)
@@ -299,7 +299,7 @@ try-again
 <p>Qual era in realtà l'ordine in cui le cinque ragazze erano state posizionate?
 </p></blockquote>
 <blockquote>
-<p><strong><a id="Exercise-4_002e43"></a>Esercizio 4.43:</strong> Usa il <code>amb</code> valutatore per risolvere il seguente enigma:<a class="footnote_link" href="#FOOT253" id="DOCF253"><sup>253</sup></a>
+<p><strong><a id="Exercise-4_002e43"></a>Esercizio 4.43:</strong> Usa il valutatore <code>amb</code> per risolvere il seguente enigma:<a class="footnote_link" href="#FOOT253" id="DOCF253"><sup>253</sup></a>
 </p>
 <blockquote>
 <p>Il padre di Mary Ann Moore possiede uno yacht, come ciascuno dei suoi quattro amici: il colonnello Downing, il signor Hall, Sir Barnacle Hood e il dottor Parker. Ognuno dei cinque ha anche una figlia e ha chiamato il suo yacht in onore di una delle figlie degli altri. Lo yacht di Sir Barnacle è il Gabrielle, il signor Moore possiede il Lorna; il signor Hall il Rosalind. Il Melissa, di proprietà del colonnello Downing, è stato chiamato in onore della figlia di Sir Barnacle. Il padre di Gabrielle possiede lo yacht che è stato chiamato in onore della figlia del dottor Parker. Chi è il padre di Lorna?
@@ -508,7 +508,7 @@ try-again
 </p></blockquote>
 <a id="g_t4_002e3_002e3"></a>
 <a id="Implementing-the-Amb-Evaluator"></a>
-<h4 class="subsection"><span class="secnum">4.3.3</span><span class="sectitle">Implementazione del <code>Amb</code> valutatore</span></h4>
+<h4 class="subsection"><span class="secnum">4.3.3</span><span class="sectitle">Implementazione del valutatore <code>Amb</code> </span></h4>
 <p>La valutazione di un'espressione ordinaria Scheme può restituire un valore, non terminare mai o segnalare un errore. In uno Scheme non deterministico, la valutazione di un'espressione può inoltre portare alla scoperta di un vicolo cieco, nel qual caso la valutazione deve tornare indietro a un punto di scelta precedente. L'interpretazione di uno Scheme non deterministico è complicata da questo caso aggiuntivo.
 </p>
 <p>Costruiremo il valutatore <code>amb</code> per lo Scheme non deterministico modificando il valutatore di analisi di <a href="4_002e1.html#g_t4_002e1_002e7">4.1.7</a>.<a class="footnote_link" href="#FOOT259" id="DOCF259"><sup>259</sup></a> Come nel valutatore di analisi, la valutazione di un'espressione viene realizzata chiamando una procedura di esecuzione prodotta dall'analisi di quell'espressione. La differenza tra l'interpretazione dello Scheme ordinario e quella dello Scheme non deterministico risiederà interamente nelle procedure di esecuzione.
@@ -548,7 +548,7 @@ try-again
 <ul>
 <li> Quando l'errore continuation creato da un assegnamento termina di annullare un effetto collaterale, invoca l'errore continuation che ha intercettato, per propagare l'errore indietro al punto di scelta che ha portato a questo assegnamento o al livello superiore.
 
-</li><li> Quando il fallimento continuation per un <code>amb</code> esaurisce le opzioni disponibili, invoca il fallimento continuation che era stato originariamente assegnato al <code>amb</code>, per propagare il fallimento indietro al punto di scelta precedente o al livello superiore.
+</li><li> Quando il fallimento continuation per un <code>amb</code> esaurisce le opzioni disponibili, invoca il fallimento continuation che era stato originariamente assegnato all'<code>amb</code>, per propagare il fallimento indietro al punto di scelta precedente o al livello superiore.
 
 </li></ul>
 <a id="Structure-of-the-evaluator"></a>
@@ -703,7 +703,7 @@ try-again
                fail</span><span class="clo">))))</span></pre></div>
 <a id="Procedure-applications"></a>
 <h5 class="subsubheading">Applicazioni di procedure</h5>
-<p>La procedura di esecuzione delle applicazioni non contiene nuove idee, a parte la complessità tecnica della gestione del continuation. Questa complessità si manifesta nel <code>analyze-application</code>, a causa della necessità di tenere traccia del successo e dell'insuccesso continuation mentre valutiamo gli operandi. Utilizziamo una procedura <code>get-args</code> per valutare la lista degli operandi, anziché un semplice <code>map</code> come nell'evaluatore ordinario.
+<p>La procedura di esecuzione delle applicazioni non contiene nuove idee, a parte la complessità tecnica della gestione del continuation. Questa complessità si manifesta nell'<code>analyze-application</code>, a causa della necessità di tenere traccia del successo e dell'insuccesso continuation mentre valutiamo gli operandi. Utilizziamo una procedura <code>get-args</code> per valutare la lista degli operandi, anziché un semplice <code>map</code> come nell'evaluatore ordinario.
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-application exp</span><span class="clo">)</span><span class="pln">

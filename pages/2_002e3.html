@@ -596,7 +596,7 @@ Successivo: <a accesskey="n" href="2_002e4.html#g_t2_002e4" rel="next">2.4</a>, 
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">deriv </span><span class="lit">'</span><span class="opn">(</span><span class="pun">*</span><span class="pln"> x y </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> x </span><span class="lit">3</span><span class="clo">))</span><span class="pln"> </span><span class="lit">'x</span><span class="clo">)</span></pre></div>
-<p>Prova a farlo modificando solo la rappresentazione per somme e prodotti, senza modificare in alcun modo la procedura <code>deriv</code>. Ad esempio, il <code>addend</code> di una somma sarebbe il primo termine, e il <code>augend</code> sarebbe la somma dei restanti termini.
+<p>Prova a farlo modificando solo la rappresentazione per somme e prodotti, senza modificare in alcun modo la procedura <code>deriv</code>. Ad esempio, l'<code>addend</code> di una somma sarebbe il primo termine, e l'<code>augend</code> sarebbe la somma dei restanti termini.
 </p></blockquote>
 <blockquote>
 <p><strong><a id="Exercise-2_002e58"></a>Esercizio 2.58:</strong> Supponiamo di voler modificare il programma di differenziazione in modo che funzioni con la notazione matematica ordinaria, in cui <code>+</code> e <code>*</code> sono operatori infissi invece che prefissi. Poiché il programma di differenziazione è definito in termini di dati astratti, possiamo modificarlo per funzionare con diverse rappresentazioni di espressioni, cambiando esclusivamente i predicati, i selezionatori e i costruttori che definiscono la rappresentazione delle espressioni algebriche su cui il differenziatore deve operare.
@@ -958,9 +958,9 @@ Successivo: <a accesskey="n" href="2_002e4.html#g_t2_002e4" rel="next">2.4</a>, 
                 result-list</span><span class="clo">)))))</span><span class="pln">
   </span><span class="opn">(</span><span class="pln">copy-to-list tree </span><span class="lit">'</span><span class="opn">(</span><span class="clo">)))</span></pre></div>
 <ol>
-<li> I due procedimenti producono lo stesso risultato per ogni albero? Se no, in che modo si differenziano i risultati? Quali liste producono i due procedimenti per gli alberi nella <a href="#Figure-2_002e16">Figura 2.16</a>?
+<li> Le due procedure producono lo stesso risultato per ogni albero? Se no, in che modo si differenziano i risultati? Quali liste producono le due procedure per gli alberi nella <a href="#Figure-2_002e16">Figura 2.16</a>?
 
-</li><li> I due procedimenti hanno lo stesso ordine di crescita nel numero di passi necessari per convertire un albero bilanciato con <math xmlns="http://www.w3.org/1998/Math/MathML">
+</li><li> Le due procedure hanno lo stesso ordine di crescita nel numero di passi necessari per convertire un albero bilanciato con <math xmlns="http://www.w3.org/1998/Math/MathML">
 <mi>n</mi>
 </math> elementi in una lista? Se no, quale cresce più lentamente?
 
@@ -1213,7 +1213,7 @@ merge
         </span><span class="opn">((</span><span class="pun">=</span><span class="pln"> bit </span><span class="lit">1</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">right-branch branch</span><span class="clo">))</span><span class="pln">
         </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"bad bit: 
                CHOOSE-BRANCH"</span><span class="pln"> bit</span><span class="clo">))))</span></pre></div>
-<p>Il procedimento <code>decode-1</code> accetta due argomenti: la lista dei bit rimanenti e la posizione corrente nell'albero. Continua a muoversi "in basso" nell'albero, scegliendo una ramificazione a sinistra o a destra a seconda che il bit successivo nella lista sia uno zero o un uno (questo viene fatto con la procedura <code>choose-branch</code>). Quando raggiunge un foglio, restituisce il simbolo presente in quel foglio come il prossimo simbolo nel messaggio <code>cons</code>ndolo al risultato della decodifica del resto del messaggio, partendo dalla radice dell'albero. Si noti il controllo di errore nella clausola finale di <code>choose-branch</code>, che segnala un errore se il procedimento trova qualcosa di diverso da zero o da uno nei dati di input.
+<p>La procedura <code>decode-1</code> accetta due argomenti: la lista dei bit rimanenti e la posizione corrente nell'albero. Continua a muoversi "in basso" nell'albero, scegliendo una ramificazione a sinistra o a destra a seconda che il bit successivo nella lista sia uno zero o un uno (questo viene fatto con la procedura <code>choose-branch</code>). Quando raggiunge un foglio, restituisce il simbolo presente in quel foglio come il prossimo simbolo nel messaggio <code>cons</code>ndolo al risultato della decodifica del resto del messaggio, partendo dalla radice dell'albero. Si noti il controllo di errore nella clausola finale di <code>choose-branch</code>, che segnala un errore se la procedura trova qualcosa di diverso da zero o da uno nei dati di input.
 </p>
 <a id="Sets-of-weighted-elements"></a>
 <h5 class="subsubheading">Insiemi di elementi ponderati</h5>

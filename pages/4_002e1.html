@@ -421,7 +421,7 @@ factorial 3)</code> e invece di <code>(+ 1 2)</code> dovremo scrivere <code>(cal
 </li><li> <code>or</code>: Le espressioni vengono valutate da sinistra a destra. Se una qualsiasi espressione restituisce un valore vero, tale valore viene restituito; le espressioni rimanenti non vengono valutate. Se tutte le espressioni restituiscono un valore falso, o se non ci sono espressioni, viene restituito falso.
 
 </li></ul>
-<p>Installa <code>and</code> e <code>or</code> come nuove forme speciali per il valutatore, definendo i relativi procedimenti di sintassi e di valutazione <code>eval-and</code> e <code>eval-or</code>. In alternativa, mostra come implementare <code>and</code> e <code>or</code> come espressioni derivate.
+<p>Installa <code>and</code> e <code>or</code> come nuove forme speciali per il valutatore, definendo le relative procedure di sintassi e di valutazione <code>eval-and</code> e <code>eval-or</code>. In alternativa, mostra come implementare <code>and</code> e <code>or</code> come espressioni derivate.
 </p></blockquote>
 <blockquote>
 <p><strong><a id="Exercise-4_002e5"></a>Esercizio 4.5:</strong> Scheme consente una sintassi aggiuntiva per le clausole <code>cond</code>, <code>(⟨<var>test</var>⟩ =&gt; ⟨<var>recipient</var>⟩)</code>. Se <code>⟨</code><var>test</var><code>⟩</code> restituisce un valore vero, viene valutato <code>⟨</code><var>recipient</var><code>⟩</code>. Il suo valore deve essere una procedura con un solo argomento; questa procedura viene quindi invocata sul valore di <code>⟨</code><var>test</var><code>⟩</code>, e il risultato viene restituito come valore dell'espressione <code>cond</code>. Ad esempio
@@ -1215,7 +1215,7 @@ factorial 3)</code> e invece di <code>(+ 1 2)</code> dovremo scrivere <code>(cal
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> apply-in-underlying-scheme apply</span><span class="clo">)</span></pre></div>
-<p>prima di definire il <code>apply</code> metacircolare. Ciò ci permette di accedere alla versione originale di <code>apply</code> con un nome diverso.</p>
+<p>prima di definire l'<code>apply</code> metacircolare. Ciò ci permette di accedere alla versione originale di <code>apply</code> con un nome diverso.</p>
 </div>
 <div id="FOOT222"><p><a class="footnote_backlink" href="#DOCF222"><sup>222</sup></a> La procedura primitiva <code>read</code> attende l'input dall'utente e restituisce l'espressione completa successiva che viene digitata. Ad esempio, se l'utente digita <code>(+ 23 x)</code>, <code>read</code> restituisce una lista a tre elementi contenente il simbolo <code>+</code>, il numero 23 e il simbolo <code>x</code>. Se l'utente digita <code>'x</code>, <code>read</code> restituisce una lista a due elementi contenente il simbolo <code>quote</code> e il simbolo <code>x</code>.</p>
 </div>

@@ -390,7 +390,7 @@ Successivo: <a accesskey="n" href="Chapter-4.html#Chapter-4" rel="next">Capitolo
 </figure>
 <a id="Defining-streams-implicitly"></a>
 <h5 class="subsubheading">Definire stream implicitamente</h5>
-<p>I <code>integers</code> e <code>fibs</code> stream sopra sono stati definiti specificando procedure di “generazione” che calcolano esplicitamente gli elementi stream uno per uno. Un modo alternativo per specificare stream è sfruttare la valutazione ritardata per definire stream implicitamente. Ad esempio, l'espressione seguente definisce lo stream <code>ones</code> come un'infinita stream di uni:
+<p>I <code>integers</code> e <code>fibs</code> stream sopra sono stati definiti specificando procedure di “generazione” che calcolano esplicitamente gli elementi stream uno per uno. Un modo alternativo per specificare stream è sfruttare la valutazione ritardata per definire stream implicitamente. Ad esempio, l'espressione seguente definisce lo stream <code>ones</code> come uno stream infinito di uni:
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> ones </span><span class="opn">(</span><span class="pln">cons-stream </span><span class="lit">1</span><span class="pln"> ones</span><span class="clo">))</span></pre></div>
@@ -2666,7 +2666,7 @@ integers)</code> utilizzando la definizione di Louis di <code>pairs</code>.
   y</span><span class="clo">)</span></pre></div>
 <p>Questa procedura non funziona, perché nella prima riga di <code>solve</code> la chiamata a <code>integral</code> richiede che l'input <code>dy</code> sia definito, cosa che non avviene fino alla seconda riga di <code>solve</code>.
 </p>
-<p>D'altra parte, l'intenzione della nostra definizione ha senso, perché in principio possiamo iniziare a generare il <code>y</code> stream senza conoscere il <code>dy</code>. Infatti, il <code>integral</code> e molte altre operazioni stream presentano proprietà simili a quelle del <code>cons-stream</code>, in quanto possiamo generare una parte della risposta fornendo solo informazioni parziali sugli argomenti. Per quanto riguarda il <code>integral</code>, il primo elemento dell'output stream è il <code>initial-value</code> specificato. Pertanto, possiamo generare il primo elemento dell'output stream senza valutare l'integrando <code>dy</code>. Una volta che conosciamo il primo elemento del <code>y</code>, il <code>stream-map</code> nella seconda riga del <code>solve</code> può iniziare a lavorare per generare il primo elemento del <code>dy</code>, che darà il prossimo elemento del <code>y</code>, e così via.
+<p>D'altra parte, l'intenzione della nostra definizione ha senso, perché in principio possiamo iniziare a generare lo stream <code>y</code> senza conoscere <code>dy</code>. Infatti, <code>integral</code> e molte altre operazioni su stream presentano proprietà simili a quelle del <code>cons-stream</code>, in quanto possiamo generare una parte della risposta fornendo solo informazioni parziali sugli argomenti. Per quanto riguarda <code>integral</code>, il primo elemento dell'output stream è l'<code>initial-value</code> specificato. Pertanto, possiamo generare il primo elemento dell'output stream senza valutare l'integrando <code>dy</code>. Una volta che conosciamo il primo elemento di <code>y</code>, il <code>stream-map</code> nella seconda riga del <code>solve</code> può iniziare a lavorare per generare il primo elemento di <code>dy</code>, che darà l'elemento successivo di <code>y</code>, e così via.
 </p>
 <p>Per sfruttare questa idea, ridefiniremo <code>integral</code> in modo che l'integrando stream sia un <em><a id="index-delayed-argument"></a>argomento ritardato</em>. <code>Integral</code> <code>force</code> l'integrando a essere valutato solo quando è necessario generare più del primo elemento dell'uscita stream:
 </p>
@@ -2744,7 +2744,7 @@ integers)</code> utilizzando la definizione di Louis di <code>pairs</code>.
         </span><span class="opn">(</span><span class="pun">+</span><span class="pln"> </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> dt </span><span class="opn">(</span><span class="pln">stream-car integrand</span><span class="clo">))</span><span class="pln">
            initial-value</span><span class="clo">)</span><span class="pln">
         dt</span><span class="clo">))))</span></pre></div>
-<p>Quando utilizzato in sistemi con cicli, questa procedura presenta lo stesso problema della nostra versione originale di <code>integral</code>. Modifica la procedura in modo che aspetti il <code>integrand</code> come argomento ritardato e quindi possa essere usata nella procedura <code>solve</code> mostrata sopra.
+<p>Quando utilizzato in sistemi con cicli, questa procedura presenta lo stesso problema della nostra versione originale di <code>integral</code>. Modifica la procedura in modo che aspetti l'<code>integrand</code> come argomento ritardato e quindi possa essere usata nella procedura <code>solve</code> mostrata sopra.
 </p></blockquote>
 <blockquote>
 <p><strong><a id="Exercise-3_002e78"></a>Esercizio 3.78:</strong> Consideriamo il problema di progettare un sistema di elaborazione di segnali per studiare l'equazione differenziale lineare di secondo ordine omogenea <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">

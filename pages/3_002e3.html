@@ -96,7 +96,7 @@ f)</code>. Inoltre, la lista <code>(c d)</code>, che era il <code>cdr</code> di 
   </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">null? x</span><span class="clo">)</span><span class="pln">
       y
       </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> x</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">append </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> x</span><span class="clo">)</span><span class="pln"> y</span><span class="clo">))))</span></pre></div>
-<p><code>Append</code> <code>cons</code> forma una nuova lista aggiungendo successivamente gli elementi di <code>x</code> a <code>y</code>. La procedura <code>append!</code> è simile a <code>append</code>, ma è un mutatore piuttosto che un costruttore. Accoda le liste unendole tra loro, modificando la coppia finale di <code>x</code> in modo che il suo <code>cdr</code> sia ora <code>y</code>. (È un errore chiamare <code>append!</code> con un <code>x</code> vuoto.)
+<p><code>Append</code> <code>cons</code> forma una nuova lista aggiungendo successivamente gli elementi di <code>x</code> a <code>y</code>. La procedura <code>append!</code> è simile a <code>append</code>, ma è un mutatore piuttosto che un costruttore. Accoda le liste unendole tra loro, modificando la coppia finale di <code>x</code> in modo che il suo <code>cdr</code> sia ora <code>y</code>. (È un errore chiamare <code>append!</code> con una <code>x</code> vuota.)
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">append! x y</span><span class="clo">)</span><span class="pln">
@@ -797,7 +797,7 @@ c</span><span class="pun">:</span><span class="pln">  </span><span class="lit">3
   </span><span class="opn">(</span><span class="pln">add-action! a2 and-action-procedure</span><span class="clo">)</span><span class="pln">
   </span><span class="lit">'ok</span><span class="clo">)</span></pre></div>
 <blockquote>
-<p><strong><a id="Exercise-3_002e28"></a>Esercizio 3.28:</strong> Definire un gate OR come una casella di funzione primitiva. Il <code>or-gate</code> costruttore dovrebbe essere simile a <code>and-gate</code>.
+<p><strong><a id="Exercise-3_002e28"></a>Esercizio 3.28:</strong> Definire un gate OR come una casella di funzione primitiva. Il costruttore <code>or-gate</code> dovrebbe essere simile a <code>and-gate</code>.
 </p></blockquote>
 <blockquote>
 <p><strong><a id="Exercise-3_002e29"></a>Esercizio 3.29:</strong> Un altro modo per costruire un gate OR è come dispositivo logico digitale composto, costruito da gate AND e invertitori. Definisci una procedura <code>or-gate</code> che realizza questo. Qual è il tempo di ritardo del gate OR in termini di <code>and-gate-delay</code> e <code>inverter-delay</code>?
@@ -941,7 +941,7 @@ c</span><span class="pun">:</span><span class="pln">  </span><span class="lit">3
             </span><span class="opn">(</span><span class="kwd">else</span><span class="pln"> </span><span class="opn">(</span><span class="err">error</span><span class="pln"> </span><span class="str">"Unknown operation: 
                           WIRE"</span><span class="pln"> m</span><span class="clo">))))</span><span class="pln">
     dispatch</span><span class="clo">))</span></pre></div>
-<p>Il procedimento locale <code>set-my-signal!</code> verifica se il nuovo valore del segnale modifica il segnale sul filo. Se è così, esegue ciascuno dei procedimenti d'azione, utilizzando il seguente procedimento <code>call-each</code>, che chiama ciascuno degli elementi di una lista di procedimenti senza argomenti:
+<p>La procedura locale <code>set-my-signal!</code> verifica se il nuovo valore del segnale modifica il segnale sul filo. Se è così, esegue ciascuno delle procedure d'azione, utilizzando la seguente procedura <code>call-each</code>, che chiama ciascuno degli elementi di una lista di procedure senza argomenti:
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">call-each procedures</span><span class="clo">)</span><span class="pln">
@@ -949,7 +949,7 @@ c</span><span class="pun">:</span><span class="pln">  </span><span class="lit">3
       </span><span class="lit">'done</span><span class="pln">
       </span><span class="opn">(</span><span class="kwd">begin</span><span class="pln"> </span><span class="opn">((</span><span class="kwd">car</span><span class="pln"> procedures</span><span class="clo">))</span><span class="pln">
              </span><span class="opn">(</span><span class="pln">call-each </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> procedures</span><span class="clo">)))))</span></pre></div>
-<p>Il procedimento locale <code>accept-action-procedure!</code> aggiunge il procedimento specificato alla lista dei procedimenti da eseguire, e poi esegue il nuovo procedimento una volta. (Vedi <a href="#Exercise-3_002e31">Esercizio 3.31</a>.)
+<p>La procedura locale <code>accept-action-procedure!</code> aggiunge la procedura specificata alla lista delle procedure da eseguire, e poi esegue la nuova procedura una volta. (Vedi <a href="#Exercise-3_002e31">Esercizio 3.31</a>.)
 </p>
 <p>Con la procedura locale <code>dispatch</code> impostata come specificato, possiamo fornire le seguenti procedure per accedere alle operazioni locali sui cavi:<a class="footnote_link" href="#FOOT155" id="DOCF155"><sup>155</sup></a>
 </p>
@@ -1377,7 +1377,7 @@ c</span><span class="pun">:</span><span class="pln">  </span><span class="lit">3
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">probe </span><span class="str">"Celsius temp"</span><span class="pln"> C</span><span class="clo">)</span><span class="pln">
 </span><span class="opn">(</span><span class="pln">probe </span><span class="str">"Fahrenheit temp"</span><span class="pln"> F</span><span class="clo">)</span></pre></div>
-<p>Successivamente impostiamo il valore di <code>C</code> a 25. (Il terzo argomento di <code>set-value!</code> informa <code>C</code> che questa direttiva proviene dal <code>user</code>.)
+<p>Successivamente impostiamo il valore di <code>C</code> a 25. (Il terzo argomento di <code>set-value!</code> informa <code>C</code> che questa direttiva proviene dall'<code>user</code>.)
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">set-value! C </span><span class="lit">25</span><span class="pln"> </span><span class="lit">'user</span><span class="clo">)</span><span class="pln">
@@ -1479,7 +1479,7 @@ c</span><span class="pun">:</span><span class="pln">  </span><span class="lit">3
   </span><span class="opn">(</span><span class="pln">constraint </span><span class="lit">'I-have-a-value</span><span class="clo">))</span><span class="pln">
 </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">inform-about-no-value constraint</span><span class="clo">)</span><span class="pln">
   </span><span class="opn">(</span><span class="pln">constraint </span><span class="lit">'I-lost-my-value</span><span class="clo">))</span></pre></div>
-<p>Il procedimento locale dell'additore <code>process-new-value</code> viene chiamato quando l'additore viene informato che uno dei suoi connettori ha un valore. L'additore controlla innanzitutto se sia <code>a1</code> sia <code>a2</code> hanno valori. Se è così, dice a <code>sum</code> di impostare il suo valore alla somma dei due addendi. L'argomento <code>informant</code> di <code>set-value!</code> è <code>me</code>, che è l'oggetto additore stesso. Se <code>a1</code> e <code>a2</code> non hanno entrambi valori, l'additore controlla se forse <code>a1</code> e <code>sum</code> hanno valori. Se è così, imposta <code>a2</code> alla differenza di questi due. Infine, se <code>a2</code> e <code>sum</code> hanno valori, questo fornisce all'additore informazioni sufficienti per impostare <code>a1</code>. Se l'additore viene informato che uno dei suoi connettori ha perso un valore, richiede che tutti i suoi connettori perdano ora i loro valori. (Solo i valori che erano stati impostati da questo additore vengono effettivamente persi.) Poi esegue <code>process-new-value</code>. Il motivo di questo ultimo passo è che uno o più connettori potrebbero ancora avere un valore (cioè un connettore potrebbe avere avuto un valore che non era stato originariamente impostato dall'additore) e questi valori potrebbero dover essere propagati indietro attraverso l'additore.
+<p>La procedura locale dell'additore <code>process-new-value</code> viene chiamato quando l'additore viene informato che uno dei suoi connettori ha un valore. L'additore controlla innanzitutto se sia <code>a1</code> sia <code>a2</code> hanno valori. Se è così, dice a <code>sum</code> di impostare il suo valore alla somma dei due addendi. L'argomento <code>informant</code> di <code>set-value!</code> è <code>me</code>, che è l'oggetto additore stesso. Se <code>a1</code> e <code>a2</code> non hanno entrambi valori, l'additore controlla se forse <code>a1</code> e <code>sum</code> hanno valori. Se è così, imposta <code>a2</code> alla differenza di questi due. Infine, se <code>a2</code> e <code>sum</code> hanno valori, questo fornisce all'additore informazioni sufficienti per impostare <code>a1</code>. Se l'additore viene informato che uno dei suoi connettori ha perso un valore, richiede che tutti i suoi connettori perdano ora i loro valori. (Solo i valori che erano stati impostati da questo additore vengono effettivamente persi.) Poi esegue <code>process-new-value</code>. Il motivo di questo ultimo passo è che uno o più connettori potrebbero ancora avere un valore (cioè un connettore potrebbe avere avuto un valore che non era stato originariamente impostato dall'additore) e questi valori potrebbero dover essere propagati indietro attraverso l'additore.
 </p>
 <p>Un moltiplicatore è molto simile a un sommatore. Imposterà il suo <code>product</code> a 0 se uno dei fattori è 0, anche se l'altro fattore non è noto.
 </p>
@@ -1609,7 +1609,7 @@ c</span><span class="pun">:</span><span class="pln">  </span><span class="lit">3
                           CONNECTOR"</span><span class="pln">
                          request</span><span class="clo">))))</span><span class="pln">
     me</span><span class="clo">))</span></pre></div>
-<p>Il procedimento locale del connessore <code>set-my-value</code> viene chiamato quando viene richiesta la definizione del valore del connessore. Se il connessore non ha attualmente un valore, lo definisce e memorizza come <code>informant</code> la restrizione che ha richiesto la definizione del valore.<a class="footnote_link" href="#FOOT160" id="DOCF160"><sup>160</sup></a> Successivamente, il connessore notifica tutte le sue restrizioni partecipanti, a eccezione della restrizione che ha richiesto la definizione del valore. Questo viene realizzato utilizzando l'iteratore seguente, che applica un procedimento designato a tutti gli elementi di una lista, a eccezione di uno specifico:
+<p>La procedura locale del connessore <code>set-my-value</code> viene chiamato quando viene richiesta la definizione del valore del connessore. Se il connessore non ha attualmente un valore, lo definisce e memorizza come <code>informant</code> la restrizione che ha richiesto la definizione del valore.<a class="footnote_link" href="#FOOT160" id="DOCF160"><sup>160</sup></a> Successivamente, il connessore notifica tutte le sue restrizioni partecipanti, a eccezione della restrizione che ha richiesto la definizione del valore. Questo viene realizzato utilizzando l'iteratore seguente, che applica una procedura designata a tutti gli elementi di una lista, a eccezione di uno specifico:
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">for-each-except exception 
@@ -1624,7 +1624,7 @@ c</span><span class="pun">:</span><span class="pln">  </span><span class="lit">3
   </span><span class="opn">(</span><span class="pln">loop list</span><span class="clo">))</span></pre></div>
 <p>Se viene richiesto a un connettore di dimenticare il suo valore, esso esegue la procedura locale <code>forget-my-value</code>, che in primo luogo verifica che la richiesta provenga dall'oggetto che ha originariamente impostato il valore. Se è così, il connettore informa i vincoli associati della perdita del valore.
 </p>
-<p>Il procedimento locale <code>connect</code> aggiunge la nuova restrizione designata alla lista delle restrizioni, se non è già presente in essa. Successivamente, se il connettore ha un valore, informa la nuova restrizione di tale fatto.
+<p>La procedura locale <code>connect</code> aggiunge la nuova restrizione designata alla lista delle restrizioni, se non è già presente in essa. Successivamente, se il connettore ha un valore, informa la nuova restrizione di tale fatto.
 </p>
 <p>La procedura del connettore <code>me</code> serve da dispatch alle altre procedure interne e rappresenta anche il connettore come un oggetto. Le seguenti procedure forniscono un'interfaccia di sintassi per il dispatch:
 </p>
