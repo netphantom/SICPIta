@@ -18,17 +18,15 @@
 <link href="3_002e3.html#g_t3_002e3_002e5" rel="prev" title="3.3.5"/>
 <link href="../assets/style.css" rel="stylesheet" type="text/css"/>
 <link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
-<link href="../assets/theme.css" rel="stylesheet" type="text/css"/>
-<script src="../assets/theme.js" type="text/javascript"></script>
 <script src="../assets/jquery.min.js" type="text/javascript"></script>
 <script src="../assets/footnotes.js" type="text/javascript"></script>
 <script src="../assets/browsertest.js" type="text/javascript"></script>
-<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/><link href="../assets/theme.css" rel="stylesheet"/><script src="../assets/theme.js"></script></head>
 <body>
 <section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t3_002e4"></a>
 <nav class="header">
 <p>
-Successivo: <a accesskey="n" href="3_002e5.html#g_t3_002e5" rel="next">3.5</a>, Precedente: <a accesskey="p" href="3_002e3.html#g_t3_002e3" rel="prev">3.3</a>, In alto: <a accesskey="u" href="Chapter-3.html#Chapter-3" rel="prev">Capitolo 3</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+Successivo: <a accesskey="n" href="3_002e5.html#g_t3_002e5" rel="next">3.5</a>, Precedente: <a accesskey="p" href="3_002e3.html#g_t3_002e3" rel="prev">3.3</a>, Su: <a accesskey="u" href="Chapter-3.html#Chapter-3" rel="prev">Capitolo 3</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Indice generale">Indice</a>]</p>
 </nav>
 <a id="Concurrency_003a-Time-Is-of-the-Essence"></a>
 <h3 class="section"><span class="secnum">3.4</span><span class="sectitle">Concorrenza: il tempo è fondamentale</span></h3>
@@ -189,7 +187,7 @@ Mary:  (set! balance (- balance
 <p>Possiamo utilizzare la serializzazione per controllare l'accesso a variabili condivise. Ad esempio, se vogliamo aggiornare una variabile condivisa in base al valore precedente di quella variabile, inseriamo l'accesso al valore precedente della variabile e l'assegnazione del nuovo valore alla variabile nello stesso procedimento. Successivamente, assicuriamo che nessun altro procedimento che assegna alla variabile possa essere eseguito contemporaneamente a questo procedimento serializzando tutti questi procedimenti con lo stesso serializer. Ciò garantisce che il valore della variabile non possa essere modificato tra un accesso e l'assegnazione corrispondente.
 </p>
 <a id="Serializers-in-Scheme"></a>
-<h5 class="subsubheading">Serializers in Scheme</h5>
+<h5 class="subsubheading">Serializer in Scheme</h5>
 <p>Per rendere più concreto il meccanismo sopra descritto, supponiamo di aver esteso Scheme per includere una procedura chiamata <code>parallel-execute</code>:
 </p>
 <div class="lisp">
@@ -300,7 +298,7 @@ Mary:  (set! balance (- balance
   </msub>
 </math> sets <code>x</code>.
 </pre></div>
-<p>Possiamo limitare la concorrenza utilizzando le procedure serializzate, create da <em><a id="index-serializers"></a>serializers</em>. Serializers sono costruite da <code>make-serializer</code>, la cui implementazione è fornita di seguito. Un serializer prende una procedura come argomento e restituisce una procedura serializzata che si comporta come la procedura originale. Tutte le chiamate a una determinata serializer restituiscono procedure serializzate nello stesso insieme.
+<p>Possiamo limitare la concorrenza utilizzando le procedure serializzate, create da <em><a id="index-serializers"></a>serializer</em>. Serializer sono costruite da <code>make-serializer</code>, la cui implementazione è fornita di seguito. Un serializer prende una procedura come argomento e restituisce una procedura serializzata che si comporta come la procedura originale. Tutte le chiamate a una determinata serializer restituiscono procedure serializzate nello stesso insieme.
 </p>
 <p>Così, in contrasto con l'esempio precedente, eseguendo
 </p>
@@ -445,7 +443,7 @@ Mary:  (set! balance (- balance
 </p></blockquote>
 <a id="Complexity-of-using-multiple-shared-resources"></a>
 <h5 class="subsubheading">Complessità nell'utilizzo di numerose risorse condivise</h5>
-<p>Serializers forniscono una potente astrazione che aiuta a isolare le complessità dei programmi concorrenti, in modo da poterli affrontare con cura e (si spera) correttamente. Tuttavia, mentre l'uso di serializers è relativamente semplice quando c'è una sola risorsa condivisa (come un singolo conto bancario), la programmazione concorrente può essere insidiosamente difficile quando ci sono più risorse condivise.
+<p>Serializer forniscono una potente astrazione che aiuta a isolare le complessità dei programmi concorrenti, in modo da poterli affrontare con cura e (si spera) correttamente. Tuttavia, mentre l'uso di serializer è relativamente semplice quando c'è una sola risorsa condivisa (come un singolo conto bancario), la programmazione concorrente può essere insidiosamente difficile quando ci sono più risorse condivise.
 </p>
 <p>Per illustrare una delle difficoltà che possono sorgere, supponiamo di voler scambiare i saldi di due conti bancari. Accediamo a ciascun conto per trovare il saldo, calcoliamo la differenza tra i saldi, preleviamo questa differenza da un conto e la depositiamo nell'altro. Potremmo implementare questo processo come segue:<a class="footnote_link" href="#FOOT169" id="DOCF169"><sup>169</sup></a>
 </p>
@@ -507,7 +505,7 @@ Mary:  (set! balance (- balance
 </mrow>
 </math> prima che Peter sia in grado di completare lo scambio.<a class="footnote_link" href="#FOOT170" id="DOCF170"><sup>170</sup></a> Per un comportamento corretto, dobbiamo fare in modo che la procedura <code>exchange</code> blocchi qualsiasi accesso concorrente ai conti durante tutto il tempo dello scambio.
 </p>
-<p>Un modo per raggiungere questo obiettivo è utilizzare i serializers di entrambi i conti per serializzare tutta la procedura <code>exchange</code>. Per farlo, dovremo garantire l'accesso al serializer di un conto. Osserva che deliberatamente stiamo rompendo la modularità dell'oggetto conto bancario esponendo il serializer. La seguente versione di <code>make-account</code> è identica alla versione originale fornita in <a href="3_002e1.html#g_t3_002e1_002e1">3.1.1</a>, eccetto che viene fornito un serializer per proteggere la variabile saldo, e il serializer è esportato tramite message passing:
+<p>Un modo per raggiungere questo obiettivo è utilizzare i serializer di entrambi i conti per serializzare tutta la procedura <code>exchange</code>. Per farlo, dovremo garantire l'accesso al serializer di un conto. Osserva che deliberatamente stiamo rompendo la modularità dell'oggetto conto bancario esponendo il serializer. La seguente versione di <code>make-account</code> è identica alla versione originale fornita in <a href="3_002e1.html#g_t3_002e1_002e1">3.1.1</a>, eccetto che viene fornito un serializer per proteggere la variabile saldo, e il serializer è esportato tramite message passing:
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-account-and-serializer balance</span><span class="clo">)</span><span class="pln">
@@ -539,7 +537,7 @@ Mary:  (set! balance (- balance
   </span><span class="opn">(</span><span class="kwd">let</span><span class="pln"> </span><span class="opn">((</span><span class="pln">s </span><span class="opn">(</span><span class="pln">account </span><span class="lit">'serializer</span><span class="clo">))</span><span class="pln">
         </span><span class="opn">(</span><span class="pln">d </span><span class="opn">(</span><span class="pln">account </span><span class="lit">'deposit</span><span class="clo">)))</span><span class="pln">
     </span><span class="opn">((</span><span class="pln">s d</span><span class="clo">)</span><span class="pln"> amount</span><span class="clo">)))</span></pre></div>
-<p>L'esportazione del serializer in questo modo ci offre abbastanza flessibilità per implementare un programma di scambio serializzato. Basta serializzare la procedura originale <code>exchange</code> con il serializers per i due account:
+<p>L'esportazione del serializer in questo modo ci offre abbastanza flessibilità per implementare un programma di scambio serializzato. Basta serializzare la procedura originale <code>exchange</code> con il serializer per i due account:
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">serialized-exchange account1 account2</span><span class="clo">)</span><span class="pln">
@@ -562,7 +560,7 @@ Mary:  (set! balance (- balance
 <p>Louis Reasoner sostiene che ci sia un problema qui, e che dobbiamo utilizzare un metodo più sofisticato, come quello richiesto per affrontare il problema dello scambio. Louis ha ragione? Se no, qual è la differenza fondamentale tra il problema del trasferimento e quello dello scambio? (Devi supporre che il saldo in <code>from-account</code> sia almeno <code>amount</code>.)
 </p></blockquote>
 <blockquote>
-<p><strong><a id="Exercise-3_002e45"></a>Esercizio 3.45:</strong> Louis Reasoner ritiene che il nostro sistema di conti bancari sia inutilmente complesso e soggetto a errori ora che i depositi e i prelievi non sono serializzati automaticamente. Suggerisce che <code>make-account-and-serializer</code> avrebbe dovuto esportare la serializer (per essere utilizzata da procedure come <code>serialized-exchange</code>) in aggiunta (e non invece) al suo utilizzo per serializzare i conti e i depositi come ha fatto <code>make-account</code>. Propone di ridefinire i conti come segue:
+<p><strong><a id="Exercise-3_002e45"></a>Esercizio 3.45:</strong> Louis Reasoner ritiene che il nostro sistema di conti bancari sia inutilmente complesso e soggetto a errori ora che i depositi e i prelievi non sono serializzati automaticamente. Suggerisce che <code>make-account-and-serializer</code> avrebbe dovuto esportare il serializer (per essere utilizzata da procedure come <code>serialized-exchange</code>) in aggiunta (e non invece) al suo utilizzo per serializzare i conti e i depositi come ha fatto <code>make-account</code>. Propone di ridefinire i conti come segue:
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> 
@@ -599,8 +597,8 @@ Mary:  (set! balance (- balance
 <p>Spiega cosa c'è di sbagliato nel ragionamento di Louis. In particolare, considera cosa accade quando viene chiamato <code>serialized-exchange</code>.
 </p></blockquote>
 <a id="Implementing-serializers"></a>
-<h5 class="subsubheading">Implementare serializers</h5>
-<p>Implementiamo serializers in termini di un meccanismo di sincronizzazione più primitivo chiamato <em><a id="index-mutex"></a>mutex</em>. Un mutex è un oggetto che supporta due operazioni: il mutex può essere <em><a id="index-acquired"></a>acquisito</em>, e il mutex può essere <em><a id="index-released"></a>rilasciato</em>. Una volta acquisito un mutex, nessun'altra operazione di acquisizione su quel mutex può procedere finché il mutex non viene rilasciato.<a class="footnote_link" href="#FOOT172" id="DOCF172"><sup>172</sup></a> Nella nostra implementazione, ogni serializer ha un mutex associato. Dato un procedimento <code>p</code>, il serializer restituisce un procedimento che acquisisce il mutex, esegue <code>p</code> e poi rilascia il mutex. Ciò garantisce che solo uno dei procedimenti prodotti dal serializer possa essere in esecuzione contemporaneamente, che è esattamente la proprietà di serializzazione che dobbiamo garantire.
+<h5 class="subsubheading">Implementare serializer</h5>
+<p>Implementiamo serializer in termini di un meccanismo di sincronizzazione più primitivo chiamato <em><a id="index-mutex"></a>mutex</em>. Un mutex è un oggetto che supporta due operazioni: il mutex può essere <em><a id="index-acquired"></a>acquisito</em>, e il mutex può essere <em><a id="index-released"></a>rilasciato</em>. Una volta acquisito un mutex, nessun'altra operazione di acquisizione su quel mutex può procedere finché il mutex non viene rilasciato.<a class="footnote_link" href="#FOOT172" id="DOCF172"><sup>172</sup></a> Nella nostra implementazione, ogni serializer ha un mutex associato. Dato un procedimento <code>p</code>, il serializer restituisce un procedimento che acquisisce il mutex, esegue <code>p</code> e poi rilascia il mutex. Ciò garantisce che solo uno dei procedimenti prodotti dal serializer possa essere in esecuzione contemporaneamente, che è esattamente la proprietà di serializzazione che dobbiamo garantire.
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-serializer</span><span class="clo">)</span><span class="pln">
@@ -642,14 +640,14 @@ Mary:  (set! balance (- balance
 <p><strong><a id="Exercise-3_002e46"></a>Esercizio 3.46:</strong> Supponiamo di implementare <code>test-and-set!</code> utilizzando una procedura ordinaria come mostrato nel testo, senza tentare di rendere l'operazione atomica. Disegna un diagramma di temporizzazione simile a quello in <a href="#Figure-3_002e29">Figura 3.29</a> per dimostrare come l'implementazione di mutex possa fallire permettendo a due processi di acquisire mutex nello stesso momento.
 </p></blockquote>
 <blockquote>
-<p><strong><a id="Exercise-3_002e47"></a>Esercizio 3.47:</strong> Una semaphore (di dimensione <math xmlns="http://www.w3.org/1998/Math/MathML">
+<p><strong><a id="Exercise-3_002e47"></a>Esercizio 3.47:</strong> Un semaphore (di dimensione <math xmlns="http://www.w3.org/1998/Math/MathML">
 <mi>n</mi>
-</math>) è una generalizzazione di una mutex. Come una mutex, una semaphore supporta le operazioni di acquisizione e rilascio, ma è più generale in quanto fino a <math xmlns="http://www.w3.org/1998/Math/MathML">
+</math>) è una generalizzazione di un mutex. Come un mutex, un semaphore supporta le operazioni di acquisizione e rilascio, ma è più generale in quanto fino a <math xmlns="http://www.w3.org/1998/Math/MathML">
 <mi>n</mi>
-</math> processi possono acquisirla contemporaneamente. I processi aggiuntivi che tentano di acquisire la semaphore devono attendere le operazioni di rilascio. Fornire implementazioni di semaphores
+</math> processi possono acquisirla contemporaneamente. I processi aggiuntivi che tentano di acquisire il semaphore devono attendere le operazioni di rilascio. Fornire implementazioni di semaphore
 </p>
 <ol>
-<li> in termini di mutexes
+<li> in termini di mutex
 
 </li><li> in termini di operazioni atomiche <code>test-and-set!</code>.
 
@@ -657,7 +655,7 @@ Mary:  (set! balance (- balance
 </blockquote>
 <a id="Deadlock"></a>
 <h5 class="subsubheading">Deadlock</h5>
-<p>Ora che abbiamo visto come implementare serializers, possiamo notare che lo scambio tra conti presenta ancora un problema, anche con la procedura <code>serialized-exchange</code> sopra. Immaginiamo che Peter tenti di scambiare <math xmlns="http://www.w3.org/1998/Math/MathML">
+<p>Ora che abbiamo visto come implementare serializer, possiamo notare che lo scambio tra conti presenta ancora un problema, anche con la procedura <code>serialized-exchange</code> sopra. Immaginiamo che Peter tenti di scambiare <math xmlns="http://www.w3.org/1998/Math/MathML">
 <mrow class="MJX-TeXAtom-ORD">
 <mi>a</mi>
 <mn>1</mn>
@@ -714,7 +712,7 @@ Mary:  (set! balance (- balance
 </p></blockquote>
 <a id="Concurrency_002c-time_002c-and-communication"></a>
 <h5 class="subsubheading">Concorrenza, tempo e comunicazione</h5>
-<p>Abbiamo visto come la programmazione di sistemi concorrenti richieda il controllo dell'ordine degli eventi quando diversi processi accedono allo stato condiviso, e abbiamo visto come raggiungere questo controllo attraverso un uso saggio di serializers. Ma i problemi della concorrenza sono più profondi di questo, perché, da un punto di vista fondamentale, non è sempre chiaro cosa si intenda per "stato condiviso".
+<p>Abbiamo visto come la programmazione di sistemi concorrenti richieda il controllo dell'ordine degli eventi quando diversi processi accedono allo stato condiviso, e abbiamo visto come raggiungere questo controllo attraverso un uso saggio di serializer. Ma i problemi della concorrenza sono più profondi di questo, perché, da un punto di vista fondamentale, non è sempre chiaro cosa si intenda per "stato condiviso".
 </p>
 <p>Meccanismi come <code>test-and-set!</code> richiedono che i processi esaminino un flag condiviso globale in momenti arbitrari. Questo è problematico e inefficiente da implementare nei moderni processori ad alta velocità, dove a causa di tecniche di ottimizzazione come pipelining e della memoria cache, il contenuto della memoria potrebbe non essere in uno stato coerente in ogni istante. Nei sistemi multiprocesso contemporanei, quindi, il paradigma serializer sta per essere sostituito da nuovi approcci al controllo della concorrenza.<a class="footnote_link" href="#FOOT177" id="DOCF177"><sup>177</sup></a>
 </p>
@@ -744,7 +742,7 @@ Mary:  (set! balance (- balance
 </div>
 <div id="FOOT171"><p><a class="footnote_backlink" href="#DOCF171"><sup>171</sup></a> <a href="#Exercise-3_002e45">Esercizio 3.45</a> esplora il motivo per cui i depositi e i prelievi non sono più serializzati automaticamente dal conto.</p>
 </div>
-<div id="FOOT172"><p><a class="footnote_backlink" href="#DOCF172"><sup>172</sup></a> Il termine “mutex” è un acronimo per <em><a id="index-mutual-exclusion"></a>mutual exclusion</em>. Il problema generale di organizzare un meccanismo che permetta ai processi concorrenti di condividere in modo sicuro le risorse viene chiamato problema di esclusione mutua. Il nostro mutex è una variante semplice del meccanismo <em><a id="index-semaphore"></a>semaphore</em> (vedi <a href="#Exercise-3_002e47">Esercizio 3.47</a>), introdotto nel “THE” Multiprogramming System sviluppato presso l’Università Tecnologica di Eindhoven e chiamato così per le iniziali dell’istituto in olandese (<a href="References.html#Dijkstra-1968a">Dijkstra 1968a</a>). Le operazioni di acquisizione e rilascio erano originariamente chiamate P e V, dai termini olandesi <em>passeren</em> (passare) e <em>vrijgeven</em> (rilasciare), in riferimento al semaphores utilizzato nei sistemi ferroviari. L’esposizione classica di Dijkstra (<a href="References.html#g_t1968b">1968b</a>) è stata una delle prime a presentare chiaramente i problemi di controllo della concorrenza, e ha mostrato come utilizzare semaphores per gestire una varietà di problemi di concorrenza.</p>
+<div id="FOOT172"><p><a class="footnote_backlink" href="#DOCF172"><sup>172</sup></a> Il termine “mutex” è un acronimo per <em><a id="index-mutual-exclusion"></a>mutual exclusion</em>. Il problema generale di organizzare un meccanismo che permetta ai processi concorrenti di condividere in modo sicuro le risorse viene chiamato problema di esclusione mutua. Il nostro mutex è una variante semplice del meccanismo <em><a id="index-semaphore"></a>semaphore</em> (vedi <a href="#Exercise-3_002e47">Esercizio 3.47</a>), introdotto nel “THE” Multiprogramming System sviluppato presso l’Università Tecnologica di Eindhoven e chiamato così per le iniziali dell’istituto in olandese (<a href="References.html#Dijkstra-1968a">Dijkstra 1968a</a>). Le operazioni di acquisizione e rilascio erano originariamente chiamate P e V, dai termini olandesi <em>passeren</em> (passare) e <em>vrijgeven</em> (rilasciare), in riferimento al semaphore utilizzato nei sistemi ferroviari. L’esposizione classica di Dijkstra (<a href="References.html#g_t1968b">1968b</a>) è stata una delle prime a presentare chiaramente i problemi di controllo della concorrenza, e ha mostrato come utilizzare semaphore per gestire una varietà di problemi di concorrenza.</p>
 </div>
 <div id="FOOT173"><p><a class="footnote_backlink" href="#DOCF173"><sup>173</sup></a> In molti sistemi operativi a condivisione di tempo, i processi bloccati da un mutex non perdono tempo in "attesa attiva" come sopra. Al contrario, il sistema programma un altro processo da eseguire mentre il primo è in attesa, e il processo bloccato viene riattivato quando il mutex diventa disponibile.</p>
 </div>
@@ -760,7 +758,7 @@ Mary:  (set! balance (- balance
                 false</span><span class="clo">)))))</span></pre></div>
 <p><code>Without-interrupts</code> disabilita gli interrupt di time-slicing mentre la sua procedura argomento viene eseguita.</p>
 </div>
-<div id="FOOT175"><p><a class="footnote_backlink" href="#DOCF175"><sup>175</sup></a> Esistono molte varianti di tali istruzioni, tra cui test-and-set, test-and-clear, swap, compare-and-exchange, load-reserve e store-conditional, il cui design deve essere attentamente adattato all'interfaccia processore-memoria della macchina. Un problema che si presenta in questo contesto è determinare cosa accade se due processi tentano di acquisire la stessa risorsa nello stesso momento utilizzando una di queste istruzioni. Ciò richiede un meccanismo per prendere una decisione su quale processo riceva il controllo. Un tale meccanismo viene chiamato <em><a id="index-arbiter"></a>arbiter</em>. Gli arbitri si riducono solitamente a un certo tipo di dispositivo hardware. Purtroppo è possibile dimostrare che non è possibile costruire fisicamente un arbitro equo che funzioni al 100% del tempo, a meno che non si permetta all'arbitro un tempo arbitrariamente lungo per prendere una decisione. Il fenomeno fondamentale qui osservato per la prima volta fu descritto dal filosofo francese Jean Buridan nel XIV secolo, nel suo commento a <i>De caelo</i> di Aristotele. Buridan sosteneva che un cane perfettamente razionale posto tra due fonti di cibo ugualmente attraenti morirà di fame, perché è incapace di decidere a quale andare prima.</p>
+<div id="FOOT175"><p><a class="footnote_backlink" href="#DOCF175"><sup>175</sup></a> Esistono molte varianti di tali istruzioni, tra cui test-and-set, test-and-clear, swap, compare-and-exchange, load-reserve e store-conditional, il cui design deve essere attentamente adattato all'interfaccia processore-memoria della macchina. Un problema che si presenta in questo contesto è determinare cosa accade se due processi tentano di acquisire la stessa risorsa nello stesso momento utilizzando una di queste istruzioni. Ciò richiede un meccanismo per prendere una decisione su quale processo riceva il controllo. Un tale meccanismo viene chiamato <em><a id="index-arbiter"></a>arbiter</em>. Gli arbitri si riducono solitamente a un certo tipo di dispositivo hardware. Purtroppo è possibile dimostrare che non è possibile costruire fisicamente un arbitro equo che funzioni al 100% del tempo, a meno che non si permetta all'arbitro un tempo arbitrariamente lungo per prendere una decisione. Il fenomeno fondamentale qui osservato per la prima volta fu descritto dal filosofo francese Jean Buridan nello XIV secolo, nel suo commento a <i>De caelo</i> di Aristotele. Buridan sosteneva che un cane perfettamente razionale posto tra due fonti di cibo ugualmente attraenti morirà di fame, perché è incapace di decidere a quale andare prima.</p>
 </div>
 <div id="FOOT176"><p><a class="footnote_backlink" href="#DOCF176"><sup>176</sup></a> La tecnica generale per evitare deadlock numerando le risorse condivise e acquisendole in ordine è dovuta a <a href="References.html#Havender-_00281968_0029">Havender (1968)</a>. Le situazioni in cui deadlock non può essere evitato richiedono <em><a id="index-deadlock_002drecovery"></a>deadlock-recupero</em> metodi che prevedono di far uscire i processi dallo stato di blocco e di provare di nuovo. I meccanismi di Deadlock-recupero sono ampiamente utilizzati nei sistemi di gestione dei database, un argomento trattato in modo dettagliato in <a href="References.html#Gray-and-Reuter-1993">Gray and Reuter 1993</a>.</p>
 </div>
@@ -773,7 +771,7 @@ Mary:  (set! balance (- balance
 </div>
 <nav class="header">
 <p>
-Successivo: <a accesskey="n" href="3_002e5.html#g_t3_002e5" rel="next">3.5</a>, Precedente: <a accesskey="p" href="3_002e3.html#g_t3_002e3" rel="prev">3.3</a>, Superiore: <a accesskey="u" href="#g_t3_002e4" rel="prev">3.4</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+Successivo: <a accesskey="n" href="3_002e5.html#g_t3_002e5" rel="next">3.5</a>, Precedente: <a accesskey="p" href="3_002e3.html#g_t3_002e3" rel="prev">3.3</a>, Su: <a accesskey="u" href="#g_t3_002e4" rel="prev">3.4</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Indice generale">Indice</a>]</p>
 </nav>
 </section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
 <footer class="sicp-ita-attribution"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>

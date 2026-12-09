@@ -18,17 +18,15 @@
 <link href="Chapter-1.html#Chapter-1" rel="prev" title="Capitolo 1"/>
 <link href="../assets/style.css" rel="stylesheet" type="text/css"/>
 <link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
-<link href="../assets/theme.css" rel="stylesheet" type="text/css"/>
-<script src="../assets/theme.js" type="text/javascript"></script>
 <script src="../assets/jquery.min.js" type="text/javascript"></script>
 <script src="../assets/footnotes.js" type="text/javascript"></script>
 <script src="../assets/browsertest.js" type="text/javascript"></script>
-<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/><link href="../assets/theme.css" rel="stylesheet"/><script src="../assets/theme.js"></script></head>
 <body>
 <section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t1_002e1"></a>
 <nav class="header">
 <p>
-Successivo: <a accesskey="n" href="1_002e2.html#g_t1_002e2" rel="next">1.2</a>, Precedente: <a accesskey="p" href="Chapter-1.html#Chapter-1" rel="prev">Capitolo 1</a>, Superiore: <a accesskey="u" href="Chapter-1.html#Chapter-1" rel="prev">Capitolo 1</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+Successivo: <a accesskey="n" href="1_002e2.html#g_t1_002e2" rel="next">1.2</a>, Precedente: <a accesskey="p" href="Chapter-1.html#Chapter-1" rel="prev">Capitolo 1</a>, Su: <a accesskey="u" href="Chapter-1.html#Chapter-1" rel="prev">Capitolo 1</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Indice generale">Indice</a>]</p>
 </nav>
 <a id="The-Elements-of-Programming"></a>
 <h3 class="section"><span class="secnum">1.1</span><span class="sectitle">Gli elementi della programmazione</span></h3>
@@ -51,7 +49,7 @@ Successivo: <a accesskey="n" href="1_002e2.html#g_t1_002e2" rel="next">1.2</a>, 
 <h4 class="subsection"><span class="secnum">1.1.1</span><span class="sectitle">Espressioni</span></h4>
 <p>Un modo semplice per iniziare a programmare è esaminare alcune interazioni tipiche con un interprete per il dialetto Scheme di Lisp. Immagina di essere seduto davanti a un terminale di computer. Digiti una <em><a id="index-expression"></a>espressione</em>, e l'interprete risponde mostrando il risultato della sua <em><a id="index-evaluating"></a>valutazione</em> di quell'espressione.
 </p>
-<p>Un tipo di espressione primitiva che potresti digitare è un numero. (Più precisamente, l'espressione che digiti consiste dei numerali che rappresentano il numero in base 10.) Se presenti Lisp con un numero
+<p>Un tipo di espressione primitiva che potresti digitare è un numero. (Più precisamente, l'espressione che digiti consiste dei numerali che rappresentano il numero in base 10.) Se fornisci a Lisp un numero
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="lit">486</span></pre></div>
@@ -115,7 +113,7 @@ Successivo: <a accesskey="n" href="1_002e2.html#g_t1_002e2" rel="next">1.2</a>, 
 </p>
 <a id="g_t1_002e1_002e2"></a>
 <a id="Naming-and-the-Environment"></a>
-<h4 class="subsection"><span class="secnum">1.1.2</span><span class="sectitle">Nominazione e ambiente</span></h4>
+<h4 class="subsection"><span class="secnum">1.1.2</span><span class="sectitle">Nomi e ambiente</span></h4>
 <p>Un aspetto critico di un linguaggio di programmazione è il modo in cui consente di utilizzare i nomi per riferirsi agli oggetti computazionali. Diciamo che il nome identifica una <em><a id="index-variable"></a>variabile</em> la cui <em><a id="index-value"></a>valore</em> è l'oggetto.
 </p>
 <p>Nel dialetto Scheme di Lisp, chiamiamo le cose con <code>define</code>. Digitando
@@ -145,7 +143,7 @@ Successivo: <a accesskey="n" href="1_002e2.html#g_t1_002e2" rel="next">1.2</a>, 
 circumference
 </span><i><span class="lit">62.8318</span></i>
 </pre></div>
-<p><code>Define</code> È il mezzo di astrazione più semplice della nostra lingua, perché ci permette di usare nomi semplici per riferirci ai risultati di operazioni composte, come il <code>circumference</code> calcolato sopra. In generale, gli oggetti computazionali possono avere strutture molto complesse, e sarebbe estremamente scomodo dover ricordare e ripetere i loro dettagli ogni volta che vogliamo usarli. Infatti, i programmi complessi si costruiscono passo dopo passo, creando oggetti computazionali di complessità crescente. L'interprete rende questa costruzione incrementale particolarmente comoda, perché le associazioni nome-oggetto possono essere create gradualmente in interazioni successive. Questa caratteristica favorisce lo sviluppo e il test incrementali dei programmi ed è in gran parte responsabile del fatto che un programma Lisp consiste solitamente di un gran numero di procedure relativamente semplici.
+<p><code>Define</code> è il mezzo di astrazione più semplice della nostra lingua, perché ci permette di usare nomi semplici per riferirci ai risultati di operazioni composte, come il <code>circumference</code> calcolato sopra. In generale, gli oggetti computazionali possono avere strutture molto complesse, e sarebbe estremamente scomodo dover ricordare e ripetere i loro dettagli ogni volta che vogliamo usarli. Infatti, i programmi complessi si costruiscono passo dopo passo, creando oggetti computazionali di complessità crescente. L'interprete rende questa costruzione incrementale particolarmente comoda, perché le associazioni nome-oggetto possono essere create gradualmente in interazioni successive. Questa caratteristica favorisce lo sviluppo e il test incrementali dei programmi ed è in gran parte responsabile del fatto che un programma Lisp consiste solitamente di un gran numero di procedure relativamente semplici.
 </p>
 <p>Deve essere chiaro che la possibilità di associare valori a simboli e di recuperarli successivamente significa che l'interprete deve mantenere una sorta di memoria che tiene traccia delle coppie nome-oggetto. Questa memoria viene chiamata <em><a id="index-environment"></a>ambiente</em> (più precisamente <em><a id="index-global-environment"></a>ambiente globale</em>, poiché vedremo più avanti che un calcolo può coinvolgere una serie di ambienti diversi).<a class="footnote_link" href="#FOOT9" id="DOCF9"><sup>9</sup></a>
 </p>
@@ -897,7 +895,7 @@ circumference
 </p>
 <p>Se i parametri non fossero locali ai corpi delle rispettive procedure, il parametro <code>x</code> in <code>square</code> potrebbe essere confuso con il parametro <code>x</code> in <code>good-enough?</code>, e il comportamento di <code>good-enough?</code> dipenderebbe dalla versione di <code>square</code> che usiamo. Pertanto, <code>square</code> non sarebbe la scatola nera che desideriamo.
 </p>
-<p>Un parametro formale di una procedura ha un ruolo molto speciale nella definizione della procedura, in quanto non importa quale nome abbia il parametro formale. Un tale nome viene chiamato <em><a id="index-bound-variable"></a>variabile legata</em>, e diciamo che la definizione della procedura <em><a id="index-binds"></a>lega</em> i suoi parametri formali. Il significato di una definizione di procedura rimane invariato se una variabile legata viene costantemente rinominata in tutta la definizione.<a class="footnote_link" href="#FOOT26" id="DOCF26"><sup>26</sup></a> Se una variabile non è legata, diciamo che è <em><a id="index-free"></a>libera</em>. L'insieme di espressioni per le quali una binding definisce un nome viene chiamato il <em><a id="index-scope"></a>scope</em> di quel nome. In una definizione di procedura, le variabili legate dichiarate come i parametri formali della procedura hanno il corpo della procedura come loro scope.
+<p>Un parametro formale di una procedura ha un ruolo molto speciale nella definizione della procedura, in quanto non importa quale nome abbia il parametro formale. Un tale nome viene chiamato <em><a id="index-bound-variable"></a>variabile legata</em>, e diciamo che la definizione della procedura <em><a id="index-binds"></a>lega</em> i suoi parametri formali. Il significato di una definizione di procedura rimane invariato se una variabile legata viene costantemente rinominata in tutta la definizione.<a class="footnote_link" href="#FOOT26" id="DOCF26"><sup>26</sup></a> Se una variabile non è legata, diciamo che è <em><a id="index-free"></a>libera</em>. L'insieme di espressioni per le quali un binding definisce un nome viene chiamato il <em><a id="index-scope"></a>scope</em> di quel nome. In una definizione di procedura, le variabili legate dichiarate come i parametri formali della procedura hanno il corpo della procedura come loro scope.
 </p>
 <p>Nella definizione di <code>good-enough?</code> sopra, <code>guess</code> e <code>x</code> sono variabili legate, ma <code>&lt;</code>, <code>-</code>, <code>abs</code> e <code>square</code> sono libere. Il significato di <code>good-enough?</code> dovrebbe essere indipendente dai nomi che scegliamo per <code>guess</code> e <code>x</code>, purché siano distinti e diversi da <code>&lt;</code>, <code>-</code>, <code>abs</code> e <code>square</code>. (Se avessimo rinominato <code>guess</code> in <code>abs</code>, avremmo introdotto un errore, poiché <em><a id="index-capturing"></a>catturerebbe</em> la variabile <code>abs</code>. Sarebbe passata da libera a legata.) Il significato di <code>good-enough?</code> non è indipendente dai nomi delle sue variabili libere, tuttavia. Dipende sicuramente dal fatto (esterno a questa definizione) che il simbolo <code>abs</code> indica una procedura per calcolare il valore assoluto di un numero. <code>Good-enough?</code> calcolerà una funzione diversa se sostituiremo <code>cos</code> con <code>abs</code> nella sua definizione.
 </p>
@@ -932,7 +930,7 @@ circumference
         guess
         </span><span class="opn">(</span><span class="pln">sqrt-iter </span><span class="opn">(</span><span class="pln">improve guess x</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">)))</span><span class="pln">
   </span><span class="opn">(</span><span class="pln">sqrt-iter </span><span class="lit">1.0</span><span class="pln"> x</span><span class="clo">))</span></pre></div>
-<p>Questa annidamento di definizioni, chiamata <em><a id="index-block-structure"></a>struttura a blocchi</em>, è fondamentalmente la soluzione giusta al problema più semplice di pacchettizzazione dei nomi. Ma c'è un'idea migliore che si cela qui. Oltre a internalizzare le definizioni delle procedure ausiliarie, possiamo semplificarle. Poiché <code>x</code> è legato nella definizione di <code>sqrt</code>, le procedure <code>good-enough?</code>, <code>improve</code> e <code>sqrt-iter</code>, definite internamente a <code>sqrt</code>, sono nell'scope di <code>x</code>. Pertanto, non è necessario passare <code>x</code> esplicitamente a ciascuna di queste procedure. Al contrario, permettiamo a <code>x</code> di essere una variabile libera nelle definizioni interne, come mostrato di seguito. Allora <code>x</code> ottiene il suo valore dall'argomento con cui viene chiamata la procedura contenitrice <code>sqrt</code>. Questa disciplina è chiamata <em><a id="index-lexical-scoping"></a>lexical scoping</em>.<a class="footnote_link" href="#FOOT27" id="DOCF27"><sup>27</sup></a>
+<p>Questa annidamento di definizioni, chiamata <em><a id="index-block-structure"></a>struttura a blocchi</em>, è fondamentalmente la soluzione giusta al problema più semplice di pacchettizzazione dei nomi. Ma c'è un'idea migliore che si cela qui. Oltre a internalizzare le definizioni delle procedure ausiliarie, possiamo semplificarle. Poiché <code>x</code> è legato nella definizione di <code>sqrt</code>, le procedure <code>good-enough?</code>, <code>improve</code> e <code>sqrt-iter</code>, definite internamente a <code>sqrt</code>, sono nello scope di <code>x</code>. Pertanto, non è necessario passare <code>x</code> esplicitamente a ciascuna di queste procedure. Al contrario, permettiamo a <code>x</code> di essere una variabile libera nelle definizioni interne, come mostrato di seguito. Allora <code>x</code> ottiene il suo valore dall'argomento con cui viene chiamata la procedura contenitrice <code>sqrt</code>. Questa disciplina è chiamata <em><a id="index-lexical-scoping"></a>lexical scoping</em>.<a class="footnote_link" href="#FOOT27" id="DOCF27"><sup>27</sup></a>
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">sqrt x</span><span class="clo">)</span><span class="pln">
@@ -997,14 +995,14 @@ circumference
 </div>
 <div id="FOOT26"><p><a class="footnote_backlink" href="#DOCF26"><sup>26</sup></a> Il concetto di rinominazione coerente è in realtà sottile e difficile da definire formalmente. Famosi logici hanno commesso errori imbarazzanti in questo campo.</p>
 </div>
-<div id="FOOT27"><p><a class="footnote_backlink" href="#DOCF27"><sup>27</sup></a> Lexical scoping impone che le variabili libere in una procedura si riferiscano ai bindings creati dalle definizioni di procedura incluse; cioè, vengono ricercate nell'ambiente in cui la procedura è stata definita. Vedremo come funziona questo in dettaglio nel capitolo 3, quando studieremo gli ambienti e il comportamento dettagliato dell'interprete.<a id="Footnote-28"></a></p>
+<div id="FOOT27"><p><a class="footnote_backlink" href="#DOCF27"><sup>27</sup></a> Lexical scoping impone che le variabili libere in una procedura si riferiscano ai binding creati dalle definizioni di procedura incluse; cioè, vengono ricercate nell'ambiente in cui la procedura è stata definita. Vedremo come funziona questo in dettaglio nel capitolo 3, quando studieremo gli ambienti e il comportamento dettagliato dell'interprete.<a id="Footnote-28"></a></p>
 </div>
 <div id="FOOT28"><p><a class="footnote_backlink" href="#DOCF28"><sup>28</sup></a> Le definizioni incorporate devono venire prima nel corpo di una procedura. La gestione non è responsabile delle conseguenze dell'esecuzione di programmi che intrecciano definizione e utilizzo.</p>
 </div>
 </div>
 <nav class="header">
 <p>
-Successivo: <a accesskey="n" href="1_002e2.html#g_t1_002e2" rel="next">1.2</a>, Precedente: <a accesskey="p" href="Chapter-1.html#Chapter-1" rel="prev">Capitolo 1</a>, Superiore: <a accesskey="u" href="#g_t1_002e1" rel="prev">1.1</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+Successivo: <a accesskey="n" href="1_002e2.html#g_t1_002e2" rel="next">1.2</a>, Precedente: <a accesskey="p" href="Chapter-1.html#Chapter-1" rel="prev">Capitolo 1</a>, Su: <a accesskey="u" href="#g_t1_002e1" rel="prev">1.1</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Indice generale">Indice</a>]</p>
 </nav>
 </section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
 <footer class="sicp-ita-attribution"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>

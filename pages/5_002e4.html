@@ -18,17 +18,15 @@
 <link href="5_002e3.html#g_t5_002e3_002e2" rel="prev" title="5.3.2"/>
 <link href="../assets/style.css" rel="stylesheet" type="text/css"/>
 <link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
-<link href="../assets/theme.css" rel="stylesheet" type="text/css"/>
-<script src="../assets/theme.js" type="text/javascript"></script>
 <script src="../assets/jquery.min.js" type="text/javascript"></script>
 <script src="../assets/footnotes.js" type="text/javascript"></script>
 <script src="../assets/browsertest.js" type="text/javascript"></script>
-<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/><link href="../assets/theme.css" rel="stylesheet"/><script src="../assets/theme.js"></script></head>
 <body>
 <section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t5_002e4"></a>
 <nav class="header">
 <p>
-Successivo: <a accesskey="n" href="5_002e5.html#g_t5_002e5" rel="next">5.5</a>, Precedente: <a accesskey="p" href="5_002e3.html#g_t5_002e3" rel="prev">5.3</a>, In alto: <a accesskey="u" href="Chapter-5.html#Chapter-5" rel="prev">Capitolo 5</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+Successivo: <a accesskey="n" href="5_002e5.html#g_t5_002e5" rel="next">5.5</a>, Precedente: <a accesskey="p" href="5_002e3.html#g_t5_002e3" rel="prev">5.3</a>, Su: <a accesskey="u" href="Chapter-5.html#Chapter-5" rel="prev">Capitolo 5</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Indice generale">Indice</a>]</p>
 </nav>
 <a id="The-Explicit_002dControl-Evaluator"></a>
 <h3 class="section"><span class="secnum">5.4</span><span class="sectitle">Il valutatore a controllo esplicito</span></h3>
@@ -45,7 +43,7 @@ Successivo: <a accesskey="n" href="5_002e5.html#g_t5_002e5" rel="next">5.5</a>, 
 <h5 class="subsubheading">Registri e operazioni</h5>
 <p>Durante la progettazione del valutatore a controllo esplicito, dobbiamo specificare le operazioni da utilizzare nella nostra macchina a registri. Abbiamo descritto il valutatore metacircolare in termini di sintassi astratta, utilizzando procedure come <code>quoted?</code> e <code>make-procedure</code>. Nell'implementare la macchina a registri, potremmo espandere queste procedure in sequenze di operazioni elementari di memoria a struttura di lista, e implementare queste operazioni sulla nostra macchina a registri. Tuttavia, ciò renderebbe il nostro valutatore molto lungo, oscurando la struttura di base con i dettagli. Per chiarire la presentazione, includeremo come operazioni primitive della macchina a registri le procedure di sintassi fornite in <a href="4_002e1.html#g_t4_002e1_002e2">4.1.2</a> e le procedure per rappresentare ambienti e altri dati di esecuzione fornite nelle sezioni <a href="4_002e1.html#g_t4_002e1_002e3">4.1.3</a> e <a href="4_002e1.html#g_t4_002e1_002e4">4.1.4</a>. Per specificare completamente un valutatore che potrebbe essere programmato in un linguaggio macchina di basso livello o implementato in hardware, sostituiremmo queste operazioni con operazioni più elementari, utilizzando l'implementazione a struttura di lista descritta in <a href="5_002e3.html#g_t5_002e3">5.3</a>.
 </p>
-<p>Il nostro valutatore macchina a registri Scheme include un stack e sette registri: <code>exp</code>, <code>env</code>, <code>val</code>, <code>continue</code>, <code>proc</code>, <code>argl</code> e <code>unev</code>. <code>Exp</code> viene utilizzato per contenere l'espressione da valutare, e <code>env</code> contiene l'ambiente in cui deve essere effettuata la valutazione. Alla fine di una valutazione, <code>val</code> contiene il valore ottenuto valutando l'espressione nell'ambiente designato. Il registro <code>continue</code> viene utilizzato per implementare la ricorsione, come spiegato in <a href="5_002e1.html#g_t5_002e1_002e4">5.1.4</a>. (Il valutatore deve chiamare se stesso ricorsivamente, poiché valutare un'espressione richiede di valutare le sue sottespressioni.) I registri <code>proc</code>, <code>argl</code> e <code>unev</code> vengono utilizzati nella valutazione delle combinazioni.
+<p>Il nostro valutatore macchina a registri Scheme include uno stack e sette registri: <code>exp</code>, <code>env</code>, <code>val</code>, <code>continue</code>, <code>proc</code>, <code>argl</code> e <code>unev</code>. <code>Exp</code> viene utilizzato per contenere l'espressione da valutare, e <code>env</code> contiene l'ambiente in cui deve essere effettuata la valutazione. Alla fine di una valutazione, <code>val</code> contiene il valore ottenuto valutando l'espressione nell'ambiente designato. Il registro <code>continue</code> viene utilizzato per implementare la ricorsione, come spiegato in <a href="5_002e1.html#g_t5_002e1_002e4">5.1.4</a>. (Il valutatore deve chiamare se stesso ricorsivamente, poiché valutare un'espressione richiede di valutare le sue sottespressioni.) I registri <code>proc</code>, <code>argl</code> e <code>unev</code> vengono utilizzati nella valutazione delle combinazioni.
 </p>
 <p>Non forniremo un diagramma del percorso dei dati per mostrare come i registri e le operazioni del valutatore siano collegati, né forniremo la lista completa delle operazioni della macchina. Queste sono implicite nel controller del valutatore, che verrà presentato in dettaglio.
 </p>
@@ -181,7 +179,7 @@ ev-appl-accum-last-arg
           </span><span class="opn">(</span><span class="pln">reg argl</span><span class="clo">))</span><span class="pln">
   </span><span class="opn">(</span><span class="pln">restore proc</span><span class="clo">)</span><span class="pln">
   </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label apply-dispatch</span><span class="clo">))</span></pre></div>
-<p>I dettagli del ciclo di valutazione degli argomenti determinano l'ordine in cui l'interprete valuta gli operandi di una combinazione (ad esempio, da sinistra a destra o da destra a sinistra—vedi <a href="3_002e1.html#Exercise-3_002e8">Esercizio 3.8</a>). Questo ordine non è determinato dal valutatore metacircolare, che eredita la sua struttura di controllo dal Scheme sottostante in cui è implementato.<a class="footnote_link" href="#FOOT309" id="DOCF309"><sup>309</sup></a> Poiché il selettore <code>first-operand</code> (usato in <code>ev-appl-operand-loop</code> per estrarre gli operandi successivi da <code>unev</code>) è implementato come <code>car</code> e il selettore <code>rest-operands</code> è implementato come <code>cdr</code>, il valutatore a controllo esplicito valuterà gli operandi di una combinazione in ordine da sinistra a destra.
+<p>I dettagli del ciclo di valutazione degli argomenti determinano l'ordine in cui l'interprete valuta gli operandi di una combinazione (ad esempio, da sinistra a destra o da destra a sinistra—vedi <a href="3_002e1.html#Exercise-3_002e8">Esercizio 3.8</a>). Questo ordine non è determinato dal valutatore metacircolare, che eredita la sua struttura di controllo dallo Scheme sottostante in cui è implementato.<a class="footnote_link" href="#FOOT309" id="DOCF309"><sup>309</sup></a> Poiché il selettore <code>first-operand</code> (usato in <code>ev-appl-operand-loop</code> per estrarre gli operandi successivi da <code>unev</code>) è implementato come <code>car</code> e il selettore <code>rest-operands</code> è implementato come <code>cdr</code>, il valutatore a controllo esplicito valuterà gli operandi di una combinazione in ordine da sinistra a destra.
 </p>
 <a id="Procedure-application"></a>
 <h5 class="subsubheading">Applicazione di procedura</h5>
@@ -238,11 +236,11 @@ ev-appl-accum-last-arg
           </span><span class="opn">(</span><span class="pln">reg exp</span><span class="clo">))</span><span class="pln">
   </span><span class="opn">(</span><span class="pln">save continue</span><span class="clo">)</span><span class="pln">
   </span><span class="opn">(</span><span class="pln">goto </span><span class="opn">(</span><span class="pln">label ev-sequence</span><span class="clo">))</span></pre></div>
-<p>Le sequenze implicite nei corpi delle procedure vengono gestite saltando a <code>ev-sequence</code> da <code>compound-apply</code>, momento in cui <code>continue</code> è già sul stack, dopo essere stato salvato a <code>ev-application</code>.
+<p>Le sequenze implicite nei corpi delle procedure vengono gestite saltando a <code>ev-sequence</code> da <code>compound-apply</code>, momento in cui <code>continue</code> è già sullo stack, dopo essere stato salvato a <code>ev-application</code>.
 </p>
 <p>Le entrate a <code>ev-sequence</code> e <code>ev-sequence-continue</code> formano un ciclo che valuta successivamente ogni espressione in una sequenza. La lista delle espressioni non valutate è conservata in <code>unev</code>. Prima di valutare ogni espressione, controlliamo se ci sono ulteriori espressioni da valutare nella sequenza. Se è così, salviamo il resto delle espressioni non valutate (conservate in <code>unev</code>) e l'ambiente in cui queste devono essere valutate (conservato in <code>env</code>) e chiamiamo <code>eval-dispatch</code> per valutare l'espressione. I due registri salvati vengono ripristinati al ritorno da questa valutazione, a <code>ev-sequence-continue</code>.
 </p>
-<p>L'espressione finale nella sequenza viene gestita in modo diverso, al punto di ingresso <code>ev-sequence-last-exp</code>. Poiché non ci sono più espressioni da valutare dopo questa, non è necessario salvare <code>unev</code> o <code>env</code> prima di passare a <code>eval-dispatch</code>. Il valore di tutta la sequenza è il valore dell'ultima espressione, quindi dopo la valutazione dell'ultima espressione non ci resta altro da fare che continuare al punto di ingresso attualmente detenuto su stack (che è stato salvato da <code>ev-application</code> o <code>ev-begin</code>.) Invece di impostare <code>continue</code> per organizzare che <code>eval-dispatch</code> torni qui e poi ripristinare <code>continue</code> dal stack e continuare a quel punto di ingresso, ripristiniamo <code>continue</code> dal stack prima di passare a <code>eval-dispatch</code>, in modo che <code>eval-dispatch</code> continui a quel punto di ingresso dopo la valutazione dell'espressione.
+<p>L'espressione finale nella sequenza viene gestita in modo diverso, al punto di ingresso <code>ev-sequence-last-exp</code>. Poiché non ci sono più espressioni da valutare dopo questa, non è necessario salvare <code>unev</code> o <code>env</code> prima di passare a <code>eval-dispatch</code>. Il valore di tutta la sequenza è il valore dell'ultima espressione, quindi dopo la valutazione dell'ultima espressione non ci resta altro da fare che continuare al punto di ingresso attualmente detenuto su stack (che è stato salvato da <code>ev-application</code> o <code>ev-begin</code>.) Invece di impostare <code>continue</code> per organizzare che <code>eval-dispatch</code> torni qui e poi ripristinare <code>continue</code> dallo stack e continuare a quel punto di ingresso, ripristiniamo <code>continue</code> dallo stack prima di passare a <code>eval-dispatch</code>, in modo che <code>eval-dispatch</code> continui a quel punto di ingresso dopo la valutazione dell'espressione.
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="pln">ev-sequence
@@ -273,9 +271,9 @@ ev-sequence-last-exp
   </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pln">good-enough? guess x</span><span class="clo">)</span><span class="pln">
       guess
       </span><span class="opn">(</span><span class="pln">sqrt-iter </span><span class="opn">(</span><span class="pln">improve guess x</span><span class="clo">)</span><span class="pln"> x</span><span class="clo">)))</span></pre></div>
-<p>È un processo iterativo. Anche se la procedura è sintatticamente ricorsiva (definita in termini di sé stessa), non è logicamente necessario che un valutatore salvi informazioni durante il passaggio da una chiamata di <code>sqrt-iter</code> a quella successiva.<a class="footnote_link" href="#FOOT310" id="DOCF310"><sup>310</sup></a> Un valutatore che può eseguire una procedura come <code>sqrt-iter</code> senza richiedere un aumento della memoria mentre la procedura continua a chiamare sé stessa viene chiamato valutatore <em><a id="index-tail_002drecursive-1"></a>tail-recursive</em>. L'implementazione metacircolare del valutatore nel <a href="Chapter-4.html#Chapter-4">Capitolo 4</a> non specifica se il valutatore è tail-recursive, perché quel valutatore eredita il suo meccanismo per salvare lo stato dal Scheme sottostante. Con il valutatore di controllo esplicito, tuttavia, possiamo tracciare il processo di valutazione per vedere quando le chiamate di procedura causano un accumulo netto di informazioni sul stack.
+<p>È un processo iterativo. Anche se la procedura è sintatticamente ricorsiva (definita in termini di sé stessa), non è logicamente necessario che un valutatore salvi informazioni durante il passaggio da una chiamata di <code>sqrt-iter</code> a quella successiva.<a class="footnote_link" href="#FOOT310" id="DOCF310"><sup>310</sup></a> Un valutatore che può eseguire una procedura come <code>sqrt-iter</code> senza richiedere un aumento della memoria mentre la procedura continua a chiamare sé stessa viene chiamato valutatore <em><a id="index-tail_002drecursive-1"></a>tail-recursive</em>. L'implementazione metacircolare del valutatore nel <a href="Chapter-4.html#Chapter-4">Capitolo 4</a> non specifica se il valutatore è tail-recursive, perché quel valutatore eredita il suo meccanismo per salvare lo stato dallo Scheme sottostante. Con il valutatore di controllo esplicito, tuttavia, possiamo tracciare il processo di valutazione per vedere quando le chiamate di procedura causano un accumulo netto di informazioni sullo stack.
 </p>
-<p>Il nostro valutatore è tail-recursive, perché per valutare l'espressione finale di una sequenza trasferiamo direttamente a <code>eval-dispatch</code> senza salvare alcuna informazione sul stack. Pertanto, valutare l'espressione finale di una sequenza—anche se è una chiamata di procedura (come in <code>sqrt-iter</code>, dove l'espressione <code>if</code>, che è l'ultima espressione nel corpo della procedura, si riduce a una chiamata a <code>sqrt-iter</code>)—non causerà l'accumulo di informazioni sul stack.<a class="footnote_link" href="#FOOT311" id="DOCF311"><sup>311</sup></a>
+<p>Il nostro valutatore è tail-recursive, perché per valutare l'espressione finale di una sequenza trasferiamo direttamente a <code>eval-dispatch</code> senza salvare alcuna informazione sullo stack. Pertanto, valutare l'espressione finale di una sequenza—anche se è una chiamata di procedura (come in <code>sqrt-iter</code>, dove l'espressione <code>if</code>, che è l'ultima espressione nel corpo della procedura, si riduce a una chiamata a <code>sqrt-iter</code>)—non causerà l'accumulo di informazioni sullo stack.<a class="footnote_link" href="#FOOT311" id="DOCF311"><sup>311</sup></a>
 </p>
 <p>Se non avessimo pensato di sfruttare il fatto che in questo caso non era necessario salvare le informazioni, potremmo aver implementato <code>eval-sequence</code> trattando tutte le espressioni in una sequenza allo stesso modo: salvare i registri, valutare l'espressione, tornare a ripristinare i registri e ripetere questa operazione fino a quando tutte le espressioni sono state valutate:<a class="footnote_link" href="#FOOT312" id="DOCF312"><sup>312</sup></a>
 </p>
@@ -488,7 +486,7 @@ signal-error
 </p>
 <a id="Monitoring-the-performance-of-the-evaluator"></a>
 <h5 class="subsubheading">Monitoraggio delle prestazioni del valutatore</h5>
-<p>La simulazione può essere un potente strumento per guidare l'implementazione dei valutatori. Le simulazioni facilitano non solo l'esplorazione delle varianti del design macchina-a-registri, ma anche il monitoraggio delle prestazioni del valutatore simulato. Ad esempio, un fattore importante delle prestazioni è l'efficienza con cui il valutatore utilizza il stack. Possiamo osservare il numero di operazioni stack necessarie per valutare diverse espressioni definendo la macchina a registri del valutatore con la versione del simulatore che raccoglie statistiche sull'uso del stack (<a href="5_002e2.html#g_t5_002e2_002e4">5.2.4</a>), e aggiungendo un'istruzione al punto di ingresso <code>print-result</code> del valutatore per stampare le statistiche:
+<p>La simulazione può essere un potente strumento per guidare l'implementazione dei valutatori. Le simulazioni facilitano non solo l'esplorazione delle varianti del design macchina-a-registri, ma anche il monitoraggio delle prestazioni del valutatore simulato. Ad esempio, un fattore importante delle prestazioni è l'efficienza con cui il valutatore utilizza lo stack. Possiamo osservare il numero di operazioni stack necessarie per valutare diverse espressioni definendo la macchina a registri del valutatore con la versione del simulatore che raccoglie statistiche sull'uso dello stack (<a href="5_002e2.html#g_t5_002e2_002e4">5.2.4</a>), e aggiungendo un'istruzione al punto di ingresso <code>print-result</code> del valutatore per stampare le statistiche:
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="pln">print-result
@@ -516,10 +514,10 @@ signal-error
 </span><i><span class="com">;;; EC-Eval value:</span></i><span class="pln">
 </span><i><span class="lit">120</span></i>
 </pre></div>
-<p>Attenzione che il driver loop del valutatore riassegna il stack all'inizio di ogni interazione, in modo che le statistiche stampate si riferiscano solo alle operazioni stack utilizzate per valutare l'espressione precedente.
+<p>Attenzione che il driver loop del valutatore riassegna lo stack all'inizio di ogni interazione, in modo che le statistiche stampate si riferiscano solo alle operazioni stack utilizzate per valutare l'espressione precedente.
 </p>
 <blockquote>
-<p><strong><a id="Exercise-5_002e26"></a>Esercizio 5.26:</strong> Utilizza il stack monitorato per esplorare la proprietà tail-recursive del valutatore (<a href="#g_t5_002e4_002e2">5.4.2</a>). Avvia il valutatore e definisci la procedura iterativa <code>factorial</code> da <a href="1_002e2.html#g_t1_002e2_002e1">1.2.1</a>:
+<p><strong><a id="Exercise-5_002e26"></a>Esercizio 5.26:</strong> Utilizza lo stack monitorato per esplorare la proprietà tail-recursive del valutatore (<a href="#g_t5_002e4_002e2">5.4.2</a>). Avvia il valutatore e definisci la procedura iterativa <code>factorial</code> da <a href="1_002e2.html#g_t1_002e2_002e1">1.2.1</a>:
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">factorial n</span><span class="clo">)</span><span class="pln">
@@ -575,9 +573,9 @@ signal-error
   </span><span class="opn">(</span><span class="kwd">if</span><span class="pln"> </span><span class="opn">(</span><span class="pun">=</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">)</span><span class="pln">
       </span><span class="lit">1</span><span class="pln">
       </span><span class="opn">(</span><span class="pun">*</span><span class="pln"> </span><span class="opn">(</span><span class="pln">factorial </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">))</span><span class="pln"> n</span><span class="clo">)))</span></pre></div>
-<p>Eseguendo questa procedura con il stack monitorato, determinate, in funzione del <math xmlns="http://www.w3.org/1998/Math/MathML">
+<p>Eseguendo questa procedura con lo stack monitorato, determinate, in funzione del <math xmlns="http://www.w3.org/1998/Math/MathML">
 <mi>n</mi>
-</math>, la profondità massima del stack e il numero totale di push utilizzati nella valutazione del <math xmlns="http://www.w3.org/1998/Math/MathML">
+</math>, la profondità massima dello stack e il numero totale di push utilizzati nella valutazione del <math xmlns="http://www.w3.org/1998/Math/MathML">
 <mrow class="MJX-TeXAtom-ORD">
 <mi>n</mi>
 <mo>!</mo>
@@ -655,7 +653,7 @@ signal-error
 <ol>
 <li> Dai una formula in termini di <math xmlns="http://www.w3.org/1998/Math/MathML">
 <mi>n</mi>
-</math> per la profondità massima del stack necessaria per calcolare <math xmlns="http://www.w3.org/1998/Math/MathML">
+</math> per la profondità massima dello stack necessaria per calcolare <math xmlns="http://www.w3.org/1998/Math/MathML">
 <mrow class="MJX-TeXAtom-ORD">
 <mtext>Fib</mtext>
 <mo stretchy="false">(</mo>
@@ -824,7 +822,7 @@ signal-error
 </div>
 <nav class="header">
 <p>
-Successivo: <a accesskey="n" href="5_002e5.html#g_t5_002e5" rel="next">5.5</a>, Precedente: <a accesskey="p" href="5_002e3.html#g_t5_002e3" rel="prev">5.3</a>, Superiore: <a accesskey="u" href="#g_t5_002e4" rel="prev">5.4</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+Successivo: <a accesskey="n" href="5_002e5.html#g_t5_002e5" rel="next">5.5</a>, Precedente: <a accesskey="p" href="5_002e3.html#g_t5_002e3" rel="prev">5.3</a>, Su: <a accesskey="u" href="#g_t5_002e4" rel="prev">5.4</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Indice generale">Indice</a>]</p>
 </nav>
 </section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
 <footer class="sicp-ita-attribution"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>

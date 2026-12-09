@@ -18,17 +18,15 @@
 <link href="Chapter-3.html#Chapter-3" rel="prev" title="Capitolo 3"/>
 <link href="../assets/style.css" rel="stylesheet" type="text/css"/>
 <link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
-<link href="../assets/theme.css" rel="stylesheet" type="text/css"/>
-<script src="../assets/theme.js" type="text/javascript"></script>
 <script src="../assets/jquery.min.js" type="text/javascript"></script>
 <script src="../assets/footnotes.js" type="text/javascript"></script>
 <script src="../assets/browsertest.js" type="text/javascript"></script>
-<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/><link href="../assets/theme.css" rel="stylesheet"/><script src="../assets/theme.js"></script></head>
 <body>
 <section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t3_002e1"></a>
 <nav class="header">
 <p>
-Successivo: <a accesskey="n" href="3_002e2.html#g_t3_002e2" rel="next">3.2</a>, Precedente: <a accesskey="p" href="Chapter-3.html#Chapter-3" rel="prev">Capitolo 3</a>, Superiore: <a accesskey="u" href="Chapter-3.html#Chapter-3" rel="prev">Capitolo 3</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+Successivo: <a accesskey="n" href="3_002e2.html#g_t3_002e2" rel="next">3.2</a>, Precedente: <a accesskey="p" href="Chapter-3.html#Chapter-3" rel="prev">Capitolo 3</a>, Su: <a accesskey="u" href="Chapter-3.html#Chapter-3" rel="prev">Capitolo 3</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Indice generale">Indice</a>]</p>
 </nav>
 <a id="Assignment-and-Local-State"></a>
 <h3 class="section"><span class="secnum">3.1</span><span class="sectitle">Assegnazione e stato locale</span></h3>
@@ -41,7 +39,7 @@ Successivo: <a accesskey="n" href="3_002e2.html#g_t3_002e2" rel="next">3.2</a>, 
 <a id="g_t3_002e1_002e1"></a>
 <a id="Local-State-Variables"></a>
 <h4 class="subsection"><span class="secnum">3.1.1</span><span class="sectitle">Variabili di stato locali</span></h4>
-<p>Per illustrare cosa intendiamo per un oggetto computazionale con stato variabile nel tempo, modelliamo la situazione del prelievo di denaro da un conto bancario. Lo faremo utilizzando una procedura <code>withdraw</code>, che prende come argomento un <code>amount</code> da prelevare. Se nel conto ci sono abbastanza fondi per accogliere il prelievo, <code>withdraw</code> deve restituire il saldo rimasto dopo il prelievo. Altrimenti, <code>withdraw</code> deve restituire il messaggio <em>Fondi insufficienti</em>. Ad esempio, se iniziamo con 100 dollari nel conto, dovremmo ottenere la seguente sequenza di risposte utilizzando <code>withdraw</code>:
+<p>Per illustrare cosa intendiamo per un oggetto computazionale con stato variabile nel tempo, modelliamo la situazione del prelievo di denaro da un conto bancario. Lo faremo utilizzando una procedura <code>withdraw</code>, che prende come argomento un <code>amount</code> da prelevare. Se nel conto ci sono abbastanza fondi per accogliere il prelievo, <code>withdraw</code> deve restituire il saldo rimasto dopo il prelievo. Altrimenti, <code>withdraw</code> deve restituire il messaggio <em>Insufficient funds</em>. Ad esempio, se iniziamo con 100 dollari nel conto, dovremmo ottenere la seguente sequenza di risposte utilizzando <code>withdraw</code>:
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="pln">withdraw </span><span class="lit">25</span><span class="clo">)</span><span class="pln">
@@ -58,7 +56,7 @@ Successivo: <a accesskey="n" href="3_002e2.html#g_t3_002e2" rel="next">3.2</a>, 
 </pre></div>
 <p>Osserva che l'espressione <code>(withdraw 25)</code>, valutata due volte, produce valori diversi. Questo è un nuovo tipo di comportamento per una procedura. Finora, tutte le nostre procedure potevano essere considerate come specifiche per il calcolo di funzioni matematiche. Una chiamata a una procedura calcolava il valore della funzione applicata agli argomenti forniti, e due chiamate alla stessa procedura con gli stessi argomenti producevano sempre lo stesso risultato.<a class="footnote_link" href="#FOOT129" id="DOCF129"><sup>129</sup></a>
 </p>
-<p>Per implementare <code>withdraw</code>, possiamo utilizzare una variabile <code>balance</code> per indicare il saldo di denaro sul conto e definire <code>withdraw</code> come una procedura che accede a <code>balance</code>. La procedura <code>withdraw</code> verifica se <code>balance</code> è almeno pari al valore richiesto <code>amount</code>. Se è così, <code>withdraw</code> decrementa <code>balance</code> di <code>amount</code> e restituisce il nuovo valore di <code>balance</code>. Altrimenti, <code>withdraw</code> restituisce il messaggio <em>Fondi insufficienti</em>. Ecco le definizioni di <code>balance</code> e <code>withdraw</code>:
+<p>Per implementare <code>withdraw</code>, possiamo utilizzare una variabile <code>balance</code> per indicare il saldo di denaro sul conto e definire <code>withdraw</code> come una procedura che accede a <code>balance</code>. La procedura <code>withdraw</code> verifica se <code>balance</code> è almeno pari al valore richiesto <code>amount</code>. Se è così, <code>withdraw</code> decrementa <code>balance</code> di <code>amount</code> e restituisce il nuovo valore di <code>balance</code>. Altrimenti, <code>withdraw</code> restituisce il messaggio <em>Insufficient funds</em>. Ecco le definizioni di <code>balance</code> e <code>withdraw</code>:
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> balance </span><span class="lit">100</span><span class="clo">)</span><span class="pln">
@@ -674,7 +672,7 @@ amount))</code>, che non ha senso.</p>
 </div>
 <nav class="header">
 <p>
-Successivo: <a accesskey="n" href="3_002e2.html#g_t3_002e2" rel="next">3.2</a>, Precedente: <a accesskey="p" href="Chapter-3.html#Chapter-3" rel="prev">Capitolo 3</a>, Superiore: <a accesskey="u" href="#g_t3_002e1" rel="prev">3.1</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+Successivo: <a accesskey="n" href="3_002e2.html#g_t3_002e2" rel="next">3.2</a>, Precedente: <a accesskey="p" href="Chapter-3.html#Chapter-3" rel="prev">Capitolo 3</a>, Su: <a accesskey="u" href="#g_t3_002e1" rel="prev">3.1</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Indice generale">Indice</a>]</p>
 </nav>
 </section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
 <footer class="sicp-ita-attribution"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>

@@ -18,17 +18,15 @@
 <link href="2_002e1.html#g_t2_002e1_002e4" rel="prev" title="2.1.4"/>
 <link href="../assets/style.css" rel="stylesheet" type="text/css"/>
 <link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
-<link href="../assets/theme.css" rel="stylesheet" type="text/css"/>
-<script src="../assets/theme.js" type="text/javascript"></script>
 <script src="../assets/jquery.min.js" type="text/javascript"></script>
 <script src="../assets/footnotes.js" type="text/javascript"></script>
 <script src="../assets/browsertest.js" type="text/javascript"></script>
-<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/><link href="../assets/theme.css" rel="stylesheet"/><script src="../assets/theme.js"></script></head>
 <body>
 <section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t2_002e2"></a>
 <nav class="header">
 <p>
-Successivo: <a accesskey="n" href="2_002e3.html#g_t2_002e3" rel="next">2.3</a>, Precedente: <a accesskey="p" href="2_002e1.html#g_t2_002e1" rel="prev">2.1</a>, In alto: <a accesskey="u" href="Chapter-2.html#Chapter-2" rel="prev">Capitolo 2</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+Successivo: <a accesskey="n" href="2_002e3.html#g_t2_002e3" rel="next">2.3</a>, Precedente: <a accesskey="p" href="2_002e1.html#g_t2_002e1" rel="prev">2.1</a>, Su: <a accesskey="u" href="Chapter-2.html#Chapter-2" rel="prev">Capitolo 2</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Indice generale">Indice</a>]</p>
 </nav>
 <a id="Hierarchical-Data-and-the-Closure-Property"></a>
 <h3 class="section"><span class="secnum">2.2</span><span class="sectitle">Dati gerarchici e la proprietà Closure</span></h3>
@@ -1842,20 +1840,20 @@ nil)</code>, che è una sequenza con un elemento, ovvero l'insieme senza element
 <h5 class="subsubheading">Il linguaggio delle immagini</h5>
 <p>Quando abbiamo iniziato il nostro studio della programmazione in <a href="1_002e1.html#g_t1_002e1">1.1</a>, abbiamo sottolineato l’importanza di descrivere un linguaggio concentrandoci sulle primitive del linguaggio, sui suoi mezzi di combinazione e sui suoi mezzi di astrazione. Seguiremo questo approccio anche qui.
 </p>
-<p>Una parte dell'eleganza di questo linguaggio di immagini è che esiste un solo tipo di elemento, chiamato <em><a id="index-painter"></a>painter</em>. Un pittore disegna un'immagine che viene spostata e scalata per adattarsi all'interno di un frame parallelogramma designato. Ad esempio, c'è un pittore primitivo che chiameremo <code>wave</code> che crea un crudo disegno a linee, come mostrato in <a href="#Figure-2_002e10">Figura 2.10</a>. La forma effettiva del disegno dipende dal frame: tutte e quattro le immagini nella figura 2.10 sono generate dallo stesso <code>wave</code> pittore, ma in relazione a quattro frames differenti. I pittori possono essere più elaborati di questo: il pittore primitivo chiamato <code>rogers</code> disegna un'immagine del fondatore del <abbr>MIT</abbr>, William Barton Rogers, come mostrato in <a href="#Figure-2_002e11">Figura 2.11</a>.<a class="footnote_link" href="#FOOT89" id="DOCF89"><sup>89</sup></a> Le quattro immagini nella figura 2.11 sono disegnate in relazione ai medesimi quattro frames delle immagini <code>wave</code> nella figura 2.10.
+<p>Una parte dell'eleganza di questo linguaggio di immagini è che esiste un solo tipo di elemento, chiamato <em><a id="index-painter"></a>painter</em>. Un pittore disegna un'immagine che viene spostata e scalata per adattarsi all'interno di un frame parallelogramma designato. Ad esempio, c'è un pittore primitivo che chiameremo <code>wave</code> che crea un crudo disegno a linee, come mostrato in <a href="#Figure-2_002e10">Figura 2.10</a>. La forma effettiva del disegno dipende dal frame: tutte e quattro le immagini nella figura 2.10 sono generate dallo stesso <code>wave</code> pittore, ma in relazione a quattro frame differenti. I pittori possono essere più elaborati di questo: il pittore primitivo chiamato <code>rogers</code> disegna un'immagine del fondatore del <abbr>MIT</abbr>, William Barton Rogers, come mostrato in <a href="#Figure-2_002e11">Figura 2.11</a>.<a class="footnote_link" href="#FOOT89" id="DOCF89"><sup>89</sup></a> Le quattro immagini nella figura 2.11 sono disegnate in relazione ai medesimi quattro frame delle immagini <code>wave</code> nella figura 2.10.
 </p>
 <figure class="float">
 <a id="Figure-2_002e10"></a>
 <object data="../assets/Fig2.10.std.svg" style="width: 28.23ex; height: 30.22ex;" type="image/svg+xml">SVG</object>
 <figcaption class="float-caption">
-<p><strong>Figura 2.10:</strong> Immagini prodotte dal pittore <code>wave</code>, rispetto a quattro frames differenti. I frames, mostrati con linee tratteggiate, non fanno parte delle immagini.</p>
+<p><strong>Figura 2.10:</strong> Immagini prodotte dal pittore <code>wave</code>, rispetto a quattro frame differenti. I frame, mostrati con linee tratteggiate, non fanno parte delle immagini.</p>
 </figcaption>
 </figure>
 <figure class="float">
 <a id="Figure-2_002e11"></a>
 <object data="../assets/Fig2.11.std.svg" style="width: 28.23ex; height: 31.26ex;" type="image/svg+xml">SVG</object>
 <figcaption class="float-caption">
-<p><strong>Figura 2.11:</strong> Immagini di William Barton Rogers, fondatore e primo presidente del <abbr>MIT</abbr>, dipinte con riferimento alle stesse quattro frames di <a href="#Figure-2_002e10">Figura 2.10</a> (immagine originale da Wikimedia Commons).</p>
+<p><strong>Figura 2.11:</strong> Immagini di William Barton Rogers, fondatore e primo presidente del <abbr>MIT</abbr>, dipinte con riferimento alle stesse quattro frame di <a href="#Figure-2_002e10">Figura 2.10</a> (immagine originale da Wikimedia Commons).</p>
 </figcaption>
 </figure>
 <p>Per combinare immagini, utilizziamo diverse operazioni che costruiscono nuovi pittori a partire da pittori dati. Ad esempio, l'operazione <code>beside</code> prende due pittori e produce un nuovo pittore composto che disegna l'immagine del primo pittore nella metà sinistra del frame e l'immagine del secondo pittore nella metà destra del frame. Analogamente, <code>below</code> prende due pittori e produce un pittore composto che disegna l'immagine del primo pittore sotto quella del secondo pittore. Alcune operazioni trasformano un singolo pittore per produrre un nuovo pittore. Ad esempio, <code>flip-vert</code> prende un pittore e produce un pittore che disegna la sua immagine capovolta, e <code>flip-horiz</code> produce un pittore che disegna l'immagine del pittore originale rovesciata da sinistra a destra.
@@ -1981,10 +1979,10 @@ nil)</code>, che è una sequenza con un elemento, ovvero l'insieme senza element
 <p>produce le procedure <code>right-split</code> e <code>up-split</code> con lo stesso comportamento di quelle già definite.
 </p></blockquote>
 <a id="Frames"></a>
-<h5 class="subsubheading">Frames</h5>
-<p>Prima di mostrare come implementare i pittori e i loro mezzi di combinazione, dobbiamo considerare frames. Un frame può essere descritto da tre vettori – un vettore di origine e due vettori di bordo. Il vettore di origine specifica l’offset dell’origine del frame da un certo punto di origine nel piano, e i vettori di bordo specificano gli offset degli angoli del frame dall’origine. Se i bordi sono perpendicolari, il frame sarà rettangolare. Altrimenti il frame sarà un parallelogramma più generale.
+<h5 class="subsubheading">Frame</h5>
+<p>Prima di mostrare come implementare i pittori e i loro mezzi di combinazione, dobbiamo considerare frame. Un frame può essere descritto da tre vettori – un vettore di origine e due vettori di bordo. Il vettore di origine specifica l’offset dell’origine del frame da un certo punto di origine nel piano, e i vettori di bordo specificano gli offset degli angoli del frame dall’origine. Se i bordi sono perpendicolari, il frame sarà rettangolare. Altrimenti il frame sarà un parallelogramma più generale.
 </p>
-<p><a href="#Figure-2_002e15">La figura 2.15</a> mostra un frame e i suoi vettori associati. In conformità con l'astrazione dei dati, non dobbiamo ancora essere specifici su come sono rappresentati i frames, oltre a dire che esiste un costruttore <code>make-frame</code>, che prende tre vettori e produce un frame, e tre corrispondenti selezionatori <code>origin-frame</code>, <code>edge1-frame</code>, e <code>edge2-frame</code> (vedi <a href="#Exercise-2_002e47">Esercizio 2.47</a>).
+<p><a href="#Figure-2_002e15">La figura 2.15</a> mostra un frame e i suoi vettori associati. In conformità con l'astrazione dei dati, non dobbiamo ancora essere specifici su come sono rappresentati i frame, oltre a dire che esiste un costruttore <code>make-frame</code>, che prende tre vettori e produce un frame, e tre corrispondenti selezionatori <code>origin-frame</code>, <code>edge1-frame</code>, e <code>edge2-frame</code> (vedi <a href="#Exercise-2_002e47">Esercizio 2.47</a>).
 </p>
 <figure class="float">
 <a id="Figure-2_002e15"></a>
@@ -2207,7 +2205,7 @@ nil)</code>, che è una sequenza con un elemento, ovvero l'insieme senza element
 </math>
 </p></blockquote>
 <blockquote>
-<p><strong><a id="Exercise-2_002e47"></a>Esercizio 2.47:</strong> Ecco due possibili costruttori per frames:
+<p><strong><a id="Exercise-2_002e47"></a>Esercizio 2.47:</strong> Ecco due possibili costruttori per frame:
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-frame origin edge1 edge2</span><span class="clo">)</span><span class="pln">
@@ -2215,11 +2213,11 @@ nil)</code>, che è una sequenza con un elemento, ovvero l'insieme senza element
 
 </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">make-frame origin edge1 edge2</span><span class="clo">)</span><span class="pln">
   </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> origin </span><span class="opn">(</span><span class="kwd">cons</span><span class="pln"> edge1 edge2</span><span class="clo">)))</span></pre></div>
-<p>Per ogni costruttore fornire i selettori appropriati per produrre un'implementazione per frames.
+<p>Per ogni costruttore fornire i selettori appropriati per produrre un'implementazione per frame.
 </p></blockquote>
 <a id="Painters"></a>
 <h5 class="subsubheading">Pittori</h5>
-<p>Un pittore è rappresentato come una procedura che, data una frame come argomento, disegna una particolare immagine spostata e scalata per adattarsi alla frame. Ciò significa che, se <code>p</code> è un pittore e <code>f</code> è una frame, allora produciamo l’immagine di <code>p</code> in <code>f</code> chiamando <code>p</code> con <code>f</code> come argomento.
+<p>Un pittore è rappresentato come una procedura che, data un frame come argomento, disegna una particolare immagine spostata e scalata per adattarsi al frame. Ciò significa che, se <code>p</code> è un pittore e <code>f</code> è un frame, allora produciamo l’immagine di <code>p</code> in <code>f</code> chiamando <code>p</code> con <code>f</code> come argomento.
 </p>
 <p>I dettagli su come vengono implementati i pittori primitivi dipendono dalle caratteristiche specifiche del sistema grafico e dal tipo di immagine da disegnare. Ad esempio, supponiamo di avere una procedura <code>draw-line</code> che disegna una linea sullo schermo tra due punti specificati. In questo caso, possiamo creare pittori per disegni di linee, come il pittore <code>wave</code> nella <a href="#Figure-2_002e10">Figura 2.10</a>, a partire da liste di segmenti di linea come segue:<a class="footnote_link" href="#FOOT93" id="DOCF93"><sup>93</sup></a>
 </p>
@@ -2257,7 +2255,7 @@ nil)</code>, che è una sequenza con un elemento, ovvero l'insieme senza element
 </blockquote>
 <a id="Transforming-and-combining-painters"></a>
 <h5 class="subsubheading">Trasformare e combinare pittori</h5>
-<p>Un'operazione su pittori (come <code>flip-vert</code> o <code>beside</code>) funziona creando un pittore che invoca i pittori originali rispetto a frames derivati dall'argomento frame. Così, ad esempio, <code>flip-vert</code> non deve sapere come funziona un pittore per ribaltarlo: deve solo sapere come rovesciare un frame: il pittore ribaltato usa semplicemente il pittore originale, ma nel frame invertito.
+<p>Un'operazione su pittori (come <code>flip-vert</code> o <code>beside</code>) funziona creando un pittore che invoca i pittori originali rispetto a frame derivati dall'argomento frame. Così, ad esempio, <code>flip-vert</code> non deve sapere come funziona un pittore per ribaltarlo: deve solo sapere come rovesciare un frame: il pittore ribaltato usa semplicemente il pittore originale, ma nel frame invertito.
 </p>
 <p>Le operazioni di pittore sono basate sulla procedura <code>transform-painter</code>, che prende come argomenti un pittore e informazioni su come trasformare un frame e produce un nuovo pittore. Il pittore trasformato, quando chiamato su un frame, trasforma il frame e chiama il pittore originale sul frame trasformato. Gli argomenti di <code>transform-painter</code> sono punti (rappresentati come vettori) che specificano gli angoli del nuovo frame: quando mappati nel frame, il primo punto specifica l’origine del nuovo frame e gli altri due specificano gli estremi dei suoi vettori di bordo. Pertanto, gli argomenti all'interno del quadrato unitario specificano un frame contenuto nel frame originale.
 </p>
@@ -2330,7 +2328,7 @@ nil)</code>, che è una sequenza con un elemento, ovvero l'insieme senza element
 <p><strong><a id="Exercise-2_002e50"></a>Esercizio 2.50:</strong> Definire la trasformazione <code>flip-horiz</code>, che ribalta i pittori orizzontalmente, e le trasformazioni che ruotano i pittori in senso antiorario di 180 e 270 gradi.
 </p></blockquote>
 <blockquote>
-<p><strong><a id="Exercise-2_002e51"></a>Esercizio 2.51:</strong> Definiamo l'operazione <code>below</code> per i pittori. <code>Below</code> prende due pittori come argomenti. Il pittore risultante, dato un frame, disegna con il primo pittore nella parte inferiore della frame e con il secondo pittore nella parte superiore. Definiamo <code>below</code> in due modi diversi – prima scrivendo una procedura analoga alla procedura <code>beside</code> fornita sopra, e poi in termini di <code>beside</code> e di operazioni di rotazione appropriate (da <a href="#Exercise-2_002e50">Esercizio 2.50</a>).
+<p><strong><a id="Exercise-2_002e51"></a>Esercizio 2.51:</strong> Definiamo l'operazione <code>below</code> per i pittori. <code>Below</code> prende due pittori come argomenti. Il pittore risultante, dato un frame, disegna con il primo pittore nella parte inferiore del frame e con il secondo pittore nella parte superiore. Definiamo <code>below</code> in due modi diversi – prima scrivendo una procedura analoga alla procedura <code>beside</code> fornita sopra, e poi in termini di <code>beside</code> e di operazioni di rotazione appropriate (da <a href="#Exercise-2_002e50">Esercizio 2.50</a>).
 </p></blockquote>
 <a id="Levels-of-language-for-robust-design"></a>
 <h5 class="subsubheading">Livelli di linguaggio per un design robusto</h5>
@@ -2403,7 +2401,7 @@ nil)</code>, che è una sequenza con un elemento, ovvero l'insieme senza element
 </div>
 <div id="FOOT81"><p><a class="footnote_backlink" href="#DOCF81"><sup>81</sup></a> Richard <a href="References.html#Waters-_00281979_0029">Waters (1979)</a> ha sviluppato un programma che analizza automaticamente i programmi Fortran tradizionali, visualizzandoli in termini di mappe, filtri e accumulazioni. Ha scoperto che ben il 90% del codice del pacchetto di sottoroutine scientifiche Fortran si adatta perfettamente a questo paradigma. Una delle ragioni del successo di Lisp come linguaggio di programmazione è che le liste forniscono un mezzo standard per esprimere raccolte ordinate in modo che possano essere manipolate utilizzando operazioni di ordine superiore. Il linguaggio di programmazione APL deve molto della sua potenza e del suo fascino a una scelta simile. In APL tutti i dati sono rappresentati come array, e c'è un insieme universale e conveniente di operatori generici per tutte le tipologie di operazioni su array.</p>
 </div>
-<div id="FOOT82"><p><a class="footnote_backlink" href="#DOCF82"><sup>82</sup></a> Secondo <a href="References.html#Knuth-1981">Knuth 1981</a>, questa regola è stata formulata da W. G. Horner all’inizio del XIX secolo, ma il metodo è stato effettivamente utilizzato da Newton oltre un secolo prima. La regola di Horner valuta il polinomio utilizzando meno addizioni e moltiplicazioni rispetto al metodo diretto, che consiste nel calcolare prima <math xmlns="http://www.w3.org/1998/Math/MathML">
+<div id="FOOT82"><p><a class="footnote_backlink" href="#DOCF82"><sup>82</sup></a> Secondo <a href="References.html#Knuth-1981">Knuth 1981</a>, questa regola è stata formulata da W. G. Horner all’inizio dello XIX secolo, ma il metodo è stato effettivamente utilizzato da Newton oltre un secolo prima. La regola di Horner valuta il polinomio utilizzando meno addizioni e moltiplicazioni rispetto al metodo diretto, che consiste nel calcolare prima <math xmlns="http://www.w3.org/1998/Math/MathML">
 <mrow class="MJX-TeXAtom-ORD">
 <msub>
 <mi>a</mi>
@@ -2472,7 +2470,7 @@ nil)</code>, che è una sequenza con un elemento, ovvero l'insieme senza element
 <blockquote>
 <p>La distinzione imposta dal mondo tra il lavoratore pratico e quello scientifico è completamente inutile, e tutta l'esperienza dei tempi moderni ha dimostrato la sua totale inutilità.
 </p></blockquote>
-<p>Rogers fu presidente del <abbr>MIT</abbr> fino al 1870, quando si dimise per motivi di salute. Nel 1878 il secondo presidente del <abbr>MIT</abbr>, John Runkle, si dimise sotto la pressione di una crisi finanziaria provocata dalla panica del 1873 e dalla tensione di dover respingere i tentativi di Harvard di assumere il controllo del <abbr>MIT</abbr>. Rogers tornò a ricoprire il ruolo di presidente fino al 1881.
+<p>Rogers fu presidente del <abbr>MIT</abbr> fino al 1870, quando si dimise per motivi di salute. Nel 1878 il secondo presidente del <abbr>MIT</abbr>, John Runkle, si dimise sotto la pressione di una crisi finanziaria provocata dal panico del 1873 e dalla tensione di dover respingere i tentativi di Harvard di assumere il controllo del <abbr>MIT</abbr>. Rogers tornò a ricoprire il ruolo di presidente fino al 1881.
 </p>
 <p>Rogers si accasciò e morì mentre si rivolgeva alla classe di laureati del <abbr>MIT</abbr> durante gli esercizi di apertura del 1882. Runkle citò le ultime parole di Rogers in un discorso commemorativo pronunciato nello stesso anno:
 </p>
@@ -2498,9 +2496,9 @@ nil)</code>, che è una sequenza con un elemento, ovvero l'insieme senza element
 </div>
 <div id="FOOT93"><p><a class="footnote_backlink" href="#DOCF93"><sup>93</sup></a> <code>Segments-&gt;painter</code> utilizza la rappresentazione per segmenti di linea descritta in <a href="#Exercise-2_002e48">Esercizio 2.48</a> di seguito. Utilizza anche la procedura <code>for-each</code> descritta in <a href="#Exercise-2_002e23">Esercizio 2.23</a>.</p>
 </div>
-<div id="FOOT94"><p><a class="footnote_backlink" href="#DOCF94"><sup>94</sup></a> Ad esempio, il <code>rogers</code> pittore della <a href="#Figure-2_002e11">Figura 2.11</a> è stato costruito a partire da un'immagine a livelli di grigio. Per ogni punto di un dato frame, il <code>rogers</code> pittore determina il punto nell'immagine che è mappato su di esso sotto la frame mappa di coordinate, e lo sfuma di conseguenza. Permettendo diversi tipi di pittori, stiamo sfruttando l'idea di dati astratti discussa in <a href="2_002e1.html#g_t2_002e1_002e3">2.1.3</a>, dove abbiamo sostenuto che una rappresentazione di numeri razionali potrebbe essere qualunque cosa soddisfi una condizione appropriata. Qui stiamo utilizzando il fatto che un pittore può essere implementato in qualunque modo, a condizione che disegni qualcosa nel frame designato. <a href="2_002e1.html#g_t2_002e1_002e3">2.1.3</a> ha anche mostrato come le coppie potessero essere implementate come procedure. I pittori sono il nostro secondo esempio di una rappresentazione procedurale per i dati.</p>
+<div id="FOOT94"><p><a class="footnote_backlink" href="#DOCF94"><sup>94</sup></a> Ad esempio, il <code>rogers</code> pittore della <a href="#Figure-2_002e11">Figura 2.11</a> è stato costruito a partire da un'immagine a livelli di grigio. Per ogni punto di un dato frame, il <code>rogers</code> pittore determina il punto nell'immagine che è mappato su di esso secondo la mappa di coordinate del frame, e lo sfuma di conseguenza. Permettendo diversi tipi di pittori, stiamo sfruttando l'idea di dati astratti discussa in <a href="2_002e1.html#g_t2_002e1_002e3">2.1.3</a>, dove abbiamo sostenuto che una rappresentazione di numeri razionali potrebbe essere qualunque cosa soddisfi una condizione appropriata. Qui stiamo utilizzando il fatto che un pittore può essere implementato in qualunque modo, a condizione che disegni qualcosa nel frame designato. <a href="2_002e1.html#g_t2_002e1_002e3">2.1.3</a> ha anche mostrato come le coppie potessero essere implementate come procedure. I pittori sono il nostro secondo esempio di una rappresentazione procedurale per i dati.</p>
 </div>
-<div id="FOOT95"><p><a class="footnote_backlink" href="#DOCF95"><sup>95</sup></a> <code>Rotate90</code> è una rotazione pura solo per frames quadrati, perché allarga e riduce anche l'immagine per adattarla all'frame ruotato.</p>
+<div id="FOOT95"><p><a class="footnote_backlink" href="#DOCF95"><sup>95</sup></a> <code>Rotate90</code> è una rotazione pura solo per frame quadrati, perché allarga e riduce anche l'immagine per adattarla al frame ruotato.</p>
 </div>
 <div id="FOOT96"><p><a class="footnote_backlink" href="#DOCF96"><sup>96</sup></a> Le immagini a forma di diamante in <a href="#Figure-2_002e10">Figura 2.10</a> e <a href="#Figure-2_002e11">Figura 2.11</a> sono state create con <code>squash-inwards</code> applicato a <code>wave</code> e <code>rogers</code>.</p>
 </div>
@@ -2509,7 +2507,7 @@ nil)</code>, che è una sequenza con un elemento, ovvero l'insieme senza element
 </div>
 <nav class="header">
 <p>
-Successivo: <a accesskey="n" href="2_002e3.html#g_t2_002e3" rel="next">2.3</a>, Precedente: <a accesskey="p" href="2_002e1.html#g_t2_002e1" rel="prev">2.1</a>, Superiore: <a accesskey="u" href="#g_t2_002e2" rel="prev">2.2</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+Successivo: <a accesskey="n" href="2_002e3.html#g_t2_002e3" rel="next">2.3</a>, Precedente: <a accesskey="p" href="2_002e1.html#g_t2_002e1" rel="prev">2.1</a>, Su: <a accesskey="u" href="#g_t2_002e2" rel="prev">2.2</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Indice generale">Indice</a>]</p>
 </nav>
 </section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
 <footer class="sicp-ita-attribution"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>

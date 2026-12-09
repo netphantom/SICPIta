@@ -18,17 +18,15 @@
 <link href="Chapter-4.html#Chapter-4" rel="prev" title="Capitolo 4"/>
 <link href="../assets/style.css" rel="stylesheet" type="text/css"/>
 <link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
-<link href="../assets/theme.css" rel="stylesheet" type="text/css"/>
-<script src="../assets/theme.js" type="text/javascript"></script>
 <script src="../assets/jquery.min.js" type="text/javascript"></script>
 <script src="../assets/footnotes.js" type="text/javascript"></script>
 <script src="../assets/browsertest.js" type="text/javascript"></script>
-<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/><link href="../assets/theme.css" rel="stylesheet"/><script src="../assets/theme.js"></script></head>
 <body>
 <section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t4_002e1"></a>
 <nav class="header">
 <p>
-Successivo: <a accesskey="n" href="4_002e2.html#g_t4_002e2" rel="next">4.2</a>, Precedente: <a accesskey="p" href="Chapter-4.html#Chapter-4" rel="prev">Capitolo 4</a>, Superiore: <a accesskey="u" href="Chapter-4.html#Chapter-4" rel="prev">Capitolo 4</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+Successivo: <a accesskey="n" href="4_002e2.html#g_t4_002e2" rel="next">4.2</a>, Precedente: <a accesskey="p" href="Chapter-4.html#Chapter-4" rel="prev">Capitolo 4</a>, Su: <a accesskey="u" href="Chapter-4.html#Chapter-4" rel="prev">Capitolo 4</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Indice generale">Indice</a>]</p>
 </nav>
 <a id="The-Metacircular-Evaluator"></a>
 <h3 class="section"><span class="secnum">4.1</span><span class="sectitle">Il valutatore metacircolare</span></h3>
@@ -130,7 +128,7 @@ Successivo: <a accesskey="n" href="4_002e2.html#g_t4_002e2" rel="next">4.2</a>, 
 <p>Per chiarezza, <code>eval</code> è stato implementato come un'analisi di caso utilizzando <code>cond</code>. Lo svantaggio di questa soluzione è che la nostra procedura gestisce solo pochi tipi distinguibili di espressioni, e non è possibile definire nuovi tipi senza modificare la definizione di <code>eval</code>. In molte implementazioni di Lisp, dispatching sul tipo di un'espressione viene eseguita in stile data-directed. Questo permette all'utente di aggiungere nuovi tipi di espressioni che <code>eval</code> può distinguere, senza modificare la definizione di <code>eval</code> stessa. (Vedi <a href="#Exercise-4_002e3">Esercizio 4.3</a>.)
 </p>
 <a id="Apply"></a>
-<h5 class="subsubheading">Applica</h5>
+<h5 class="subsubheading">Apply</h5>
 <p><code>Apply</code> prende due argomenti, una procedura e una lista di argomenti a cui la procedura deve essere applicata. <code>Apply</code> classifica le procedure in due tipi: chiama <code>apply-primitive-procedure</code> per applicare le primitive; applica le procedure composte valutando sequenzialmente le espressioni che compongono il corpo della procedura. L'ambiente per la valutazione del corpo di una procedura composta viene costruito estendendo l'ambiente di base trasportato dalla procedura per includere un frame che lega i parametri della procedura agli argomenti a cui la procedura deve essere applicata. Ecco la definizione di <code>apply</code>:
 </p>
 <div class="lisp">
@@ -177,7 +175,7 @@ Successivo: <a accesskey="n" href="4_002e2.html#g_t4_002e2" rel="next">4.2</a>, 
 </p>
 <a id="Sequences"></a>
 <h5 class="subsubheading">Sequenze</h5>
-<p><code>Eval-sequence</code> È utilizzato da <code>apply</code> per valutare la sequenza di espressioni in un corpo di procedura e da <code>eval</code> per valutare la sequenza di espressioni in un'espressione <code>begin</code>. Accetta come argomenti una sequenza di espressioni e un ambiente, e valuta le espressioni nell'ordine in cui si presentano. Il valore restituito è il valore dell'espressione finale.
+<p><code>Eval-sequence</code> è utilizzato da <code>apply</code> per valutare la sequenza di espressioni in un corpo di procedura e da <code>eval</code> per valutare la sequenza di espressioni in un'espressione <code>begin</code>. Accetta come argomenti una sequenza di espressioni e un ambiente, e valuta le espressioni nell'ordine in cui si presentano. Il valore restituito è il valore dell'espressione finale.
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">eval-sequence exps env</span><span class="clo">)</span><span class="pln">
@@ -450,7 +448,7 @@ factorial 3)</code> e invece di <code>(+ 1 2)</code> dovremo scrivere <code>(cal
 <p>Implementa una trasformazione sintattica <code>let-&gt;combination</code> che riduce la valutazione delle espressioni <code>let</code> a quella di combinazioni del tipo mostrato sopra, e aggiungi la clausola appropriata a <code>eval</code> per gestire le espressioni <code>let</code>.
 </p></blockquote>
 <blockquote>
-<p><strong><a id="Exercise-4_002e7"></a>Esercizio 4.7:</strong> <code>Let*</code> è simile a <code>let</code>, tranne per il fatto che i bindings delle variabili <code>let*</code> vengono eseguiti sequenzialmente da sinistra a destra, e ogni binding viene eseguito in un ambiente in cui tutte le bindings precedenti sono visibili. Ad esempio
+<p><strong><a id="Exercise-4_002e7"></a>Esercizio 4.7:</strong> <code>Let*</code> è simile a <code>let</code>, tranne per il fatto che i binding delle variabili <code>let*</code> vengono eseguiti sequenzialmente da sinistra a destra, e ogni binding viene eseguito in un ambiente in cui tutti i binding precedenti sono visibili. Ad esempio
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">let</span><span class="pun">*</span><span class="pln"> </span><span class="opn">((</span><span class="pln">x </span><span class="lit">3</span><span class="clo">)</span><span class="pln">
@@ -527,7 +525,7 @@ factorial 3)</code> e invece di <code>(+ 1 2)</code> dovremo scrivere <code>(cal
 </span><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">procedure-environment p</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cadddr</span><span class="pln"> p</span><span class="clo">))</span></pre></div>
 <a id="Operations-on-Environments"></a>
 <h5 class="subsubheading">Operazioni su ambienti</h5>
-<p>L'evaluatore ha bisogno di operazioni per manipolare gli ambienti. Come spiegato in <a href="3_002e2.html#g_t3_002e2">3.2</a>, un ambiente è una sequenza di frames, dove ogni frame è una tabella di bindings che associa le variabili ai relativi valori. Utilizziamo le seguenti operazioni per manipolare gli ambienti:
+<p>L'evaluatore ha bisogno di operazioni per manipolare gli ambienti. Come spiegato in <a href="3_002e2.html#g_t3_002e2">3.2</a>, un ambiente è una sequenza di frame, dove ogni frame è una tabella di binding che associa le variabili ai relativi valori. Utilizziamo le seguenti operazioni per manipolare gli ambienti:
 </p>
 <ul>
 <li> <code>(lookup-variable-value ⟨<var>var</var>⟩ ⟨<var>env</var>⟩)</code>
@@ -543,7 +541,7 @@ factorial 3)</code> e invece di <code>(+ 1 2)</code> dovremo scrivere <code>(cal
 <p>modifica il binding della variabile <code>⟨</code><var>var</var><code>⟩</code> nell'ambiente <code>⟨</code><var>env</var><code>⟩</code> in modo che la variabile sia ora legata al valore <code>⟨</code><var>value</var><code>⟩</code>, o segnala un errore se la variabile è non legata.
 </p>
 </li></ul>
-<p>Per implementare queste operazioni, rappresentiamo un ambiente come una lista di frames. L'ambiente contenitore di un ambiente è il <code>cdr</code> della lista. L'ambiente vuoto è semplicemente la lista vuota.
+<p>Per implementare queste operazioni, rappresentiamo un ambiente come una lista di frame. L'ambiente contenitore di un ambiente è il <code>cdr</code> della lista. L'ambiente vuoto è semplicemente la lista vuota.
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">enclosing-environment env</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> env</span><span class="clo">))</span><span class="pln">
@@ -628,13 +626,13 @@ factorial 3)</code> e invece di <code>(+ 1 2)</code> dovremo scrivere <code>(cal
 <p>Il metodo descritto qui è solo uno dei molti modi plausibili per rappresentare gli ambienti. Poiché abbiamo utilizzato l'astrazione dei dati per isolare il resto del valutatore dalla scelta dettagliata della rappresentazione, potremmo cambiare la rappresentazione dell'ambiente se lo desiderassimo. (Vedi <a href="#Exercise-4_002e11">Esercizio 4.11</a>.) In un sistema Lisp di qualità produttiva, la velocità delle operazioni dell'ambiente del valutatore, in particolare quella di ricerca delle variabili, ha un impatto significativo sulle prestazioni del sistema. La rappresentazione descritta qui, sebbene concettualmente semplice, non è efficiente e non sarebbe normalmente utilizzata in un sistema di produzione.<a class="footnote_link" href="#FOOT219" id="DOCF219"><sup>219</sup></a>
 </p>
 <blockquote>
-<p><strong><a id="Exercise-4_002e11"></a>Esercizio 4.11:</strong> Invece di rappresentare un frame come una coppia di liste, possiamo rappresentare un frame come una lista di bindings, dove ogni binding è un paio nome-valore. Riscrivete le operazioni di ambiente per utilizzare questa rappresentazione alternativa.
+<p><strong><a id="Exercise-4_002e11"></a>Esercizio 4.11:</strong> Invece di rappresentare un frame come una coppia di liste, possiamo rappresentare un frame come una lista di binding, dove ogni binding è un paio nome-valore. Riscrivete le operazioni di ambiente per utilizzare questa rappresentazione alternativa.
 </p></blockquote>
 <blockquote>
 <p><strong><a id="Exercise-4_002e12"></a>Esercizio 4.12:</strong> Le procedure <code>define-variable!</code>, <code>set-variable-value!</code> e <code>lookup-variable-value</code> possono essere espresse in termini di procedure più astratte per percorrere la struttura dell'ambiente. Definire astrazioni che catturino i modelli comuni e ridefinire le tre procedure in termini di queste astrazioni.
 </p></blockquote>
 <blockquote>
-<p><strong><a id="Exercise-4_002e13"></a>Esercizio 4.13:</strong> Scheme ci permette di creare nuovi bindings per le variabili tramite <code>define</code>, ma non fornisce alcun modo per eliminare bindings. Implementa per il valutatore una forma speciale <code>make-unbound!</code> che rimuove il binding di un dato simbolo dall'ambiente in cui l'espressione <code>make-unbound!</code> viene valutata. Questo problema non è completamente specificato. Ad esempio, dovremmo rimuovere solo il binding nel primo frame dell'ambiente? Completa la specifica e giustifica le scelte che fai.
+<p><strong><a id="Exercise-4_002e13"></a>Esercizio 4.13:</strong> Scheme ci permette di creare nuovi binding per le variabili tramite <code>define</code>, ma non fornisce alcun modo per eliminare binding. Implementa per il valutatore una forma speciale <code>make-unbound!</code> che rimuove il binding di un dato simbolo dall'ambiente in cui l'espressione <code>make-unbound!</code> viene valutata. Questo problema non è completamente specificato. Ad esempio, dovremmo rimuovere solo il binding nel primo frame dell'ambiente? Completa la specifica e giustifica le scelte che fai.
 </p></blockquote>
 <a id="g_t4_002e1_002e4"></a>
 <a id="Running-the-Evaluator-as-a-Program"></a>
@@ -643,7 +641,7 @@ factorial 3)</code> e invece di <code>(+ 1 2)</code> dovremo scrivere <code>(cal
 </p>
 <p>Il nostro programma di valutazione riduce le espressioni all'applicazione di procedure primitive. Pertanto, tutto ciò che dobbiamo fare per far funzionare il valutatore è creare un meccanismo che invochi il sistema sottostante Lisp per modellare l'applicazione delle procedure primitive.
 </p>
-<p>Deve esistere un binding per ogni nome di procedura primitiva, in modo che quando <code>eval</code> valuta l'operatore di un'applicazione di una procedura primitiva, trovi un oggetto da passare a <code>apply</code>. In questo modo creiamo un ambiente globale che associa oggetti unici ai nomi delle procedure primitive che possono apparire nelle espressioni che andremo a valutare. L'ambiente globale include anche bindings per i simboli <code>true</code> e <code>false</code>, in modo che possano essere utilizzati come variabili in espressioni da valutare.
+<p>Deve esistere un binding per ogni nome di procedura primitiva, in modo che quando <code>eval</code> valuta l'operatore di un'applicazione di una procedura primitiva, trovi un oggetto da passare a <code>apply</code>. In questo modo creiamo un ambiente globale che associa oggetti unici ai nomi delle procedure primitive che possono apparire nelle espressioni che andremo a valutare. L'ambiente globale include anche binding per i simboli <code>true</code> e <code>false</code>, in modo che possano essere utilizzati come variabili in espressioni da valutare.
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">setup-environment</span><span class="clo">)</span><span class="pln">
@@ -822,11 +820,11 @@ factorial 3)</code> e invece di <code>(+ 1 2)</code> dovremo scrivere <code>(cal
         false
         </span><span class="opn">(</span><span class="pln">even? </span><span class="opn">(</span><span class="pun">-</span><span class="pln"> n </span><span class="lit">1</span><span class="clo">))))</span><span class="pln">
   ⟨</span><var><span class="pln">rest of body of </span><code><span class="pln">f</span></code></var><span class="pln">⟩</span><span class="clo">)</span></pre></div>
-<p>La nostra intenzione è che il nome <code>odd?</code> nel corpo della procedura <code>even?</code> si riferisca alla procedura <code>odd?</code> definita dopo <code>even?</code>. Il scope del nome <code>odd?</code> è l'intero corpo di <code>f</code>, non solo la parte del corpo di <code>f</code> che inizia dal punto in cui avviene il <code>define</code> per <code>odd?</code>. Infatti, quando consideriamo che <code>odd?</code> è a sua volta definito in termini di <code>even?</code>—così che <code>even?</code> e <code>odd?</code> sono procedure mutualmente ricorsive—vediamo che l'unica interpretazione soddisfacente dei due <code>define</code> è considerarli come se i nomi <code>even?</code> e <code>odd?</code> venissero aggiunti all'ambiente simultaneamente. Più in generale, nella struttura a blocchi, il scope di un nome locale è l'intero corpo della procedura in cui viene valutato il <code>define</code>.
+<p>La nostra intenzione è che il nome <code>odd?</code> nel corpo della procedura <code>even?</code> si riferisca alla procedura <code>odd?</code> definita dopo <code>even?</code>. Lo scope del nome <code>odd?</code> è l'intero corpo di <code>f</code>, non solo la parte del corpo di <code>f</code> che inizia dal punto in cui avviene il <code>define</code> per <code>odd?</code>. Infatti, quando consideriamo che <code>odd?</code> è a sua volta definito in termini di <code>even?</code>—così che <code>even?</code> e <code>odd?</code> sono procedure mutualmente ricorsive—vediamo che l'unica interpretazione soddisfacente dei due <code>define</code> è considerarli come se i nomi <code>even?</code> e <code>odd?</code> venissero aggiunti all'ambiente simultaneamente. Più in generale, nella struttura a blocchi, lo scope di un nome locale è l'intero corpo della procedura in cui viene valutato il <code>define</code>.
 </p>
 <p>Come accade, il nostro interprete valuterà correttamente le chiamate a <code>f</code>, ma per una ragione “accidentale”: poiché le definizioni delle procedure interne vengono prima, nessuna chiamata a queste procedure verrà valutata finché tutte non saranno state definite. Pertanto, <code>odd?</code> sarà stata definita al momento in cui viene eseguita <code>even?</code>. In realtà, il nostro meccanismo di valutazione sequenziale darà lo stesso risultato di un meccanismo che implementa direttamente la definizione simultanea per qualsiasi procedura in cui le definizioni interne vengono prima in un corpo e la valutazione delle espressioni di valore per le variabili definite non utilizza effettivamente alcuna delle variabili definite. (Per un esempio di una procedura che non rispetta queste restrizioni, in modo che la definizione sequenziale non sia equivalente alla definizione simultanea, vedere <a href="#Exercise-4_002e19">Esercizio 4.19</a>.)<a class="footnote_link" href="#FOOT228" id="DOCF228"><sup>228</sup></a>
 </p>
-<p>Esiste, tuttavia, un modo semplice per trattare le definizioni in modo che i nomi definiti internamente abbiano un scope veramente simultaneo—basta creare tutte le variabili locali che saranno nell'ambiente corrente prima di valutare qualsiasi espressione di valore. Un modo per farlo è attraverso una trasformazione di sintassi sulle espressioni <code>lambda</code>. Prima di valutare il corpo di un'espressione <code>lambda</code>, “scansioniamo” ed eliminiamo tutte le definizioni interne nel corpo. Le variabili definite internamente verranno create con un <code>let</code> e poi impostate ai loro valori tramite assegnazione. Ad esempio, la procedura
+<p>Esiste, tuttavia, un modo semplice per trattare le definizioni in modo che i nomi definiti internamente abbiano uno scope veramente simultaneo—basta creare tutte le variabili locali che saranno nell'ambiente corrente prima di valutare qualsiasi espressione di valore. Un modo per farlo è attraverso una trasformazione di sintassi sulle espressioni <code>lambda</code>. Prima di valutare il corpo di un'espressione <code>lambda</code>, “scansioniamo” ed eliminiamo tutte le definizioni interne nel corpo. Le variabili definite internamente verranno create con un <code>let</code> e poi impostate ai loro valori tramite assegnazione. Ad esempio, la procedura
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> ⟨</span><var><span class="pln">vars</span></var><span class="pln">⟩
@@ -859,7 +857,7 @@ factorial 3)</code> e invece di <code>(+ 1 2)</code> dovremo scrivere <code>(cal
 </li></ol>
 </blockquote>
 <blockquote>
-<p><strong><a id="Exercise-4_002e17"></a>Esercizio 4.17:</strong> Disegnate diagrammi dell'ambiente in vigore quando si valuta l'espressione <code>⟨</code><var>e3</var><code>⟩</code> nella procedura del testo, confrontando come sarà strutturato quando le definizioni vengono interpretate sequenzialmente con come sarà strutturato se le definizioni vengono scansionate come descritto. Perché c'è un frame in più nel programma trasformato? Spiegate perché questa differenza nella struttura dell'ambiente non può mai influire sul comportamento di un programma corretto. Progettate un modo per far implementare all'interprete la regola “simultanea” scope per le definizioni interne senza costruire l'frame in più.
+<p><strong><a id="Exercise-4_002e17"></a>Esercizio 4.17:</strong> Disegnate diagrammi dell'ambiente in vigore quando si valuta l'espressione <code>⟨</code><var>e3</var><code>⟩</code> nella procedura del testo, confrontando come sarà strutturato quando le definizioni vengono interpretate sequenzialmente con come sarà strutturato se le definizioni vengono scansionate come descritto. Perché c'è un frame in più nel programma trasformato? Spiegate perché questa differenza nella struttura dell'ambiente non può mai influire sul comportamento di un programma corretto. Progettate un modo per far implementare all'interprete la regola “simultanea” scope per le definizioni interne senza costruire il frame in più.
 </p></blockquote>
 <blockquote>
 <p><strong><a id="Exercise-4_002e18"></a>Esercizio 4.18:</strong> Considera una strategia alternativa per la scansione delle definizioni che traduce l'esempio del testo in
@@ -940,7 +938,7 @@ factorial 3)</code> e invece di <code>(+ 1 2)</code> dovremo scrivere <code>(cal
 </msub>
 <mo stretchy="false">⟩</mo>
 </mrow>
-</math> vengono valutate in un ambiente che include tutte le <code>letrec</code> bindings. Questo permette la ricorsione nelle bindings, come la ricorsione reciproca di <code>even?</code> e <code>odd?</code> nell'esempio precedente, o la valutazione del fattoriale di 10 con
+</math> vengono valutate in un ambiente che include tutte le <code>letrec</code> binding. Questo permette la ricorsione nei binding, come la ricorsione reciproca di <code>even?</code> e <code>odd?</code> nell'esempio precedente, o la valutazione del fattoriale di 10 con
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">letrec</span><span class="pln">
@@ -1205,11 +1203,11 @@ factorial 3)</code> e invece di <code>(+ 1 2)</code> dovremo scrivere <code>(cal
 </div>
 <div id="FOOT216"><p><a class="footnote_backlink" href="#DOCF216"><sup>216</sup></a> Il valore di un'espressione <code>cond</code> quando tutti i predicati sono falsi e non c'è alcuna clausola <code>else</code> non è specificato in Scheme; abbiamo scelto di renderla falsa.</p>
 </div>
-<div id="FOOT217"><p><a class="footnote_backlink" href="#DOCF217"><sup>217</sup></a> I sistemi pratici Lisp forniscono un meccanismo che consente all'utente di aggiungere nuove espressioni derivate e di specificare la loro implementazione come trasformazioni sintattiche senza modificare il valutatore. Una tale trasformazione definita dall'utente viene chiamata <em><a id="index-macro"></a>macro</em>. Anche se è facile aggiungere un meccanismo elementare per la definizione di macros, il linguaggio risultante presenta problemi di conflitto di nomi. È stata svolta molta ricerca su meccanismi per la definizione di macro che non causano tali difficoltà. Vedi, ad esempio, <a href="References.html#Kohlbecker-1986">Kohlbecker 1986</a>, <a href="References.html#Clinger-and-Rees-1991">Clinger and Rees 1991</a>, e <a href="References.html#Hanson-1991">Hanson 1991</a>.</p>
+<div id="FOOT217"><p><a class="footnote_backlink" href="#DOCF217"><sup>217</sup></a> I sistemi pratici Lisp forniscono un meccanismo che consente all'utente di aggiungere nuove espressioni derivate e di specificare la loro implementazione come trasformazioni sintattiche senza modificare il valutatore. Una tale trasformazione definita dall'utente viene chiamata <em><a id="index-macro"></a>macro</em>. Anche se è facile aggiungere un meccanismo elementare per la definizione di macro, il linguaggio risultante presenta problemi di conflitto di nomi. È stata svolta molta ricerca su meccanismi per la definizione di macro che non causano tali difficoltà. Vedi, ad esempio, <a href="References.html#Kohlbecker-1986">Kohlbecker 1986</a>, <a href="References.html#Clinger-and-Rees-1991">Clinger and Rees 1991</a>, e <a href="References.html#Hanson-1991">Hanson 1991</a>.</p>
 </div>
-<div id="FOOT218"><p><a class="footnote_backlink" href="#DOCF218"><sup>218</sup></a> Frames non sono realmente un'astrazione dei dati nel seguente codice: <code>Set-variable-value!</code> e <code>define-variable!</code> utilizzano <code>set-car!</code> per modificare direttamente i valori in un frame. Lo scopo delle procedure frame è rendere le procedure di manipolazione dell'ambiente facili da leggere.</p>
+<div id="FOOT218"><p><a class="footnote_backlink" href="#DOCF218"><sup>218</sup></a> Frame non sono realmente un'astrazione dei dati nel seguente codice: <code>Set-variable-value!</code> e <code>define-variable!</code> utilizzano <code>set-car!</code> per modificare direttamente i valori in un frame. Lo scopo delle procedure frame è rendere le procedure di manipolazione dell'ambiente facili da leggere.</p>
 </div>
-<div id="FOOT219"><p><a class="footnote_backlink" href="#DOCF219"><sup>219</sup></a> Lo svantaggio di questa rappresentazione (come anche della variante in <a href="#Exercise-4_002e11">Esercizio 4.11</a>) è che il valutatore potrebbe dover cercare tra molti frames per trovare il binding di una determinata variabile. (Un tale approccio viene definito come <em><a id="index-deep-binding"></a>deep binding</em>.) Un modo per evitare questa inefficienza è quello di utilizzare una strategia chiamata <em><a id="index-lexical-addressing"></a>indirizzamento lessicale</em>, che verrà discusso in <a href="5_002e5.html#g_t5_002e5_002e6">5.5.6</a>.</p>
+<div id="FOOT219"><p><a class="footnote_backlink" href="#DOCF219"><sup>219</sup></a> Lo svantaggio di questa rappresentazione (come anche della variante in <a href="#Exercise-4_002e11">Esercizio 4.11</a>) è che il valutatore potrebbe dover cercare tra molti frame per trovare il binding di una determinata variabile. (Un tale approccio viene definito come <em><a id="index-deep-binding"></a>deep binding</em>.) Un modo per evitare questa inefficienza è quello di utilizzare una strategia chiamata <em><a id="index-lexical-addressing"></a>indirizzamento lessicale</em>, che verrà discusso in <a href="5_002e5.html#g_t5_002e5_002e6">5.5.6</a>.</p>
 </div>
 <div id="FOOT220"><p><a class="footnote_backlink" href="#DOCF220"><sup>220</sup></a> Qualsiasi procedura definita nel Lisp sottostante può essere utilizzata come primitiva per il valutatore metacircolare. Il nome di una primitiva installata nel valutatore non deve essere lo stesso del nome della sua implementazione nel Lisp sottostante; i nomi sono uguali qui perché il valutatore metacircolare implementa Scheme stesso. Pertanto, ad esempio, potremmo inserire <code>(list 'first car)</code> o <code>(list 'square (lambda (x) (* x x)))</code> nella lista di <code>primitive-procedures</code>.</p>
 </div>
@@ -1243,7 +1241,7 @@ factorial 3)</code> e invece di <code>(+ 1 2)</code> dovremo scrivere <code>(cal
 <mi>Y</mi>
 </math> in Scheme, vedere <a>Gabriel 1988</a>.)</p>
 </div>
-<div id="FOOT232"><p><a class="footnote_backlink" href="#DOCF232"><sup>232</sup></a> Questa tecnica è parte integrante del processo di compilazione, che discuteremo nel <a href="Chapter-5.html#Chapter-5">Capitolo 5</a>. Jonathan Rees ha scritto un Scheme interprete simile a questo intorno al 1982 per il progetto T (<a href="References.html#Rees-and-Adams-1982">Rees and Adams 1982</a>). Marc <a href="References.html#Feeley-_00281986_0029">Feeley (1986)</a> (vedi anche <a href="References.html#Feeley-and-Lapalme-1987">Feeley and Lapalme 1987</a>) ha inventato indipendentemente questa tecnica nella sua tesi di laurea.</p>
+<div id="FOOT232"><p><a class="footnote_backlink" href="#DOCF232"><sup>232</sup></a> Questa tecnica è parte integrante del processo di compilazione, che discuteremo nel <a href="Chapter-5.html#Chapter-5">Capitolo 5</a>. Jonathan Rees ha scritto uno Scheme interprete simile a questo intorno al 1982 per il progetto T (<a href="References.html#Rees-and-Adams-1982">Rees and Adams 1982</a>). Marc <a href="References.html#Feeley-_00281986_0029">Feeley (1986)</a> (vedi anche <a href="References.html#Feeley-and-Lapalme-1987">Feeley and Lapalme 1987</a>) ha inventato indipendentemente questa tecnica nella sua tesi di laurea.</p>
 </div>
 <div id="FOOT233"><p><a class="footnote_backlink" href="#DOCF233"><sup>233</sup></a> C'è, tuttavia, una parte importante della ricerca delle variabili che <em>può</em> essere effettuata come parte dell'analisi sintattica. Come dimostreremo in <a href="5_002e5.html#g_t5_002e5_002e6">5.5.6</a>, è possibile determinare la posizione nella struttura dell'ambiente in cui verrà trovato il valore della variabile, eliminando così la necessità di scansionare l'ambiente alla ricerca dell'elemento che corrisponde alla variabile.</p>
 </div>
@@ -1252,7 +1250,7 @@ factorial 3)</code> e invece di <code>(+ 1 2)</code> dovremo scrivere <code>(cal
 </div>
 <nav class="header">
 <p>
-Successivo: <a accesskey="n" href="4_002e2.html#g_t4_002e2" rel="next">4.2</a>, Precedente: <a accesskey="p" href="Chapter-4.html#Chapter-4" rel="prev">Capitolo 4</a>, Superiore: <a accesskey="u" href="#g_t4_002e1" rel="prev">4.1</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+Successivo: <a accesskey="n" href="4_002e2.html#g_t4_002e2" rel="next">4.2</a>, Precedente: <a accesskey="p" href="Chapter-4.html#Chapter-4" rel="prev">Capitolo 4</a>, Su: <a accesskey="u" href="#g_t4_002e1" rel="prev">4.1</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Indice generale">Indice</a>]</p>
 </nav>
 </section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
 <footer class="sicp-ita-attribution"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>

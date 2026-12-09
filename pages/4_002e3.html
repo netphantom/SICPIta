@@ -18,23 +18,21 @@
 <link href="4_002e2.html#g_t4_002e2_002e3" rel="prev" title="4.2.3"/>
 <link href="../assets/style.css" rel="stylesheet" type="text/css"/>
 <link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
-<link href="../assets/theme.css" rel="stylesheet" type="text/css"/>
-<script src="../assets/theme.js" type="text/javascript"></script>
 <script src="../assets/jquery.min.js" type="text/javascript"></script>
 <script src="../assets/footnotes.js" type="text/javascript"></script>
 <script src="../assets/browsertest.js" type="text/javascript"></script>
-<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/><link href="../assets/theme.css" rel="stylesheet"/><script src="../assets/theme.js"></script></head>
 <body>
 <section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="g_t4_002e3"></a>
 <nav class="header">
 <p>
-Successivo: <a accesskey="n" href="4_002e4.html#g_t4_002e4" rel="next">4.4</a>, Precedente: <a accesskey="p" href="4_002e2.html#g_t4_002e2" rel="prev">4.2</a>, In alto: <a accesskey="u" href="Chapter-4.html#Chapter-4" rel="prev">Capitolo 4</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+Successivo: <a accesskey="n" href="4_002e4.html#g_t4_002e4" rel="next">4.4</a>, Precedente: <a accesskey="p" href="4_002e2.html#g_t4_002e2" rel="prev">4.2</a>, Su: <a accesskey="u" href="Chapter-4.html#Chapter-4" rel="prev">Capitolo 4</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Indice generale">Indice</a>]</p>
 </nav>
 <a id="Variations-on-a-Scheme-_002d_002d_002d-Nondeterministic-Computing"></a>
-<h3 class="section"><span class="secnum">4.3</span><span class="sectitle">Varianti su un Scheme — Calcolo non deterministico</span></h3>
+<h3 class="section"><span class="secnum">4.3</span><span class="sectitle">Varianti su uno Scheme — Calcolo non deterministico</span></h3>
 <p>In questa sezione, estendiamo il valutatore Scheme per supportare un paradigma di programmazione chiamato <em><a id="index-nondeterministic-computing-1"></a>calcolo non deterministico</em> costruendo all'interno del valutatore una funzionalità per supportare la ricerca automatica. Questo è un cambiamento molto più profondo per il linguaggio rispetto all'introduzione di lazy evaluation in <a href="4_002e2.html#g_t4_002e2">4.2</a>.
 </p>
-<p>Il calcolo non deterministico, come il trattamento di stream, è utile per le applicazioni di tipo “genera e prova”. Consideriamo il compito di partire da due liste di interi positivi e trovare un paio di interi—uno dalla prima lista e uno dalla seconda—la cui somma sia un numero primo. Abbiamo visto come gestire questo compito con operazioni su sequenze finite in <a href="2_002e2.html#g_t2_002e2_002e3">2.2.3</a> e con streams infinite in <a href="3_002e5.html#g_t3_002e5_002e3">3.5.3</a>. Il nostro approccio è stato generare la sequenza di tutti i possibili paia e filtrarli per selezionare quelli la cui somma è un numero primo. Che si generi effettivamente l'intera sequenza di paia prima, come nel <a href="Chapter-2.html#Chapter-2">Capitolo 2</a>, o si alternino generazione e filtraggio, come nel <a href="Chapter-3.html#Chapter-3">Capitolo 3</a>, è irrilevante per l'immagine essenziale di come è organizzata la computazione.
+<p>Il calcolo non deterministico, come il trattamento di stream, è utile per le applicazioni di tipo “genera e prova”. Consideriamo il compito di partire da due liste di interi positivi e trovare un paio di interi—uno dalla prima lista e uno dalla seconda—la cui somma sia un numero primo. Abbiamo visto come gestire questo compito con operazioni su sequenze finite in <a href="2_002e2.html#g_t2_002e2_002e3">2.2.3</a> e con stream infinite in <a href="3_002e5.html#g_t3_002e5_002e3">3.5.3</a>. Il nostro approccio è stato generare la sequenza di tutti i possibili paia e filtrarli per selezionare quelli la cui somma è un numero primo. Che si generi effettivamente l'intera sequenza di paia prima, come nel <a href="Chapter-2.html#Chapter-2">Capitolo 2</a>, o si alternino generazione e filtraggio, come nel <a href="Chapter-3.html#Chapter-3">Capitolo 3</a>, è irrilevante per l'immagine essenziale di come è organizzata la computazione.
 </p>
 <p>L'approccio non deterministico evoca un'immagine diversa. Immagina semplicemente che scegliamo (in qualche modo) un numero dalla prima lista e un numero dalla seconda lista e richiediamo (utilizzando un meccanismo) che la loro somma sia un numero primo. Questo è espresso dalla seguente procedura:
 </p>
@@ -48,7 +46,7 @@ Successivo: <a accesskey="n" href="4_002e4.html#g_t4_002e4" rel="next">4.4</a>, 
 </p>
 <p>L'idea chiave qui è che le espressioni in un linguaggio non deterministico possono avere più di un valore possibile. Ad esempio, <code>an-element-of</code> potrebbe restituire qualsiasi elemento della lista fornita. Il nostro valutatore di programmi non deterministici funzionerà scegliendo automaticamente un valore possibile e tenendo traccia della scelta. Se una richiesta successiva non viene soddisfatta, il valutatore proverà una scelta diversa e continuerà a provare nuove scelte fino a quando la valutazione avrà successo, o finché non esauriremo le scelte disponibili. Come il valutatore lesto ha liberato il programmatore dai dettagli di come i valori vengono ritardati e forzati, il valutatore di programmi non deterministici libererà il programmatore dai dettagli di come vengono fatte le scelte.
 </p>
-<p>È istruttivo confrontare le diverse immagini del tempo evocate dalla valutazione non deterministica e dal trattamento di stream. Il trattamento di Stream utilizza lazy evaluation per separare il tempo in cui viene assemblato il stream di possibili risposte dal tempo in cui vengono prodotti gli elementi effettivi di stream. Il valutatore sostiene l'illusione che tutte le possibili risposte siano disposte davanti a noi in una sequenza senza tempo. Con la valutazione non deterministica, un'espressione rappresenta l'esplorazione di un insieme di mondi possibili, ciascuno determinato da un insieme di scelte. Alcuni dei mondi possibili conducono a vicoli ciechi, mentre altri hanno valori utili. Il valutatore del programma non deterministico sostiene l'illusione che il tempo si ramifichi, e che i nostri programmi abbiano diverse possibili storie di esecuzione. Quando raggiungiamo un vicolo cieco, possiamo rivedere un punto di scelta precedente e procedere lungo una ramificazione diversa.
+<p>È istruttivo confrontare le diverse immagini del tempo evocate dalla valutazione non deterministica e dal trattamento di stream. Il trattamento di Stream utilizza lazy evaluation per separare il tempo in cui viene assemblato lo stream di possibili risposte dal tempo in cui vengono prodotti gli elementi effettivi di stream. Il valutatore sostiene l'illusione che tutte le possibili risposte siano disposte davanti a noi in una sequenza senza tempo. Con la valutazione non deterministica, un'espressione rappresenta l'esplorazione di un insieme di mondi possibili, ciascuno determinato da un insieme di scelte. Alcuni dei mondi possibili conducono a vicoli ciechi, mentre altri hanno valori utili. Il valutatore del programma non deterministico sostiene l'illusione che il tempo si ramifichi, e che i nostri programmi abbiano diverse possibili storie di esecuzione. Quando raggiungiamo un vicolo cieco, possiamo rivedere un punto di scelta precedente e procedere lungo una ramificazione diversa.
 </p>
 <p>L'evaluatore di programmi non deterministici implementato di seguito viene chiamato valutatore <code>amb</code> perché è basato su una nuova forma speciale chiamata <code>amb</code>. Possiamo digitare la definizione sopra di <code>prime-sum-pair</code> al valutatore <code>amb</code> driver loop (con le definizioni di <code>prime?</code>, <code>an-element-of</code> e <code>require</code>) ed eseguire la procedura come segue:
 </p>
@@ -208,7 +206,7 @@ try-again
         </span><span class="opn">(</span><span class="pln">list i j k</span><span class="clo">)))))</span></pre></div>
 </blockquote>
 <blockquote>
-<p><strong><a id="Exercise-4_002e36"></a>Esercizio 4.36:</strong> <a href="3_002e5.html#Exercise-3_002e69">L'esercizio 3.69</a> ha discusso come generare il stream <em>di tutti</em> i triple pitagorici, senza limite superiore sulla dimensione degli interi da cercare. Spiega perché la semplice sostituzione di <code>an-integer-between</code> con <code>an-integer-starting-from</code> nella procedura dell'<a href="#Exercise-4_002e35">esercizio 4.35</a> non è un modo adeguato per generare triple pitagoriche arbitrarie. Scrivi una procedura che realizzi effettivamente questo. (Cioè, scrivi una procedura per cui la digitazione ripetuta di <code>try-again</code> genererebbe in linea di principio tutte le triple pitagoriche.)
+<p><strong><a id="Exercise-4_002e36"></a>Esercizio 4.36:</strong> <a href="3_002e5.html#Exercise-3_002e69">L'esercizio 3.69</a> ha discusso come generare lo stream <em>di tutti</em> i triple pitagorici, senza limite superiore sulla dimensione degli interi da cercare. Spiega perché la semplice sostituzione di <code>an-integer-between</code> con <code>an-integer-starting-from</code> nella procedura dell'<a href="#Exercise-4_002e35">esercizio 4.35</a> non è un modo adeguato per generare triple pitagoriche arbitrarie. Scrivi una procedura che realizzi effettivamente questo. (Cioè, scrivi una procedura per cui la digitazione ripetuta di <code>try-again</code> genererebbe in linea di principio tutte le triple pitagoriche.)
 </p></blockquote>
 <blockquote>
 <p><strong><a id="Exercise-4_002e37"></a>Esercizio 4.37:</strong> Ben Bitdiddle afferma che il seguente metodo per generare triple pitagoriche è più efficiente di quello in <a href="#Exercise-4_002e35">Esercizio 4.35</a>. Ha ragione? (Indizio: considerare il numero di possibilità che devono essere esplorate.)
@@ -511,23 +509,23 @@ try-again
 <a id="g_t4_002e3_002e3"></a>
 <a id="Implementing-the-Amb-Evaluator"></a>
 <h4 class="subsection"><span class="secnum">4.3.3</span><span class="sectitle">Implementazione del <code>Amb</code> valutatore</span></h4>
-<p>La valutazione di un'espressione ordinaria Scheme può restituire un valore, non terminare mai o segnalare un errore. In un Scheme non deterministico, la valutazione di un'espressione può inoltre portare alla scoperta di un vicolo cieco, nel qual caso la valutazione deve tornare indietro a un punto di scelta precedente. L'interpretazione di un Scheme non deterministico è complicata da questo caso aggiuntivo.
+<p>La valutazione di un'espressione ordinaria Scheme può restituire un valore, non terminare mai o segnalare un errore. In uno Scheme non deterministico, la valutazione di un'espressione può inoltre portare alla scoperta di un vicolo cieco, nel qual caso la valutazione deve tornare indietro a un punto di scelta precedente. L'interpretazione di uno Scheme non deterministico è complicata da questo caso aggiuntivo.
 </p>
 <p>Costruiremo il <code>amb</code> valutatore per i Scheme non deterministici modificando il valutatore di analisi di <a href="4_002e1.html#g_t4_002e1_002e7">4.1.7</a>.<a class="footnote_link" href="#FOOT259" id="DOCF259"><sup>259</sup></a> Come nel valutatore di analisi, la valutazione di un'espressione viene realizzata chiamando una procedura di esecuzione prodotta dall'analisi di quell'espressione. La differenza tra l'interpretazione delle Scheme ordinarie e l'interpretazione di quelle non deterministiche Scheme risiede esclusivamente nelle procedure di esecuzione.
 </p>
 <a id="Execution-procedures-and-continuations"></a>
-<h5 class="subsubheading">Procedure di esecuzione e continuations</h5>
-<p>Ricordiamo che le procedure di esecuzione per il valutatore ordinario prendono un argomento: l'ambiente di esecuzione. In contrasto, le procedure di esecuzione nel valutatore <code>amb</code> prendono tre argomenti: l'ambiente e due procedure chiamate <em><a id="index-continuation-procedures"></a>continuation procedure</em>. La valutazione di un'espressione terminerà chiamando una di queste due continuations: se la valutazione porta a un valore, la <em><a id="index-success-continuation"></a>success continuation</em> viene chiamata con quel valore; se la valutazione porta alla scoperta di un vicolo cieco, la <em><a id="index-failure-continuation"></a>failure continuation</em> viene chiamata. La costruzione e la chiamata di appropriate continuations sono il meccanismo attraverso cui il valutatore non deterministico implementa backtracking.
+<h5 class="subsubheading">Procedure di esecuzione e continuation</h5>
+<p>Ricordiamo che le procedure di esecuzione per il valutatore ordinario prendono un argomento: l'ambiente di esecuzione. In contrasto, le procedure di esecuzione nel valutatore <code>amb</code> prendono tre argomenti: l'ambiente e due procedure chiamate <em><a id="index-continuation-procedures"></a>continuation procedure</em>. La valutazione di un'espressione terminerà chiamando una di queste due continuation: se la valutazione porta a un valore, la <em><a id="index-success-continuation"></a>success continuation</em> viene chiamata con quel valore; se la valutazione porta alla scoperta di un vicolo cieco, la <em><a id="index-failure-continuation"></a>failure continuation</em> viene chiamata. La costruzione e la chiamata di appropriate continuation sono il meccanismo attraverso cui il valutatore non deterministico implementa backtracking.
 </p>
 <p>Il compito del successore continuation è ricevere un valore e procedere con il calcolo. Insieme a quel valore, al successore continuation viene passato un altro fallimento continuation, che deve essere chiamato successivamente se l'uso di quel valore porta a un punto morto.
 </p>
 <p>È il compito del fallimento continuation di provare un'altra ramificazione del processo non deterministico. L'essenza del linguaggio non deterministico risiede nel fatto che le espressioni possono rappresentare scelte tra alternative. La valutazione di una tale espressione deve procedere con una delle scelte alternative indicate, anche se non è noto in anticipo quale delle scelte darà risultati accettabili. Per gestire questa situazione, il valutatore sceglie una delle alternative e trasmette questo valore al successo continuation. Insieme a questo valore, il valutatore costruisce e trasmette un fallimento continuation che può essere chiamato successivamente per scegliere un'alternativa diversa.
 </p>
-<p>Un fallimento viene attivato durante la valutazione (cioè viene chiamato un fallimento continuation) quando un programma utente rifiuta esplicitamente la linea di attacco corrente (ad esempio, una chiamata a <code>require</code> può portare all'esecuzione di <code>(amb)</code>, un'espressione che fallisce sempre—vedi <a href="#g_t4_002e3_002e1">4.3.1</a>). Il fallimento continuation in mano a quel punto farà in modo che il punto di scelta più recente scelga un'altra alternativa. Se non ci sono più alternative da considerare a quel punto di scelta, viene attivato un fallimento a un punto di scelta precedente, e così via. I fallimenti continuations vengono anche invocati dal driver loop in risposta a una richiesta <code>try-again</code>, per trovare un altro valore dell'espressione.
+<p>Un fallimento viene attivato durante la valutazione (cioè viene chiamato un fallimento continuation) quando un programma utente rifiuta esplicitamente la linea di attacco corrente (ad esempio, una chiamata a <code>require</code> può portare all'esecuzione di <code>(amb)</code>, un'espressione che fallisce sempre—vedi <a href="#g_t4_002e3_002e1">4.3.1</a>). Il fallimento continuation in mano a quel punto farà in modo che il punto di scelta più recente scelga un'altra alternativa. Se non ci sono più alternative da considerare a quel punto di scelta, viene attivato un fallimento a un punto di scelta precedente, e così via. I fallimenti continuation vengono anche invocati dal driver loop in risposta a una richiesta <code>try-again</code>, per trovare un altro valore dell'espressione.
 </p>
 <p>Inoltre, se un'operazione con effetti collaterali (come l'assegnazione a una variabile) avviene su una ramificazione del processo derivante da una scelta, potrebbe essere necessario, quando il processo raggiunge un vicolo cieco, annullare l'effetto collaterale prima di effettuare una nuova scelta. Questo viene realizzato facendo in modo che l'operazione con effetti collaterali produca un fallimento continuation che annulla l'effetto collaterale e propaga il fallimento.
 </p>
-<p>In sintesi, i fallimenti continuations sono costruiti da
+<p>In sintesi, i fallimenti continuation sono costruiti da
 </p>
 <ul>
 <li> <code>amb</code> espressioni – per fornire un meccanismo per effettuare scelte alternative se la scelta attuale effettuata dall'espressione <code>amb</code> conduce a un vicolo cieco;
@@ -545,7 +543,7 @@ try-again
 </li><li> se l'utente digita <code>try-again</code> nel driver di livello superiore.
 
 </li></ul>
-<p>I fallimenti continuations vengono anche chiamati durante il trattamento di un fallimento:
+<p>I fallimenti continuation vengono anche chiamati durante il trattamento di un fallimento:
 </p>
 <ul>
 <li> Quando l'errore continuation creato da un assegnamento termina di annullare un effetto collaterale, invoca l'errore continuation che ha intercettato, per propagare l'errore indietro al punto di scelta che ha portato a questo assegnamento o al livello superiore.
@@ -564,7 +562,7 @@ try-again
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">((</span><span class="pln">amb? exp</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-amb exp</span><span class="clo">))</span></pre></div>
-<p>La procedura di livello superiore <code>ambeval</code> (simile alla versione di <code>eval</code> fornita in <a href="4_002e1.html#g_t4_002e1_002e7">4.1.7</a>) analizza l'espressione fornita e applica la procedura di esecuzione risultante all'ambiente fornito, insieme a due continuations forniti:
+<p>La procedura di livello superiore <code>ambeval</code> (simile alla versione di <code>eval</code> fornita in <a href="4_002e1.html#g_t4_002e1_002e7">4.1.7</a>) analizza l'espressione fornita e applica la procedura di esecuzione risultante all'ambiente fornito, insieme a due continuation forniti:
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">ambeval exp env succeed fail</span><span class="clo">)</span><span class="pln">
@@ -585,11 +583,11 @@ try-again
          </span><span class="opn">(</span><span class="kwd">lambda</span><span class="pln"> </span><span class="opn">(</span><span class="clo">)</span><span class="pln"> </span><span class="lit">'failed</span><span class="clo">))</span></pre></div>
 <p>proverà a valutare l'espressione fornita e restituirà o il valore dell'espressione (se la valutazione riesce) o il simbolo <code>failed</code> (se la valutazione fallisce). La chiamata a <code>ambeval</code> nella driver loop mostrata di seguito utilizza procedure continuation molto più complesse, che continuano il ciclo e supportano la richiesta <code>try-again</code>.
 </p>
-<p>La maggior parte della complessità del valutatore <code>amb</code> deriva dalla meccanica del passaggio del continuations durante l'esecuzione, quando le procedure si chiamano a vicenda. Nel leggere il seguente codice, dovresti confrontare ogni procedura di esecuzione con la procedura corrispondente per il valutatore ordinario fornita in <a href="4_002e1.html#g_t4_002e1_002e7">4.1.7</a>.
+<p>La maggior parte della complessità del valutatore <code>amb</code> deriva dalla meccanica del passaggio del continuation durante l'esecuzione, quando le procedure si chiamano a vicenda. Nel leggere il seguente codice, dovresti confrontare ogni procedura di esecuzione con la procedura corrispondente per il valutatore ordinario fornita in <a href="4_002e1.html#g_t4_002e1_002e7">4.1.7</a>.
 </p>
 <a id="Simple-expressions"></a>
 <h5 class="subsubheading">Espressioni semplici</h5>
-<p>Le procedure di esecuzione per i tipi più semplici di espressioni sono sostanzialmente le stesse di quelle del valutatore ordinario, a parte la necessità di gestire continuations. Le procedure di esecuzione riescono semplicemente con il valore dell'espressione, trasmettendo il fallimento continuation che era stato passato a loro.
+<p>Le procedure di esecuzione per i tipi più semplici di espressioni sono sostanzialmente le stesse di quelle del valutatore ordinario, a parte la necessità di gestire continuation. Le procedure di esecuzione riescono semplicemente con il valore dell'espressione, trasmettendo il fallimento continuation che era stato passato a loro.
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-self-evaluating exp</span><span class="clo">)</span><span class="pln">
@@ -635,7 +633,7 @@ try-again
              </span><span class="roman"><span class="com">;; failure continuation for</span></span><span class="pln">
              </span><span class="roman"><span class="com">;; evaluating the predicate</span></span><span class="pln">
              fail</span><span class="clo">))))</span></pre></div>
-<p>Le sequenze vengono gestite allo stesso modo dell'evaluatore precedente, eccetto per le manovre nella sottoprocedura <code>sequentially</code> necessarie per passare il continuations. In particolare, per eseguire in sequenza <code>a</code> e poi <code>b</code>, chiamiamo <code>a</code> con un continuation di successo che chiama <code>b</code>.
+<p>Le sequenze vengono gestite allo stesso modo dell'evaluatore precedente, eccetto per le manovre nella sottoprocedura <code>sequentially</code> necessarie per passare il continuation. In particolare, per eseguire in sequenza <code>a</code> e poi <code>b</code>, chiamiamo <code>a</code> con un continuation di successo che chiama <code>b</code>.
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-sequence exps</span><span class="clo">)</span><span class="pln">
@@ -659,7 +657,7 @@ try-again
     </span><span class="opn">(</span><span class="pln">loop </span><span class="opn">(</span><span class="kwd">car</span><span class="pln"> procs</span><span class="clo">)</span><span class="pln"> </span><span class="opn">(</span><span class="kwd">cdr</span><span class="pln"> procs</span><span class="clo">))))</span></pre></div>
 <a id="Definitions-and-assignments"></a>
 <h5 class="subsubheading">Definizioni e assegnazioni</h5>
-<p>Le definizioni sono un altro caso in cui dobbiamo fare un po' di sforzo per gestire continuations, perché è necessario valutare l'espressione di definizione-valore prima di definire effettivamente la nuova variabile. Per realizzare questo, la procedura di esecuzione di definizione-valore <code>vproc</code> viene chiamata con l'ambiente, un successo continuation e un fallimento continuation. Se l'esecuzione di <code>vproc</code> riesce, ottenendo un valore <code>val</code> per la variabile definita, la variabile viene definita e il successo viene propagato:
+<p>Le definizioni sono un altro caso in cui dobbiamo fare un po' di sforzo per gestire continuation, perché è necessario valutare l'espressione di definizione-valore prima di definire effettivamente la nuova variabile. Per realizzare questo, la procedura di esecuzione di definizione-valore <code>vproc</code> viene chiamata con l'ambiente, un successo continuation e un fallimento continuation. Se l'esecuzione di <code>vproc</code> riesce, ottenendo un valore <code>val</code> per la variabile definita, la variabile viene definita e il successo viene propagato:
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-definition exp</span><span class="clo">)</span><span class="pln">
@@ -672,7 +670,7 @@ try-again
                </span><span class="opn">(</span><span class="pln">define-variable! var val env</span><span class="clo">)</span><span class="pln">
                </span><span class="opn">(</span><span class="pln">succeed </span><span class="lit">'ok</span><span class="pln"> fail2</span><span class="clo">))</span><span class="pln">
              fail</span><span class="clo">))))</span></pre></div>
-<p>Le assegnazioni sono più interessanti. Questo è il primo luogo in cui utilizziamo davvero continuations, anziché semplicemente passarle in giro. La procedura di esecuzione per le assegnazioni inizia come quella per le definizioni. Innanzitutto tenta di ottenere il nuovo valore da assegnare alla variabile. Se questa valutazione di <code>vproc</code> fallisce, l'assegnazione fallisce.
+<p>Le assegnazioni sono più interessanti. Questo è il primo luogo in cui utilizziamo davvero continuation, anziché semplicemente passarle in giro. La procedura di esecuzione per le assegnazioni inizia come quella per le definizioni. Innanzitutto tenta di ottenere il nuovo valore da assegnare alla variabile. Se questa valutazione di <code>vproc</code> fallisce, l'assegnazione fallisce.
 </p>
 <p>Se <code>vproc</code> riesce, tuttavia, e procediamo con l'assegnamento, dobbiamo considerare la possibilità che questa ramificazione del calcolo possa fallire successivamente, cosa che richiederà di tornare indietro sull'assegnamento. Pertanto, dobbiamo predisporre l'annullamento dell'assegnamento come parte del processo backtracking. <a class="footnote_link" href="#FOOT261" id="DOCF261"><sup>261</sup></a>
 </p>
@@ -705,7 +703,7 @@ try-again
                fail</span><span class="clo">))))</span></pre></div>
 <a id="Procedure-applications"></a>
 <h5 class="subsubheading">Applicazioni di procedure</h5>
-<p>La procedura di esecuzione delle applicazioni non contiene nuove idee, a parte la complessità tecnica della gestione del continuations. Questa complessità si manifesta nel <code>analyze-application</code>, a causa della necessità di tenere traccia del successo e dell'insuccesso continuations mentre valutiamo gli operandi. Utilizziamo una procedura <code>get-args</code> per valutare la lista degli operandi, anziché un semplice <code>map</code> come nell'evaluatore ordinario.
+<p>La procedura di esecuzione delle applicazioni non contiene nuove idee, a parte la complessità tecnica della gestione del continuation. Questa complessità si manifesta nel <code>analyze-application</code>, a causa della necessità di tenere traccia del successo e dell'insuccesso continuation mentre valutiamo gli operandi. Utilizziamo una procedura <code>get-args</code> per valutare la lista degli operandi, anziché un semplice <code>map</code> come nell'evaluatore ordinario.
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-application exp</span><span class="clo">)</span><span class="pln">
@@ -742,7 +740,7 @@ try-again
                      fail3</span><span class="clo">))</span><span class="pln">
           fail2</span><span class="clo">))</span><span class="pln">
        fail</span><span class="clo">)))</span></pre></div>
-<p>La vera applicazione della procedura, eseguita da <code>execute-application</code>, viene realizzata allo stesso modo del valutatore ordinario, a parte la necessità di gestire il continuations.
+<p>La vera applicazione della procedura, eseguita da <code>execute-application</code>, viene realizzata allo stesso modo del valutatore ordinario, a parte la necessità di gestire il continuation.
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">execute-application 
@@ -765,7 +763,7 @@ try-again
                      proc</span><span class="clo">))))</span></pre></div>
 <a id="Evaluating-amb-expressions"></a>
 <h5 class="subsubheading">Valutare le espressioni <code>amb</code></h5>
-<p>La forma speciale <code>amb</code> è l'elemento chiave del linguaggio non deterministico. Qui si vede l'essenza del processo di interpretazione e la ragione per cui si deve tenere traccia del continuations. La procedura di esecuzione per <code>amb</code> definisce un ciclo <code>try-next</code> che percorre le procedure di esecuzione per tutti i possibili valori dell'espressione <code>amb</code>. Ogni procedura di esecuzione viene chiamata con una continuazione di fallimento continuation che provocherà l'esecuzione della successiva. Quando non ci sono più alternative da provare, l'intera espressione <code>amb</code> fallisce.
+<p>La forma speciale <code>amb</code> è l'elemento chiave del linguaggio non deterministico. Qui si vede l'essenza del processo di interpretazione e la ragione per cui si deve tenere traccia del continuation. La procedura di esecuzione per <code>amb</code> definisce un ciclo <code>try-next</code> che percorre le procedure di esecuzione per tutti i possibili valori dell'espressione <code>amb</code>. Ogni procedura di esecuzione viene chiamata con una continuazione di fallimento continuation che provocherà l'esecuzione della successiva. Quando non ci sono più alternative da provare, l'intera espressione <code>amb</code> fallisce.
 </p>
 <div class="lisp">
 <pre class="lisp prettyprinted" style=""><span class="opn">(</span><span class="kwd">define</span><span class="pln"> </span><span class="opn">(</span><span class="pln">analyze-amb exp</span><span class="clo">)</span><span class="pln">
@@ -967,7 +965,7 @@ try-again
 </div>
 <nav class="header">
 <p>
-Successivo: <a accesskey="n" href="4_002e4.html#g_t4_002e4" rel="next">4.4</a>, Precedente: <a accesskey="p" href="4_002e2.html#g_t4_002e2" rel="prev">4.2</a>, Superiore: <a accesskey="u" href="#g_t4_002e3" rel="prev">4.3</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+Successivo: <a accesskey="n" href="4_002e4.html#g_t4_002e4" rel="next">4.4</a>, Precedente: <a accesskey="p" href="4_002e2.html#g_t4_002e2" rel="prev">4.2</a>, Su: <a accesskey="u" href="#g_t4_002e3" rel="prev">4.3</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Indice generale">Indice</a>]</p>
 </nav>
 </section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
 <footer class="sicp-ita-attribution"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>

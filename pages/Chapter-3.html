@@ -18,17 +18,15 @@
 <link href="2_002e5.html#g_t2_002e5_002e3" rel="prev" title="2.5.3"/>
 <link href="../assets/style.css" rel="stylesheet" type="text/css"/>
 <link href="../assets/prettify.css" rel="stylesheet" type="text/css"/>
-<link href="../assets/theme.css" rel="stylesheet" type="text/css"/>
-<script src="../assets/theme.js" type="text/javascript"></script>
 <script src="../assets/jquery.min.js" type="text/javascript"></script>
 <script src="../assets/footnotes.js" type="text/javascript"></script>
 <script src="../assets/browsertest.js" type="text/javascript"></script>
-<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/></head>
+<link href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"/><link href="../assets/theme.css" rel="stylesheet"/><script src="../assets/theme.js"></script></head>
 <body>
 <section><span class="top jump" title="Salta all'inizio"><a accesskey="t" href="#pagetop">⇡</a></span><a id="pagetop"></a><a id="Chapter-3"></a>
 <nav class="header">
 <p>
-Successivo: <a accesskey="n" href="3_002e1.html#g_t3_002e1" rel="next">3.1</a>, Precedente: <a accesskey="p" href="2_002e5.html#g_t2_002e5" rel="prev">2.5</a>, In alto: <a accesskey="u" href="index.html#Top" rel="prev">Top</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+Successivo: <a accesskey="n" href="3_002e1.html#g_t3_002e1" rel="next">3.1</a>, Precedente: <a accesskey="p" href="2_002e5.html#g_t2_002e5" rel="prev">2.5</a>, Su: <a accesskey="u" href="index.html#Top" rel="prev">Inizio</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Indice generale">Indice</a>]</p>
 </nav>
 <a id="Modularity_002c-Objects_002c-and-State"></a>
 <h2 class="chapter"><span class="chapnum">3</span><span class="chaptitle">Modularità, oggetti e stato</span></h2>
@@ -41,13 +39,13 @@ Successivo: <a accesskey="n" href="3_002e1.html#g_t3_002e1" rel="next">3.1</a>, 
 </p>
 <p>Una strategia di progettazione potente, particolarmente adatta alla costruzione di programmi per la modellazione di sistemi fisici, consiste nel basare la struttura dei nostri programmi sulla struttura del sistema modellato. Per ogni oggetto nel sistema, costruiamo un corrispondente oggetto computazionale. Per ogni azione del sistema, definiamo un'operazione simbolica nel nostro modello computazionale. La nostra speranza nell'utilizzare questa strategia è che l'estensione del modello per adattarsi a nuovi oggetti o nuove azioni non richieda cambiamenti strategici al programma, ma solo l'aggiunta dei nuovi analoghi simbolici di quegli oggetti o azioni. Se abbiamo avuto successo nell'organizzazione del sistema, allora per aggiungere una nuova caratteristica o debug una vecchia, dovremo lavorare solo su una parte localizzata del sistema.
 </p>
-<p>In gran parte, il modo in cui organizziamo un grande programma è determinato dalla nostra percezione del sistema da modellare. In questo capitolo esploreremo due strategie organizzative di rilievo, derivanti da due “visioni del mondo” piuttosto diverse della struttura dei sistemi. La prima strategia organizzativa si concentra sui <em><a id="index-objects"></a>oggetti</em>, considerando un grande sistema come una collezione di oggetti distinti i cui comportamenti possono cambiare nel tempo. Una strategia organizzativa alternativa si concentra sul <em><a id="index-streams"></a>streams</em> dell’informazione che fluisce nel sistema, proprio come un ingegnere elettrico considera un sistema di elaborazione di segnali.
+<p>In gran parte, il modo in cui organizziamo un grande programma è determinato dalla nostra percezione del sistema da modellare. In questo capitolo esploreremo due strategie organizzative di rilievo, derivanti da due “visioni del mondo” piuttosto diverse della struttura dei sistemi. La prima strategia organizzativa si concentra sui <em><a id="index-objects"></a>oggetti</em>, considerando un grande sistema come una collezione di oggetti distinti i cui comportamenti possono cambiare nel tempo. Una strategia organizzativa alternativa si concentra sul <em><a id="index-streams"></a>stream</em> dell’informazione che fluisce nel sistema, proprio come un ingegnere elettrico considera un sistema di elaborazione di segnali.
 </p>
 <p>Tanto l'approccio basato su oggetti quanto l'approccio di elaborazione stream sollevano problemi linguistici significativi nella programmazione. Con gli oggetti, dobbiamo preoccuparci di come un oggetto computazionale possa cambiare e mantenere al contempo la sua identità. Ciò ci costringerà ad abbandonare il nostro vecchio modello di sostituzione della computazione (<a href="1_002e1.html#g_t1_002e1_002e5">1.1.5</a>) in favore di un modello di computazione <em><a id="index-environment-model"></a>ambientale</em> più meccanico ma meno teoricamente trattabile. Le difficoltà di gestire gli oggetti, il cambiamento e l'identità sono una conseguenza fondamentale della necessità di affrontare il tempo nei nostri modelli computazionali. Queste difficoltà diventano ancora maggiori quando permettiamo la possibilità di esecuzione concorrente dei programmi. L'approccio stream può essere sfruttato al massimo quando separiamo il tempo simulato nel nostro modello dall'ordine degli eventi che si verificano sul computer durante la valutazione. Ciò lo faremo utilizzando una tecnica nota come <em><a id="index-delayed-evaluation"></a>valutazione ritardata</em>.
 </p>
 <nav class="header">
 <p>
-Successivo: <a accesskey="n" href="3_002e1.html#g_t3_002e1" rel="next">3.1</a>, Precedente: <a accesskey="p" href="2_002e5.html#g_t2_002e5" rel="prev">2.5</a>, In alto: <a accesskey="u" href="index.html#Top" rel="prev">Top</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Tabella dei contenuti">Indice</a>]</p>
+Successivo: <a accesskey="n" href="3_002e1.html#g_t3_002e1" rel="next">3.1</a>, Precedente: <a accesskey="p" href="2_002e5.html#g_t2_002e5" rel="prev">2.5</a>, Su: <a accesskey="u" href="index.html#Top" rel="prev">Inizio</a>   [<a accesskey="c" href="index.html#SEC_Contents" rel="contents" title="Indice generale">Indice</a>]</p>
 </nav>
 </section><span class="bottom jump" title="Salta al fondo"><a accesskey="b" href="#pagebottom">⇣</a></span><a id="pagebottom"></a>
 <footer class="sicp-ita-attribution"><p>Traduzione italiana non ufficiale di <cite>Structure and Interpretation of Computer Programs</cite> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="../credits.html">Attribuzione e modifiche</a></p></footer></body>
